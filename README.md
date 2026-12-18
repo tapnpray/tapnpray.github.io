@@ -11,7 +11,8 @@ For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md)
 - **KJV only** — the app now uses the public-domain King James Version; NIV and NLT were removed
 - **Much faster first load** — the home screen loads a tiny file of today's verses; the full Bible only downloads when you open the reader
 - **Works offline & installs like an app** — add Tap N Pray to your home screen and it opens even without a connection
-- **Fixes** — the verse no longer looks dimmed, holiday verses are the same in every time zone, Random no longer repeats, sharing on iPhone falls back to Save/Copy, ambient sound glitches fixed
+- **Realistic page turns** — pages in the Bible Reader curl and follow your finger like a real book
+- **Fixes** — holiday verses are the same in every time zone, Random no longer repeats, sharing on iPhone falls back to Save/Copy, ambient sound glitches fixed
 - **More accessible** — keyboard and screen-reader friendly popups and buttons, plus reduced motion support
 
 ---
@@ -30,7 +31,7 @@ For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md)
 
 ### 📖 Interactive Bible Reader *(New!)*
 - **Tap Any Verse to Open the Bible** Tapping the verse on the home screen — or using the **📖 Open Bible** button in the menu — opens a full-screen reader turned directly to that verse's chapter.
-- **Flip Through the Whole Bible** Swipe or drag the page to turn it, just like a real book, or simply tap the left/right edge of the screen for a quick page turn. Keep flipping and you can move seamlessly from Genesis all the way to Revelation.
+- **Flip Through the Whole Bible** Grab the page and its corner curls up and follows your finger, just like a real paper book, or simply tap the left/right edge of the screen for a quick page turn. Keep flipping and you can move seamlessly from Genesis all the way to Revelation.
 - **Jump to Any Passage** Use the 📖 jump button inside the reader to pick any book and chapter and go there instantly — no need to flip through hundreds of pages.
 - **Listen As You Read** Tap 🔊 inside the reader to hear the verse read aloud. If you tapped a specific verse, it reads just that one, highlighting it as it speaks. If you've flipped to a new page, it automatically reads the whole chapter in front of you instead.
 

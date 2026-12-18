@@ -5,20 +5,22 @@ All notable changes to this project will be documented in this file.
 ## [1.5.0] - 2026-12-18
 
 ### Changed
+- **Dim verse kept on purpose.** The home-screen verse stays at its softer, dimmed look to reduce eye strain (the old unused read-aloud code behind it was removed).
 - **KJV is now the only translation.** The NIV and NLT texts were removed (they are copyrighted and can't be hosted in full without a license). The King James Version is public domain. The translation dropdown in the Bible Reader is replaced by a small "KJV" label, and verse references now show "(KJV)".
 - **Much faster first load.** The home screen now loads a small `BIBLE/KJV/daily.json` (about 16 KB, just the curated and seasonal verses) instead of the full 4.8 MB Bible. The full Bible only downloads when you open the Bible Reader, and only one download runs at a time.
 - **Smaller images.** Morning/Night backgrounds and the Help illustration are now JPEGs (about 1.9 MB smaller in total). The share image no longer re-downloads the background on every share.
 
 ### Added
+- **Realistic page turning in the Bible Reader.** Turning a page now works like a real paper page (inspired by Apple Books): grab the page anywhere and its corner curls up and follows your finger, you can see the back of the page with the text faintly showing through, and soft shadows and highlights follow the curl. Dragging up or down changes the angle of the fold, a quick flick turns the page, and letting go early lays it back down. Swiping right brings the previous page back over. Tapping the edges or using the ← / → keys plays a full page-curl turn. A soft paper sound (and a tiny vibration on Android) confirms each turn. Vertical swipes still scroll the chapter.
 - **Offline support and "Add to Home Screen".** A real service worker now caches the app, backgrounds and today's verses, so Tap N Pray opens without a connection. The web app manifest is now linked, so the site can be installed as an app. Theme colors now match.
 - **Friendly error message.** If verses can't load, a message with a "Try again" button appears instead of a blank screen.
 - **Accessibility:** close buttons are real buttons with labels; popups are announced as dialogs, take focus when opened and return it when closed, and close with the Esc key; the verse can be opened from the keyboard (Enter/Space); the menu button reports open/closed; Daily/Random and the ambient sound button report their state; the jump dropdowns have labels; toasts are announced to screen readers; visible focus outlines; animations are reduced when the device asks for reduced motion.
 
 ### Fixed
-- **Verse always looked dim.** The home-screen verse was shown at 40% opacity, left over from a word-by-word read-aloud feature that is no longer used. The verse is now full brightness, and the unused code was removed.
 - **Holiday verses differed by time zone.** Christmas and Easter verses were picked using the UTC date while the daily verse used the local date, so people in different time zones could get different verses near midnight and during holiday weeks. Both now use the local date.
 - **Random repeated verses.** The "no repeats" list stopped updating after the first Random tap. It now updates every time, and Random never shows the same verse twice in a row.
 - **Sharing on iPhone could fail silently.** If the share sheet refuses (Safari sometimes does when the image takes a moment to build), the Save/Copy popup now appears instead of nothing happening. The share image now says "Random Bible Verse" for random verses instead of always "Daily Bible Verse".
+- **Hint bubbles over the Bible Reader.** The streak and "tap the verse" bubbles no longer pop up on top of the reader.
 - **Midnight rollover in Random mode.** The Daily/Random buttons now stay in sync when the verse changes at midnight, and the hint bubbles no longer replay.
 - **Ambient sound glitches.** Turning the sound off no longer throws an error, quickly toggling off and on no longer stops the sound while the button shows "on", and the sound file only downloads when you turn it on.
 - **Help text corrections.** Links now point to tapnpray.com, and the iPhone instructions are corrected (iPhone 7, 8 and X use the NFC Tag Reader in Control Center; XS and newer read tags automatically).

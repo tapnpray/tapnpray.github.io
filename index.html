@@ -151,7 +151,12 @@
     pointer-events: none; /* Force all child elements/spans to pass clicks to the parent container */
 }
 
-#verse:focus-visible, button:focus-visible, a:focus-visible, select:focus-visible, summary:focus-visible {
+/* Intentionally dimmed verse text: softer on the eyes while reading. */
+  .verse-text {
+    opacity: 0.4;
+  }
+
+  #verse:focus-visible, button:focus-visible, a:focus-visible, select:focus-visible, summary:focus-visible {
     outline: 2px solid #5cc2ff;
     outline-offset: 4px;
   }
@@ -579,9 +584,12 @@ color: #FFD700;
   display: none;
   flex-direction: column;
   background: radial-gradient(circle at 50% 30%, #241a10 0%, #0a0704 75%);
-  touch-action: none;
+  overflow: hidden;
 }
 #bibleReader.open { display: flex; }
+/* Home-screen hint bubbles stay out of the way while reading */
+body.reader-open #streakHintBubble,
+body.reader-open #tapHintBubble { display: none; }
 .reader-topbar {
   display: flex;
   align-items: center;
@@ -640,7 +648,9 @@ color: #FFD700;
   position: relative;
   flex: 1;
   margin: 4px 14px calc(14px + env(safe-area-inset-bottom));
-  perspective: 2400px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .paper-page {
   position: absolute;
@@ -650,28 +660,63 @@ color: #FFD700;
   box-shadow: 0 25px 55px rgba(0,0,0,0.6), inset 0 0 50px rgba(120,90,40,0.10);
   overflow: hidden;
 }
-#pageBase { z-index: 1; }
-#pageFlip {
-  z-index: 2;
-  transform-origin: left center;
-  transform: rotateY(0deg);
-  transform-style: preserve-3d;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  will-change: transform;
+/* Soft binding shadow along the spine (left edge) */
+.paper-page::before {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 26px;
+  background: linear-gradient(90deg, rgba(90,60,20,0.18), rgba(90,60,20,0));
+  pointer-events: none;
+  z-index: 3;
 }
-.page-shade {
+#pageBase { z-index: 1; }
+#pageFlip { z-index: 3; }
+/* ---- Page-curl turn layers (positioned by JS every frame) ---- */
+.turn-shadow-clip {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(0,0,0,0.6), rgba(0,0,0,0) 45%);
-  opacity: 0;
+  overflow: hidden;
+  border-radius: 6px 16px 16px 6px;
   pointer-events: none;
-  z-index: 4;
+  z-index: 2;
 }
+.turn-shadow, .curl-shade, .flap-shade {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  display: none;
+}
+.curl-shade { z-index: 4; }
+.flap-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  display: none;
+  filter: drop-shadow(0 0 10px rgba(0,0,0,0.35));
+}
+.page-flap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  overflow: hidden;
+  background: linear-gradient(135deg, #f3ead3 0%, #ece0c2 60%, #e3d4b0 100%);
+}
+/* The back of the turning page: the front's text shows through faintly, mirrored. */
+.flap-content {
+  opacity: 0.13;
+  overflow: hidden !important;
+}
+.flap-shade { z-index: 2; }
 .page-content {
   position: absolute;
   inset: 0;
   overflow-y: auto;
+  touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
   box-sizing: border-box;
   padding: 30px 22px 44px;
@@ -968,10 +1013,14 @@ color: #FFD700;
       </div>
     </div>
     <div class="page-stage" id="pageStage">
-      <div class="paper-page" id="pageBase"><div class="page-content"></div></div>
-      <div class="paper-page" id="pageFlip">
-        <div class="page-content"></div>
-        <div class="page-shade" id="pageShade"></div>
+      <div class="paper-page" id="pageBase"><div class="page-content"></div><div class="curl-shade"></div></div>
+      <div class="turn-shadow-clip"><div class="turn-shadow" id="turnShadow"></div></div>
+      <div class="paper-page" id="pageFlip"><div class="page-content"></div><div class="curl-shade"></div></div>
+      <div class="flap-wrap" id="flapWrap">
+        <div class="page-flap" id="pageFlap">
+          <div class="page-content flap-content" id="flapContent" aria-hidden="true"></div>
+          <div class="flap-shade" id="flapShade"></div>
+        </div>
       </div>
       <div class="reader-edge left" id="edgeLeft"></div>
       <div class="reader-edge right" id="edgeRight"></div>
@@ -1039,9 +1088,15 @@ const expandableMenuEl = document.getElementById("expandableMenu");
 // Bible Reader elements
 const bibleReaderEl = document.getElementById("bibleReader");
 const pageStageEl = document.getElementById("pageStage");
-const pageBaseEl = document.getElementById("pageBase");
-const pageFlipEl = document.getElementById("pageFlip");
-const pageShadeEl = document.getElementById("pageShade");
+// pageFlipEl is always the page currently being read; pageBaseEl is the spare page
+// underneath that the next/previous chapter is drawn into. They swap after each turn.
+let pageBaseEl = document.getElementById("pageBase");
+let pageFlipEl = document.getElementById("pageFlip");
+const turnShadowEl = document.getElementById("turnShadow");
+const flapWrapEl = document.getElementById("flapWrap");
+const pageFlapEl = document.getElementById("pageFlap");
+const flapContentEl = document.getElementById("flapContent");
+const flapShadeEl = document.getElementById("flapShade");
 const edgeLeftEl = document.getElementById("edgeLeft");
 const edgeRightEl = document.getElementById("edgeRight");
 const readerHintEl = document.getElementById("readerHint");
@@ -1508,7 +1563,12 @@ function updateVerse(titleText) {
     return;
   }
   titleEl.innerText = titleText;
-  verseEl.textContent = text;
+  // The verse is intentionally shown dimmed (40% opacity) to reduce eye strain.
+  verseEl.innerHTML = "";
+  const verseTextEl = document.createElement("span");
+  verseTextEl.className = "verse-text";
+  verseTextEl.textContent = text;
+  verseEl.appendChild(verseTextEl);
   refEl.innerText = `${currentKey} (KJV)`;
   // Match the display date to the same logic used for the daily seed
   const d = new Date();
@@ -1842,55 +1902,255 @@ function scrollHighlightIntoView() {
   const el = pageFlipEl.querySelector(".verse-highlight");
   if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
 }
-function setShade(progress) {
-  pageShadeEl.style.opacity = Math.max(0, Math.min(0.6, progress * 0.6));
+/* =========================
+   PAGE-CURL TURN ENGINE
+   A 2D page-fold model (like a real paper page): the page's free corner follows
+   your finger, the fold line is the perpendicular bisector between the corner's
+   resting spot and where it is now, the folded flap is the page mirrored across
+   that line (you see its back, with the text faintly showing through), and
+   shadows/highlights along the fold sell the curl. Works with touch and mouse,
+   reacts to drag angle and speed (flicks), and springs back if you let go early.
+========================= */
+let turn = null;            // active turn state, or null
+let turnAnimFrame = null;
+const TURN_SOUND_VOLUME = 0.05;
+
+function setPageRoles(topEl, underEl) {
+  topEl.style.zIndex = "3";
+  underEl.style.zIndex = "1";
 }
 
-/* ---- Page-turn visuals ---- */
-// Simple, natural flat-page rotation (no fold/curl) with a shadow that deepens
-// as the page turns, to sell depth without the artifacts of a fake paper curl.
-function applyFlipVisual(progress, dir) {
-  const mainAngle = dir === 1 ? -180 * progress : 180 * progress;
-  pageFlipEl.style.transform = `rotateY(${mainAngle}deg)`;
-  setShade(progress);
+// Clip the page rectangle to one side of the fold line.
+// keep = -1 keeps the front (side away from the corner), +1 keeps the folded part.
+function clipRectByLine(W, H, M, n, keep) {
+  const pts = [{ x: 0, y: 0 }, { x: W, y: 0 }, { x: W, y: H }, { x: 0, y: H }];
+  const side = p => ((p.x - M.x) * n.x + (p.y - M.y) * n.y) * keep;
+  const out = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const sa = side(a), sb = side(b);
+    if (sa >= 0) out.push(a);
+    if ((sa >= 0) !== (sb >= 0)) {
+      const t = sa / (sa - sb);
+      out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+    }
+  }
+  return out;
 }
-function easeInOutQuad(t) { return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t; }
+function polygonCss(pts) {
+  if (pts.length < 3) return "polygon(0 0, 0 0, 0 0)";
+  return "polygon(" + pts.map(p => `${p.x.toFixed(1)}px ${p.y.toFixed(1)}px`).join(", ") + ")";
+}
+// Positions a long gradient strip so its top edge lies on the fold line and it
+// extends in direction dir (a unit vector).
+function placeStrip(el, M, dir, length, thickness, gradient) {
+  const phi = Math.atan2(-dir.x, dir.y);
+  el.style.display = "block";
+  el.style.width = `${length}px`;
+  el.style.height = `${thickness}px`;
+  el.style.background = gradient;
+  el.style.transform = `translate(${M.x}px, ${M.y}px) rotate(${phi}rad) translate(${-length / 2}px, 0)`;
+}
+
+function hideTurnLayers() {
+  flapWrapEl.style.display = "none";
+  turnShadowEl.style.display = "none";
+  document.querySelectorAll(".curl-shade").forEach(el => { el.style.display = "none"; });
+  pageFlipEl.style.clipPath = "";
+  pageBaseEl.style.clipPath = "";
+  pageFlipEl.style.webkitClipPath = "";
+  pageBaseEl.style.webkitClipPath = "";
+}
+
+// Draws the turning page with its corner at P.
+function renderTurn(P) {
+  const { W, H, C, top } = turn;
+  const dx = C.x - P.x, dy = C.y - P.y;
+  const dist = Math.hypot(dx, dy);
+  if (dist < 0.5) {
+    top.style.clipPath = "";
+    top.style.webkitClipPath = "";
+    flapWrapEl.style.display = "none";
+    turnShadowEl.style.display = "none";
+    top.querySelector(".curl-shade").style.display = "none";
+    return;
+  }
+  const n = { x: dx / dist, y: dy / dist };          // points from the fold toward the corner
+  const M = { x: (C.x + P.x) / 2, y: (C.y + P.y) / 2 }; // a point on the fold line
+  const f = dist / 2;                                  // how far the fold is from the corner
+  const diag = Math.hypot(W, H) * 2.2;
+
+  // Front of the turning page: everything on the far side of the fold.
+  const front = polygonCss(clipRectByLine(W, H, M, n, -1));
+  top.style.clipPath = front;
+  top.style.webkitClipPath = front;
+
+  // The flap: the folded part, mirrored across the fold line.
+  const folded = polygonCss(clipRectByLine(W, H, M, n, 1));
+  const a = 1 - 2 * n.x * n.x, b = -2 * n.x * n.y, d = 1 - 2 * n.y * n.y;
+  const k = 2 * (M.x * n.x + M.y * n.y);
+  flapWrapEl.style.display = "block";
+  pageFlapEl.style.width = `${W}px`;
+  pageFlapEl.style.height = `${H}px`;
+  pageFlapEl.style.clipPath = folded;
+  pageFlapEl.style.webkitClipPath = folded;
+  pageFlapEl.style.transform = `matrix(${a}, ${b}, ${b}, ${d}, ${k * n.x}, ${k * n.y})`;
+
+  // Curved-paper lighting on the flap (in the flap's own, un-mirrored coordinates).
+  placeStrip(flapShadeEl, M, n, diag, Math.max(f, 1),
+    `linear-gradient(to bottom, rgba(70,45,10,0.30) 0px, rgba(255,255,255,0.40) ${f * 0.16}px, rgba(255,255,255,0) ${f * 0.5}px, rgba(70,45,10,0.10) ${f}px)`);
+
+  // Shadow the flap casts on the page being revealed underneath.
+  const sw = Math.min(70, Math.max(12, f * 0.55));
+  const sa = Math.min(0.5, f / 60);
+  placeStrip(turnShadowEl, M, n, diag, sw,
+    `linear-gradient(to bottom, rgba(0,0,0,${sa}) 0px, rgba(0,0,0,0) ${sw}px)`);
+
+  // Slight darkening on the front where the paper starts to lift.
+  const cw = Math.min(46, Math.max(8, f * 0.35));
+  placeStrip(top.querySelector(".curl-shade"), M, { x: -n.x, y: -n.y }, diag, cw,
+    `linear-gradient(to bottom, rgba(60,40,10,0.16) 0px, rgba(60,40,10,0) ${cw}px)`);
+}
+
+// Keeps the corner where a real page attached at the spine (left edge) could reach.
+function constrainCorner(P) {
+  const { W, H, C } = turn;
+  const s1 = { x: 0, y: C.y };
+  const r1 = W;
+  let dx = P.x - s1.x, dy = P.y - s1.y, dd = Math.hypot(dx, dy);
+  if (dd > r1) P = { x: s1.x + dx / dd * r1, y: s1.y + dy / dd * r1 };
+  const s2 = { x: 0, y: H - C.y };
+  const r2 = Math.hypot(W, H);
+  dx = P.x - s2.x; dy = P.y - s2.y; dd = Math.hypot(dx, dy);
+  if (dd > r2) P = { x: s2.x + dx / dd * r2, y: s2.y + dy / dd * r2 };
+  return P;
+}
+// Natural lift: the corner rises a little as the page swings over.
+function cornerLift(x) {
+  const { W, H, C } = turn;
+  const prog = Math.min(1, Math.max(0, (C.x - x) / (2 * W)));
+  return (C.y > 0 ? -1 : 1) * H * 0.12 * Math.sin(Math.PI * prog) * turn.liftScale;
+}
+
+// Starts a turn. dir 1 = next chapter, -1 = previous. Returns false at the ends.
+function beginTurn(dir, grabY) {
+  const targetIdx = readerState.currentIndex + dir;
+  if (targetIdx < 0 || targetIdx >= readerState.chapters.length) return false;
+  if (readerSpeaking) stopReaderSpeech();
+  const rect = pageStageEl.getBoundingClientRect();
+  const W = rect.width, H = rect.height;
+  const y = grabY == null ? H * 0.8 : Math.min(H, Math.max(0, grabY));
+  const C = { x: W, y: y > H * 0.5 ? H : 0 };
+  renderChapterInto(pageBaseEl, targetIdx, null);
+  let top, under;
+  if (dir === 1) { top = pageFlipEl; under = pageBaseEl; }   // current page lifts off, next is underneath
+  else { top = pageBaseEl; under = pageFlipEl; }            // previous page swings back in over the current one
+  setPageRoles(top, under);
+  const topContent = top.querySelector(".page-content");
+  flapContentEl.innerHTML = topContent.innerHTML;
+  flapContentEl.scrollTop = topContent.scrollTop;
+  turn = {
+    dir, targetIdx, W, H, C, top, under,
+    rest: dir === 1 ? { x: C.x, y: C.y } : { x: -W, y: C.y }, // where the corner starts
+    P: dir === 1 ? { x: C.x, y: C.y } : { x: -W, y: C.y },
+    liftScale: grabY == null ? 1 : Math.max(0.35, 1 - Math.abs(y - C.y) / H),
+    samples: []
+  };
+  readerState.isAnimating = true;
+  readerHintEl.style.opacity = "0";
+  renderTurn(turn.P);
+  return true;
+}
+
 function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
-// Commits a page turn: animates from startProgress to 1, then swaps content.
-// Slowed down from the original 430ms so the turn reads as a deliberate, natural motion.
-function animateFlip(dir, targetIdx, startProgress) {
-  readerState.isAnimating = true;
-  const duration = prefersReducedMotion ? 1 : 700;
+function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+// Animates the corner from where it is to the finished or resting spot.
+function settleTurn(complete, easing, durationOverride) {
+  if (!turn) return;
+  const { W, C, dir } = turn;
+  const goingFlat = (dir === 1) !== complete; // ends with the top page lying flat
+  const endX = goingFlat ? C.x : -W;
+  const startX = turn.P.x;
+  const startOffsetY = turn.P.y - (C.y + cornerLift(startX)); // user's own vertical drag, eased away
+  const distance = Math.abs(endX - startX) / (2 * W);
+  const duration = prefersReducedMotion ? 1 : (durationOverride || (180 + 420 * distance));
+  const ease = easing || easeOutCubic;
   const start = performance.now();
-  const startP = startProgress || 0;
+  if (complete) playPageTurnSound();
+  cancelAnimationFrame(turnAnimFrame);
   function frame(now) {
     const t = Math.min(1, (now - start) / duration);
-    const progress = startP + (1 - startP) * easeInOutQuad(t);
-    applyFlipVisual(progress, dir);
-    if (t < 1) {
-      requestAnimationFrame(frame);
-    } else {
-      completeFlip(targetIdx);
-    }
+    const e = ease(t);
+    const x = startX + (endX - startX) * e;
+    let P = { x, y: C.y + cornerLift(x) + startOffsetY * (1 - e) };
+    P = constrainCorner(P);
+    turn.P = P;
+    renderTurn(P);
+    if (t < 1) turnAnimFrame = requestAnimationFrame(frame);
+    else finishTurn(complete);
   }
-  requestAnimationFrame(frame);
+  turnAnimFrame = requestAnimationFrame(frame);
 }
-// Cancels a page turn: springs back from startProgress to 0 (paper relaxing flat).
-function animateCancel(dir, startProgress) {
-  readerState.isAnimating = true;
-  const duration = prefersReducedMotion ? 1 : 380;
-  const start = performance.now();
-  function frame(now) {
-    const t = Math.min(1, (now - start) / duration);
-    const progress = startProgress * (1 - easeOutCubic(t));
-    applyFlipVisual(progress, dir);
-    if (t < 1) {
-      requestAnimationFrame(frame);
-    } else {
-      readerState.isAnimating = false;
-    }
+
+function finishTurn(complete) {
+  const { dir, targetIdx, top, under } = turn;
+  if (complete) {
+    // The page that ends up flat on top becomes the current page.
+    const newCurrent = dir === 1 ? under : top;
+    const spare = newCurrent === pageFlipEl ? pageBaseEl : pageFlipEl;
+    pageFlipEl = newCurrent;
+    pageBaseEl = spare;
+    readerState.currentIndex = targetIdx;
+    readerState.highlightVerse = null; // once the user navigates, we're in "read what's on screen" mode
+    updateReaderHeader();
+    if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
   }
-  requestAnimationFrame(frame);
+  setPageRoles(pageFlipEl, pageBaseEl);
+  turn = null;
+  hideTurnLayers();
+  readerState.isAnimating = false;
+}
+
+// Tap an edge / arrow key: a full, smooth turn.
+function tapFlip(dir) {
+  if (readerState.isAnimating) return;
+  if (!beginTurn(dir, null)) return;
+  if (prefersReducedMotion) { finishTurn(true); playPageTurnSound(); return; }
+  settleTurn(true, easeInOutCubic, 720);
+}
+
+// A soft paper-rustle sound, made on the fly (no audio file to download).
+let pageAudioCtx = null;
+function playPageTurnSound() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!pageAudioCtx) pageAudioCtx = new AC();
+    const ctx = pageAudioCtx;
+    if (ctx.state === "suspended") ctx.resume();
+    const dur = 0.32;
+    const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      const t = i / data.length;
+      // grainy noise with a little crackle, louder in the middle of the swish
+      data[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * t) * (0.6 + 0.4 * Math.random());
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const band = ctx.createBiquadFilter();
+    band.type = "bandpass";
+    band.frequency.setValueAtTime(1800, ctx.currentTime);
+    band.frequency.linearRampToValueAtTime(3800, ctx.currentTime + dur);
+    band.Q.value = 0.7;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(TURN_SOUND_VOLUME, ctx.currentTime + 0.06);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+    src.connect(band).connect(gain).connect(ctx.destination);
+    src.start();
+  } catch (e) { /* sound is optional */ }
 }
 
 /* ---- Smart "read what's on screen" logic ---- */
@@ -1976,10 +2236,12 @@ async function openBibleReader(key) {
   readerState.currentIndex = idx;
   readerState.highlightVerse = parsed.verse;
   bibleReaderEl.classList.add("open");
+  document.body.classList.add("reader-open");
   document.body.style.overflow = "hidden";
-  pageFlipEl.style.transition = "none";
-  pageFlipEl.style.transform = "rotateY(0deg)";
-  setShade(0);
+  if (turn) { cancelAnimationFrame(turnAnimFrame); turn = null; }
+  hideTurnLayers();
+  setPageRoles(pageFlipEl, pageBaseEl);
+  readerState.isAnimating = false;
   renderChapterInto(pageFlipEl, idx, parsed.verse);
   renderChapterInto(pageBaseEl, idx, null);
   updateReaderHeader();
@@ -1993,76 +2255,65 @@ function closeBibleReader() {
   stopReaderSpeech();
   jumpModalEl.style.display = "none";
   bibleReaderEl.classList.remove("open");
+  document.body.classList.remove("reader-open");
   document.body.style.overflow = "";
   if (readerReturnFocus && typeof readerReturnFocus.focus === "function") readerReturnFocus.focus();
   readerReturnFocus = null;
 }
-function prepareBaseForDirection(dir) {
-  const targetIdx = readerState.currentIndex + dir;
-  if (targetIdx < 0 || targetIdx >= readerState.chapters.length) return null;
-  renderChapterInto(pageBaseEl, targetIdx, null);
-  return targetIdx;
-}
-function completeFlip(targetIdx) {
-  readerState.currentIndex = targetIdx;
-  readerState.highlightVerse = null; // once the user navigates, we're in "read what's on screen" mode
-  pageFlipEl.style.transition = "none";
-  pageFlipEl.style.transform = "rotateY(0deg)";
-  renderChapterInto(pageFlipEl, targetIdx, null);
-  setShade(0);
-  void pageFlipEl.offsetWidth;
-  readerState.isAnimating = false;
-  updateReaderHeader();
-}
-function tapFlip(dir) {
-  if (readerState.isAnimating) return;
-  if (readerSpeaking) stopReaderSpeech();
-  const targetIdx = prepareBaseForDirection(dir);
-  if (targetIdx === null) return;
-  animateFlip(dir, targetIdx, 0);
-}
-// Drag-to-flip (mouse + touch via Pointer Events) for a real paper feel
-const dragState = { dragging: false, dir: 0, startX: 0, lastProgress: 0 };
+// Drag-to-turn (touch + mouse via Pointer Events). A mostly-horizontal drag grabs
+// the page; a mostly-vertical one is left alone so the chapter can scroll.
+const dragState = { pending: false, dragging: false, pointerId: null, startX: 0, startY: 0, stageLeft: 0, stageTop: 0 };
 function onStagePointerDown(e) {
-  if (readerState.isAnimating) return;
-  dragState.dragging = true;
-  dragState.dir = 0;
+  if (readerState.isAnimating || turn) return;
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  const rect = pageStageEl.getBoundingClientRect();
+  dragState.pending = true;
+  dragState.dragging = false;
+  dragState.pointerId = e.pointerId;
   dragState.startX = e.clientX;
-  dragState.lastProgress = 0;
-  pageFlipEl.style.transition = "none";
-  try { pageStageEl.setPointerCapture(e.pointerId); } catch (err) {}
+  dragState.startY = e.clientY;
+  dragState.stageLeft = rect.left;
+  dragState.stageTop = rect.top;
 }
 function onStagePointerMove(e) {
-  if (!dragState.dragging) return;
-  const delta = e.clientX - dragState.startX;
-  if (dragState.dir === 0) {
-    if (Math.abs(delta) < 6) return;
-    const dir = delta < 0 ? 1 : -1;
-    const targetIdx = prepareBaseForDirection(dir);
-    if (targetIdx === null) { dragState.dir = null; return; }
-    dragState.dir = dir;
-    if (readerSpeaking) stopReaderSpeech();
-    readerHintEl.style.opacity = "0";
+  if (e.pointerId !== dragState.pointerId) return;
+  if (dragState.pending && !dragState.dragging) {
+    const dx = e.clientX - dragState.startX, dy = e.clientY - dragState.startY;
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+    if (Math.abs(dy) > Math.abs(dx)) { dragState.pending = false; return; } // scrolling
+    const dir = dx < 0 ? 1 : -1;
+    if (!beginTurn(dir, dragState.startY - dragState.stageTop)) { dragState.pending = false; return; }
+    dragState.dragging = true;
+    try { pageStageEl.setPointerCapture(e.pointerId); } catch (err) {}
   }
-  if (!dragState.dir) return;
-  const width = pageStageEl.clientWidth || 320;
-  const progress = Math.min(1, Math.abs(delta) / width);
-  dragState.lastProgress = progress;
-  applyFlipVisual(progress, dragState.dir);
+  if (!dragState.dragging || !turn) return;
+  e.preventDefault();
+  const dx = e.clientX - dragState.startX, dy = e.clientY - dragState.startY;
+  // The fold line moves with your finger (the corner moves twice as far).
+  const x = Math.min(turn.C.x, turn.rest.x + 2 * dx);
+  let P = { x, y: turn.C.y + cornerLift(x) + 1.4 * dy };
+  P = constrainCorner(P);
+  turn.P = P;
+  const now = performance.now();
+  turn.samples.push({ t: now, x: e.clientX });
+  while (turn.samples.length > 2 && now - turn.samples[0].t > 100) turn.samples.shift();
+  renderTurn(P);
 }
-function onStagePointerUp() {
-  if (!dragState.dragging) return;
+function onStagePointerUp(e) {
+  if (e && e.pointerId !== dragState.pointerId) return;
+  const wasDragging = dragState.dragging;
+  dragState.pending = false;
   dragState.dragging = false;
-  if (!dragState.dir) return;
-  const dir = dragState.dir;
-  const progress = dragState.lastProgress;
-  if (progress > 0.28) {
-    const targetIdx = readerState.currentIndex + dir;
-    animateFlip(dir, targetIdx, progress);
-  } else {
-    animateCancel(dir, progress);
-  }
-  dragState.dir = 0;
+  dragState.pointerId = null;
+  if (!wasDragging || !turn) return;
+  // Decide using where the fold is and how fast you flicked.
+  const s0 = turn.samples[0], s1 = turn.samples[turn.samples.length - 1];
+  const v = (s0 && s1 && s1.t > s0.t) ? (s1.x - s0.x) / (s1.t - s0.t) : 0; // px per ms
+  const foldX = (turn.C.x + turn.P.x) / 2;
+  let complete;
+  if (turn.dir === 1) complete = v < -0.35 || (v <= 0.35 && foldX < turn.W * 0.6);
+  else complete = v > 0.35 || (v >= -0.35 && foldX > turn.W * 0.4);
+  settleTurn(complete);
 }
 function populateJumpBooks() {
   const chapters = readerState.chapters.length ? readerState.chapters : getChapterIndex(translation);
@@ -2104,7 +2355,6 @@ function initBibleReader() {
       setTimeout(() => {
         renderChapterInto(pageFlipEl, idx, null);
         pageFlipEl.style.transition = "none";
-        pageFlipEl.style.transform = "rotateY(0deg)";
         pageFlipEl.style.opacity = "1";
         updateReaderHeader();
       }, 250);
