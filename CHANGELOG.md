@@ -2,9 +2,38 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
-# Changelog
+## [1.5.0] - 2026-12-18
 
-## Version 1.4.3
+### Changed
+- **KJV is now the only translation.** The NIV and NLT texts were removed (they are copyrighted and can't be hosted in full without a license). The King James Version is public domain. The translation dropdown in the Bible Reader is replaced by a small "KJV" label, and verse references now show "(KJV)".
+- **Much faster first load.** The home screen now loads a small `BIBLE/KJV/daily.json` (about 16 KB, just the curated and seasonal verses) instead of the full 4.8 MB Bible. The full Bible only downloads when you open the Bible Reader, and only one download runs at a time.
+- **Smaller images.** Morning/Night backgrounds and the Help illustration are now JPEGs (about 1.9 MB smaller in total). The share image no longer re-downloads the background on every share.
+
+### Added
+- **Offline support and "Add to Home Screen".** A real service worker now caches the app, backgrounds and today's verses, so Tap N Pray opens without a connection. The web app manifest is now linked, so the site can be installed as an app. Theme colors now match.
+- **Friendly error message.** If verses can't load, a message with a "Try again" button appears instead of a blank screen.
+- **Accessibility:** close buttons are real buttons with labels; popups are announced as dialogs, take focus when opened and return it when closed, and close with the Esc key; the verse can be opened from the keyboard (Enter/Space); the menu button reports open/closed; Daily/Random and the ambient sound button report their state; the jump dropdowns have labels; toasts are announced to screen readers; visible focus outlines; animations are reduced when the device asks for reduced motion.
+
+### Fixed
+- **Verse always looked dim.** The home-screen verse was shown at 40% opacity, left over from a word-by-word read-aloud feature that is no longer used. The verse is now full brightness, and the unused code was removed.
+- **Holiday verses differed by time zone.** Christmas and Easter verses were picked using the UTC date while the daily verse used the local date, so people in different time zones could get different verses near midnight and during holiday weeks. Both now use the local date.
+- **Random repeated verses.** The "no repeats" list stopped updating after the first Random tap. It now updates every time, and Random never shows the same verse twice in a row.
+- **Sharing on iPhone could fail silently.** If the share sheet refuses (Safari sometimes does when the image takes a moment to build), the Save/Copy popup now appears instead of nothing happening. The share image now says "Random Bible Verse" for random verses instead of always "Daily Bible Verse".
+- **Midnight rollover in Random mode.** The Daily/Random buttons now stay in sync when the verse changes at midnight, and the hint bubbles no longer replay.
+- **Ambient sound glitches.** Turning the sound off no longer throws an error, quickly toggling off and on no longer stops the sound while the button shows "on", and the sound file only downloads when you turn it on.
+- **Help text corrections.** Links now point to tapnpray.com, and the iPhone instructions are corrected (iPhone 7, 8 and X use the NFC Tag Reader in Control Center; XS and newer read tags automatically).
+- **Duplicate verse:** Psalm 62:5 was listed twice in the curated list.
+- **Social preview size:** og:image width/height now match the real image.
+
+### Removed
+- NIV and NLT Bible files, the unused KJV `.sql` file and per-book folders, `js/marked.min.js`, the unused `sounds/rain.mp3`, and the old background/Help PNGs.
+- Leftover debug `console.log` lines.
+
+### Housekeeping
+- Added `.gitignore` for `.DS_Store` files.
+- Cleaned up this changelog (duplicate heading and entries, stray citation marks, consistent headings and dates).
+
+## [1.4.3] - 2026-08-24
 
 - **Redesigned Help section** — replaced the raw README pop-up with a fully styled, illustrated Help guide covering how to tap the NFC tag, how to enable NFC on iPhone and Android/Samsung (including guidance for older and budget devices), a troubleshooting accordion, and an FAQ section.
 - **Added custom hero illustration** — a new branded graphic showing the Tap N Pray keytag, phone, and NFC connection, set against a sunset/three-crosses backdrop, used at the top of the Help modal.
@@ -15,7 +44,7 @@ All notable changes to this project will be documented in this file.
 
 
 
-## [1.4.2] - 07-31-2026
+## [1.4.2] - 2026-07-31
 
 ### Fixed
 - **Daily verse changing before the day actually changed** — `generateDaily()` was keying the verse-of-the-day off the **UTC** calendar date, while the on-screen date label used the browser's **local** date. For users west of UTC (e.g., US time zones), this caused the verse to silently roll over to "tomorrow's" verse in the early evening (around 7–8 PM local), while the displayed date still read the current day. The daily verse now uses the visitor's **local date** as the seed, so the verse and the on-screen date always change together, exactly once per calendar day.
@@ -28,7 +57,7 @@ All notable changes to this project will be documented in this file.
 ### Notes
 - No changes to translations, the Bible Reader, share-image generation, or streak milestones — only the date/time logic described above.
 
-**Current Version: 1.4.1**
+## [1.4.1]
 - **Interactive Bible Reader**: Tapping the daily/random verse now opens a full-screen, book-like reader turned directly to that verse's exact chapter, instead of just reading it aloud.
 - **Realistic Page-Turn Navigation**: Drag/swipe the page left or right to turn it, with a shadow that deepens as it rotates; tap the left/right screen edges or use ← / → arrow keys for a quick animated turn; release a drag early and the page springs back into place.
 - **Flip Through the Entire Bible**: A full Genesis-to-Revelation chapter index is built from the loaded translation data, so page turns aren't limited to a single verse — you can flip seamlessly across chapters and entire books.
@@ -40,24 +69,24 @@ All notable changes to this project will be documented in this file.
 - **Slower, More Natural Page-Turn Animation**: Removed the unnatural paper-fold/curl effect in favor of a clean flat rotation, and slowed the timing — full turn from 430ms to 700ms, snap-back from 260ms to 380ms — so it feels more deliberate.
 - **Verse Styling in the Reader**: Serif chapter headings, superscript verse numbers in brand blue (#0086D6), a soft yellow highlight on the originally tapped verse, and a footer showing book/chapter/translation; reaching the start of Genesis or end of Revelation shows a friendly end-cap page.
 
-**Current Version: 1.3.5**
+## [1.3.5]
  
-- **Added new Morning and Night backgrounds with a subtle blur effect for an improved reading experience.
+- **New backgrounds:** Added new Morning and Night backgrounds with a subtle blur effect for an improved reading experience.
 
 
-**Current Version: 1.3.4**
+## [1.3.4]
  
 - **Improved Navigation:** Updated menu controls for better accessibility, responsiveness, and a more consistent mobile experience.
  
-- **Streak Fixes:** Eliminated duplicate streak processing during startup to ensure streak tracking and notifications behave consistently. 【1-4dfc03】
+- **Streak Fixes:** Eliminated duplicate streak processing during startup to ensure streak tracking and notifications behave consistently.
  
 - **Verse Layout Improvements:** Refined verse rendering to improve line wrapping and maintain proper centered alignment for longer passages while preserving word-by-word highlighting during audio playback.
  
-- **Verse Loading Protection:** Added safeguards to prevent blank verse displays if content is temporarily unavailable. 【1-4dfc03】
+- **Verse Loading Protection:** Added safeguards to prevent blank verse displays if content is temporarily unavailable.
  
-- **Better Popup Experience:** Help, Share, and Streak windows can now be dismissed by tapping outside the popup area. 【1-4dfc03】
+- **Better Popup Experience:** Help, Share, and Streak windows can now be dismissed by tapping outside the popup area.
  
-- **Code Optimization:** Performed code cleanup, standardized button styling, and improved maintainability to support future feature development. 【1-4dfc03】
+- **Code Optimization:** Performed code cleanup, standardized button styling, and improved maintainability to support future feature development.
 
 ## [1.3.3] - 2026-06-12
 ### Fixed
@@ -68,17 +97,6 @@ All notable changes to this project will be documented in this file.
 ### Improved
 - **CSS Architecture:** Consolidated popup and notification styles into a unified stacking system to ensure consistent visibility across mobile browsers.
 - **Initialization:** Added a page-load delay to guarantee that notification animations trigger reliably after the DOM is fully ready.
-
----
-
-## [1.3.2] - 2026-06-05
-### Added
-- Implemented NFC tag interaction tracking.
-- Added ambient audio toggle with smooth fade-in/out transitions.
-
-### Changed
-- Refactored verse selection to use a stable deterministic seed, ensuring all users see the same daily verse.
-- Optimized image generation for social sharing with a minimalist layout.
 
 ---
 
@@ -131,7 +149,7 @@ All notable changes to this project will be documented in this file.
 * `change_translation`
 
 
-## Version 1.3.1 — Stability & Streak Improvements
+## [1.3.1] - Stability & Streak Improvements
 
 ### Fixed
 - Fixed streak tracking not incrementing correctly across consecutive days.
@@ -159,7 +177,7 @@ All notable changes to this project will be documented in this file.
 
 
 
-## Version 1.3.0 — Streak System Fix
+## [1.3.0] - Streak System Fix
 
 ### Fixed
 - Fixed streak tracking logic not incrementing correctly across days
@@ -179,7 +197,7 @@ All notable changes to this project will be documented in this file.
 
 
 
-# Version 1.2.9
+## [1.2.9]
 
 ### ✅ Daily Verse System Overhaul
 Fixed an issue where the Verse of the Day could become stuck on the same verse across multiple days.
@@ -259,7 +277,7 @@ Improved deterministic seed distribution logic.
 
 ---
 
-# Result
+#### Result
 
 The Verse of the Day system is now:
 
@@ -364,7 +382,7 @@ The Verse of the Day system is now:
 - **Responsiveness:** Optimized viewport height (vh) calculations to ensure UI elements are visible across various mobile browsers.
 
 
-# [1.2.2] - 2026-05-08
+## [1.2.2] - 2026-05-08
 
 ### Enhanced
 *   **Typography Contrast:** Significantly increased text-shadow depth and spread on daily verses to ensure high-contrast readability against bright background assets.
@@ -377,7 +395,7 @@ The Verse of the Day system is now:
 
 
 
-# [1.2.1] [2026-04-28]
+## [1.2.1] - 2026-04-28
 
 ### Added
 - **Dynamic Background System**: Implemented a localized day/night toggle switching between `morning.png` and `night.png` based on the user's local 24-hour clock.
@@ -399,9 +417,6 @@ The Verse of the Day system is now:
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
-# Changelog - Tap N Pray (index.html)
-
-All notable changes to the Tap N Pray web application are documented in this file.
 
 ## [1.2.0] - 2026-04-26
 
@@ -431,9 +446,6 @@ All notable changes to the Tap N Pray web application are documented in this fil
 
 
 
-# Changelog
-
-All notable changes to the **Tap N Pray** project will be documented in this file.
 
 ## [1.1.0] - 2026-04-25
 

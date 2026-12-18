@@ -7,12 +7,12 @@ Tap N Pray is a minimalist, immersive web app designed to bring the Word of God 
 ## 🚀 Project Status
 For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md).
 <br>
-**Current Version: 1.4.3**
-- **Redesigned Help section** — replaced the raw README pop-up with a fully styled, illustrated guide covering how to tap the NFC tag and how to enable NFC on iPhone and Android/Samsung, including extra guidance for older and budget devices
-- **Added a new About section** — shows the app logo, current version, mission statement, and quick links to the Changelog, README, and Linktree
-- **Reorganized the menu** — swapped "Ambient" for "About" in the main menu grid for easier access to app info
-- **Relocated Ambient toggle** — moved out of the menu into a small, subtle icon fixed in the top-right corner of the screen, always reachable in a single tap
-- **Streamlined Help loading** — Help content now loads instantly instead of fetching and parsing README.md at runtime
+**Current Version: 1.5.0**
+- **KJV only** — the app now uses the public-domain King James Version; NIV and NLT were removed
+- **Much faster first load** — the home screen loads a tiny file of today's verses; the full Bible only downloads when you open the reader
+- **Works offline & installs like an app** — add Tap N Pray to your home screen and it opens even without a connection
+- **Fixes** — the verse no longer looks dimmed, holiday verses are the same in every time zone, Random no longer repeats, sharing on iPhone falls back to Save/Copy, ambient sound glitches fixed
+- **More accessible** — keyboard and screen-reader friendly popups and buttons, plus reduced motion support
 
 ---
 
@@ -24,7 +24,7 @@ For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md)
 - **Thoughtfully Curated** Verses are pulled from a hand-picked collection covering themes like Peace, Strength, Love, Hope, Wisdom, Faith, and Comfort — so you're never far from the encouragement you need.
 - **Seasonal Verses** During Christmas and Easter, the app naturally surfaces verses that match the season.
 - **No Repeats** The app remembers your recent verses so you won't see the same one again too soon.
-- **Multiple Translations** Choose between **NLT**, **NIV**, and **KJV** right from inside the Bible Reader.
+- **King James Version** All verses use the public-domain KJV.
 
 ---
 
@@ -33,7 +33,6 @@ For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md)
 - **Flip Through the Whole Bible** Swipe or drag the page to turn it, just like a real book, or simply tap the left/right edge of the screen for a quick page turn. Keep flipping and you can move seamlessly from Genesis all the way to Revelation.
 - **Jump to Any Passage** Use the 📖 jump button inside the reader to pick any book and chapter and go there instantly — no need to flip through hundreds of pages.
 - **Listen As You Read** Tap 🔊 inside the reader to hear the verse read aloud. If you tapped a specific verse, it reads just that one, highlighting it as it speaks. If you've flipped to a new page, it automatically reads the whole chapter in front of you instead.
-- **Switch Translations Anytime** Change between NLT, NIV, and KJV right from the reader's toolbar — it will stay on the same chapter you're reading.
 
 ---
 
@@ -42,7 +41,7 @@ For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md)
 - **Milestones to Celebrate**
   - 🌿 7 days — *Your first milestone*
   - 🔥 30+ days — *Building real consistency*
-- **Fair & Accurate Tracking** Your streak is tracked using a consistent global clock, so it won't accidentally reset just because of your timezone.
+- **Fair & Accurate Tracking** Your streak follows your own local calendar day, the same moment the daily verse changes.
 
 ---
 

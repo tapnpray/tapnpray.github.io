@@ -5,11 +5,14 @@
 <title>Tap N Pray</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b1a2a">
+<link rel="manifest" href="/manifest.json">
 
 <meta name="description" content="Tap N Pray - One Tap, One Verse, One Step Closer to Christ.">
 
 <link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
 
 <meta property="og:title" content="Tap N Pray">
@@ -17,8 +20,8 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.tapnpray.com/">
 <meta property="og:image" content="https://www.tapnpray.com/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="1424">
+<meta property="og:image:height" content="752">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Tap N Pray">
@@ -148,15 +151,32 @@
     pointer-events: none; /* Force all child elements/spans to pass clicks to the parent container */
 }
 
-.word {
-opacity: 0.4;
-transition: opacity 0.15s ease, color 0.15s ease;
-}
+#verse:focus-visible, button:focus-visible, a:focus-visible, select:focus-visible, summary:focus-visible {
+    outline: 2px solid #5cc2ff;
+    outline-offset: 4px;
+  }
 
-  .word.active {
-    opacity: 1;
-    color: #5cc2ff;
-    text-shadow: 0 0 8px rgba(92, 194, 255, 0.4);
+  #loadError {
+    display: none;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 18px 20px;
+    border-radius: 16px;
+    background: rgba(0,0,0,0.55);
+    font-family: system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    text-align: center;
+  }
+  #loadError button {
+    margin-top: 12px;
+    padding: 8px 20px;
+    border-radius: 999px;
+    border: none;
+    background: #108cd7;
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
   }
 
   #ref {
@@ -230,6 +250,11 @@ transition: opacity 0.15s ease, color 0.15s ease;
   }
 
   .close-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-family: inherit;
     position: absolute;
     top: 16px;
     right: 16px;
@@ -596,7 +621,9 @@ color: #FFD700;
   gap: 8px;
   flex: 0 0 auto;
 }
-.reader-translation-select {
+.reader-translation-label {
+  display: inline-flex;
+  align-items: center;
   height: 40px;
   box-sizing: border-box;
   margin-top: 0;
@@ -607,6 +634,7 @@ color: #FFD700;
   background: rgba(255,255,255,0.08);
   border: 1px solid rgba(255,255,255,0.18);
   color: #f2e8d4;
+  font-family: system-ui, sans-serif;
 }
 .page-stage {
   position: relative;
@@ -752,7 +780,7 @@ color: #FFD700;
   border-radius: 10px;
   font-size: 15px;
 }
-.jump-card button {
+.jump-card button:not(.close-btn) {
   padding: 12px;
   border-radius: 999px;
   border: none;
@@ -827,13 +855,24 @@ color: #FFD700;
 .about-version{display:inline-block;margin-top:8px;padding:4px 14px;border-radius:999px;
   background:rgba(16,140,215,0.18);border:1px solid rgba(16,140,215,0.35);
   font-size:12px;color:#7fd0ff;font-family:system-ui,sans-serif;font-weight:700;}
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0;}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 </style>
 </head>
 <body>
   <div id="bg-layer"></div>
 
   <img id="topLogo" src="logo.svg" alt="Tap N Pray Logo">
-  <button id="ambientToggle" type="button" aria-label="Toggle ambient sound">🌿</button>
+  <button id="ambientToggle" type="button" aria-label="Ambient sound" aria-pressed="false">🌿</button>
   <div id="tapHintBubble">Tap the verse to open the Bible 📖</div>
   <div id="streakHintBubble">🔥 <span id="hintStreakNumber">1</span> Day Streak</div>
   
@@ -841,21 +880,25 @@ color: #FFD700;
     <div id="votd">
       <div id="title">Daily Bible Verse</div>
       <div id="date"></div>
-      <div id="verse"></div>
+      <div id="verse" role="button" tabindex="0" aria-label="Open this verse in the Bible reader"></div>
       <div id="ref"></div>
+      <div id="loadError" role="alert">
+        <div>We couldn't load today's verse. Please check your internet connection.</div>
+        <button id="retryLoadBtn" type="button">Try again</button>
+      </div>
     </div>
   </div>
 
-  <div id="expandableMenu">
+  <div id="expandableMenu" aria-label="Menu">
     <div class="menu-items">
       <button id="openReaderBtn" class="open-reader-btn" type="button">📖 Open Bible</button>
 
       <div class="mode-buttons">
-        <button id="dailyBtn" class="active">Daily</button>
-        <button id="randomBtn">Random</button>
+        <button id="dailyBtn" class="active" type="button" aria-pressed="true">Daily</button>
+        <button id="randomBtn" type="button" aria-pressed="false">Random</button>
       </div>
 
-      <button id="streak" class="streak-pill">
+      <button id="streak" class="streak-pill" type="button">
         <span>🔥</span>
         <span id="streakText"><span id="streakNumber">1</span> Day Streak</span>
       </button>
@@ -870,60 +913,56 @@ color: #FFD700;
   </div>
 
   <div id="fabWrapper">
-    <button id="menuFab" aria-label="Menu">
+    <button id="menuFab" type="button" aria-label="Menu" aria-expanded="false" aria-controls="expandableMenu">
       <span class="bar bar-1"></span>
       <span class="bar bar-2"></span>
     </button>
   </div>
 
-  <div id="streakModal">
+  <div id="streakModal" role="dialog" aria-modal="true" aria-label="Your streak">
     <div class="streak-card">
-      <div class="close-btn" onclick="closeStreak()">✕</div>
+      <button class="close-btn" id="streakCloseBtn" type="button" aria-label="Close">✕</button>
       <h1 id="streakCount"></h1>
       <div id="streakMsg"></div>
     </div>
   </div>
 
-  <div id="helpModal">
+  <div id="helpModal" role="dialog" aria-modal="true" aria-label="Help">
     <div class="help-card">
-      <div class="close-btn" id="helpCloseBtn">✕</div>
+      <button class="close-btn" id="helpCloseBtn" type="button" aria-label="Close">✕</button>
       <div id="helpContent">Loading...</div>
     </div>
   </div>
 
-  <div id="aboutModal">
+  <div id="aboutModal" role="dialog" aria-modal="true" aria-label="About Tap N Pray">
     <div class="help-card">
-      <div class="close-btn" id="aboutCloseBtn">✕</div>
+      <button class="close-btn" id="aboutCloseBtn" type="button" aria-label="Close">✕</button>
       <div id="aboutContent"></div>
     </div>
   </div>
 
-<div id="shareModal">
+<div id="shareModal" role="dialog" aria-modal="true" aria-label="Share options">
   <div class="share-card">
     <h2>Almost there 🙌</h2>
     <p>Your device might struggle to post the image directly. You can save it to your photos, and we've added a button to copy the verse for your caption!</p>
     <div class="share-actions" style="flex-direction: column;">
-      <button id="copyVerseBtn">Copy Verse to Clipboard 📋</button>
-      <button id="saveImageBtn">Save Image 📥</button>
-      <button id="cancelShareBtn">Cancel</button>
+      <button id="copyVerseBtn" type="button">Copy Verse to Clipboard 📋</button>
+      <button id="saveImageBtn" type="button">Save Image 📥</button>
+      <button id="cancelShareBtn" type="button">Cancel</button>
     </div>
   </div>
 </div>
 
-  <audio id="ambientAudio" loop src="/sounds/calm.mp3"></audio>
-  <div id="toast"></div>
+  <audio id="ambientAudio" loop preload="none" src="/sounds/calm.mp3"></audio>
+  <div id="toast" role="status" aria-live="polite"></div>
 
   <!-- Interactive Bible Reader -->
-  <div id="bibleReader">
+  <div id="bibleReader" role="dialog" aria-modal="true" aria-label="Bible reader">
     <div class="reader-topbar">
       <button id="readerCloseBtn" class="reader-icon-btn" type="button" aria-label="Close">✕</button>
       <div id="readerRef"></div>
       <div class="reader-topbar-right">
-        <select id="translationSelect" class="translation-select reader-translation-select">
-          <option value="nlt">NLT</option>
-          <option value="niv">NIV</option>
-          <option value="kjv">KJV</option>
-        </select>
+        <span class="reader-translation-label" title="King James Version">KJV</span>
         <button id="readerListenBtn" class="reader-icon-btn" type="button" aria-label="Listen">🔊</button>
         <button id="readerJumpBtn" class="reader-icon-btn" type="button" aria-label="Jump to passage">📖</button>
       </div>
@@ -940,11 +979,13 @@ color: #FFD700;
     </div>
   </div>
 
-  <div id="jumpModal">
+  <div id="jumpModal" role="dialog" aria-modal="true" aria-label="Jump to a passage">
     <div class="jump-card">
-      <div class="close-btn" id="jumpCloseBtn">✕</div>
+      <button class="close-btn" id="jumpCloseBtn" type="button" aria-label="Close">✕</button>
       <h2>Jump to a Passage</h2>
+      <label for="jumpBookSelect" class="sr-only">Book</label>
       <select id="jumpBookSelect"></select>
+      <label for="jumpChapterSelect" class="sr-only">Chapter</label>
       <select id="jumpChapterSelect"></select>
       <button id="jumpGoBtn" type="button">Go</button>
     </div>
@@ -953,11 +994,16 @@ color: #FFD700;
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.4.3";
-let verses = { nlt:{}, niv:{}, kjv:{} };
-let rawBible = { nlt:null, niv:null, kjv:null }; // full nested Book -> Chapter -> Verse text, used by the Bible Reader
+const APP_VERSION = "1.5.0";
+// KJV is the only translation (public domain). The small daily.json holds just the
+// curated + seasonal verses so the home screen loads fast; the full Bible
+// (KJV_bible.json, ~4.8 MB) is only downloaded when the Bible Reader is opened.
+const translation = "kjv";
+let verses = { kjv:{} };
+let rawBible = { kjv:null }; // full nested Book -> Chapter -> Verse text, used by the Bible Reader
 let chapterIndexCache = {};
-let translation = "nlt";
+const loadPromises = {};
+const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let dailyKey = "";
 let currentKey = "";
 
@@ -965,7 +1011,6 @@ const titleEl = document.getElementById("title");
 const dateEl = document.getElementById("date");
 const verseEl = document.getElementById("verse");
 const refEl = document.getElementById("ref");
-const translationSelect = document.getElementById("translationSelect");
 const dailyBtn = document.getElementById("dailyBtn");
 const randomBtn = document.getElementById("randomBtn");
 const shareBtn = document.getElementById("shareBtn");
@@ -986,7 +1031,11 @@ const fabWrapper = document.getElementById("fabWrapper");
 const shareModal = document.getElementById("shareModal");
 const saveImageBtn = document.getElementById("saveImageBtn");
 const cancelShareBtn = document.getElementById("cancelShareBtn");
-const copyVerseBtn = document.getElementById("copyVerseBtn"); //
+const copyVerseBtn = document.getElementById("copyVerseBtn");
+const loadErrorEl = document.getElementById("loadError");
+const retryLoadBtn = document.getElementById("retryLoadBtn");
+const menuFabEl = document.getElementById("menuFab");
+const expandableMenuEl = document.getElementById("expandableMenu");
 // Bible Reader elements
 const bibleReaderEl = document.getElementById("bibleReader");
 const pageStageEl = document.getElementById("pageStage");
@@ -1075,7 +1124,7 @@ const curatedVerses = [
   { ref: "Hebrews 11:1", weight: 5 }, { ref: "Hebrews 11:6", weight: 4 },
   { ref: "2 Corinthians 5:7", weight: 5 }, { ref: "Mark 11:24", weight: 5 },
   { ref: "Hebrews 12:1", weight: 4 }, { ref: "Hebrews 12:2", weight: 5 },
-  { ref: "Psalm 56:3", weight: 5 }, { ref: "Psalm 62:5", weight: 4 },
+  { ref: "Psalm 56:3", weight: 5 },
   { ref: "Matthew 19:26", weight: 5 }, { ref: "Habakkuk 3:19", weight: 4 },
   { ref: "Romans 1:16", weight: 5 }, { ref: "Hebrews 10:23", weight: 4 },
 
@@ -1109,14 +1158,19 @@ function getEasterDate(year) {
   return new Date(Date.UTC(year, month - 1, day));
 }
 
+// Uses the visitor's LOCAL calendar date, the same day boundary as the daily seed,
+// so everyone who sees the same date also gets the same verse pool.
 function getSeasonalBoosts() {
-  const today = new Date();
-  const year = today.getUTCFullYear();
-  if (today.getUTCMonth() === 11 && today.getUTCDate() >= 20 && today.getUTCDate() <= 26) {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const day = now.getDate();
+  if (month === 11 && day >= 20 && day <= 26) {
     return ["Luke 2:10", "Isaiah 9:6", "Matthew 1:21"];
   }
-  const easter = getEasterDate(year);
-  const diffDays = Math.floor((today - easter) / 86400000);
+  const easter = getEasterDate(year); // UTC midnight of Easter's calendar date
+  const todayUtc = Date.UTC(year, month, day);
+  const diffDays = Math.round((todayUtc - easter.getTime()) / 86400000);
   if (diffDays === 0) return ["Matthew 28:6"];
   if (diffDays === -2) return ["Luke 23:46"];
   if (diffDays >= -3 && diffDays <= 3) return ["John 3:16"];
@@ -1160,7 +1214,9 @@ function buildWeightedPool() {
 }
 
 function addToRecent(ref) {
+  recentVerses = recentVerses.filter(r => r !== ref);
   recentVerses.unshift(ref);
+  cachedPool = null; // rebuild the Random pool so recent verses are actually excluded
   if (recentVerses.length > RECENT_LIMIT) recentVerses.pop();
   localStorage.setItem("recentVerses", JSON.stringify(recentVerses));
 }
@@ -1189,7 +1245,6 @@ function trackNfcVisit() {
 
   if (params.get("src") === "nfc") {
     trackAppEvent("nfc_tag_tap");
-    console.log("NFC Tag Tap Tracked");
   }
 }
   
@@ -1204,17 +1259,20 @@ async function initApp() {
   updateBackground();
   setInterval(updateBackground, 300000);
 
-  // Load files and parse verses safely
-  await loadTranslation(translation);
-  generateDaily();
+  registerServiceWorker();
 
-  if (typeof setAutoRefreshAtMidnight === 'function') {
-    setAutoRefreshAtMidnight();
-  }
-  
+  // Wire up the UI first so buttons work even while verses are loading.
   dailyBtn.addEventListener("click", showDaily);
   randomBtn.addEventListener("click", showRandom);
-  translationSelect.addEventListener("change", (e) => changeTranslation(e.target.value));
+  retryLoadBtn.addEventListener("click", startVerses);
+  verseEl.addEventListener("click", () => { if (currentKey) openBibleReader(currentKey); });
+  verseEl.addEventListener("keydown", e => {
+    if ((e.key === "Enter" || e.key === " ") && currentKey) {
+      e.preventDefault();
+      openBibleReader(currentKey);
+    }
+  });
+  document.getElementById("streakCloseBtn").addEventListener("click", closeStreak);
   shareBtn.addEventListener("click", shareVerse);
   ambientToggle.addEventListener("click", toggleAmbient);
   streakEl.addEventListener("click", openStreak);
@@ -1223,49 +1281,89 @@ document.getElementById("helpCloseBtn").addEventListener("click", closeHelp);
   aboutBtn.addEventListener("click", openAbout);
 document.getElementById("aboutCloseBtn").addEventListener("click", closeAbout);
  
-[helpModal, streakModal, shareModal, aboutModal].forEach(modal => {
-modal.addEventListener("click", e => {
-if (e.target === modal) {
-modal.style.display = "none";
-}
-});
-});
+  [helpModal, streakModal, shareModal, aboutModal].forEach(modal => {
+    modal.addEventListener("click", e => {
+      if (e.target === modal) closeModal(modal);
+    });
+  });
+  // Escape closes whichever popup is on top (the Bible Reader handles its own Escape).
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (jumpModalEl.style.display === "flex") { jumpModalEl.style.display = "none"; readerJumpBtn.focus(); return; }
+    if (bibleReaderEl.classList.contains("open")) return;
+    const open = [shareModal, helpModal, aboutModal, streakModal].find(m => m.style.display === "flex");
+    if (open) { closeModal(open); return; }
+    if (expandableMenuEl.classList.contains("open")) setMenuOpen(false);
+  });
   donateIcon.addEventListener("click", goDonate);
   initBibleReader();
   if (openReaderBtn) {
     openReaderBtn.addEventListener("click", () => {
-      const menuFabEl = document.getElementById("menuFab");
-      const expandableMenuEl = document.getElementById("expandableMenu");
-      if (menuFabEl && expandableMenuEl) {
-        menuFabEl.classList.remove("open");
-        expandableMenuEl.classList.remove("open");
-      }
+      setMenuOpen(false);
       openBibleReader(currentKey);
     });
   }
 
-  const menuFab = document.getElementById("menuFab");
-  const expandableMenu = document.getElementById("expandableMenu");
-  
-if (menuFab && expandableMenu) {
-    menuFab.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation(); 
-      menuFab.classList.toggle("open");
-      expandableMenu.classList.toggle("open");
-    });
+  menuFabEl.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setMenuOpen(!expandableMenuEl.classList.contains("open"));
+  });
 
-document.addEventListener("click", (e) => {
-      // If the menu isn't open, ignore this global click filter completely
-      if (!expandableMenu.classList.contains("open")) return;
-      
-      // If the user clicked outside both the menu and the FAB button, close it safely
-      if (!expandableMenu.contains(e.target) && !fabWrapper.contains(e.target)) {
-        menuFab.classList.remove("open");
-        expandableMenu.classList.remove("open");
-      }
-    });
+  document.addEventListener("click", (e) => {
+    // If the menu isn't open, ignore this global click filter completely
+    if (!expandableMenuEl.classList.contains("open")) return;
+    // If the user clicked outside both the menu and the FAB button, close it
+    if (!expandableMenuEl.contains(e.target) && !fabWrapper.contains(e.target)) {
+      setMenuOpen(false);
+    }
+  });
+
+  await startVerses();
+  setAutoRefreshAtMidnight();
+}
+
+function setMenuOpen(open) {
+  menuFabEl.classList.toggle("open", open);
+  expandableMenuEl.classList.toggle("open", open);
+  menuFabEl.setAttribute("aria-expanded", open ? "true" : "false");
+}
+
+// Remembers what had focus before a popup opened so focus can go back there on close.
+let lastFocusBeforeModal = null;
+function openModal(modal) {
+  lastFocusBeforeModal = document.activeElement;
+  modal.style.display = "flex";
+  const closeBtn = modal.querySelector(".close-btn, button");
+  if (closeBtn) closeBtn.focus();
+}
+function closeModal(modal) {
+  modal.style.display = "none";
+  if (lastFocusBeforeModal && typeof lastFocusBeforeModal.focus === "function") {
+    lastFocusBeforeModal.focus();
   }
+  lastFocusBeforeModal = null;
+}
+
+// Loads the small daily-verse file and shows today's verse, or a friendly
+// error with a "Try again" button if the network is down.
+let hasShownDaily = false;
+async function startVerses() {
+  loadErrorEl.style.display = "none";
+  const ok = await loadDailyVerses();
+  if (!ok) {
+    titleEl.innerText = "Daily Bible Verse";
+    loadErrorEl.style.display = "block";
+    return;
+  }
+  generateDaily();
+  hasShownDaily = true;
+}
+
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") return;
+  navigator.serviceWorker.register("/sw.js").catch(err => console.warn("Service worker registration failed:", err));
 }
 
 function setAutoRefreshAtMidnight() {
@@ -1282,7 +1380,8 @@ function setAutoRefreshAtMidnight() {
   const msUntilMidnight = nextMidnightLocal.getTime() - now.getTime();
 
   setTimeout(() => {
-    generateDaily();
+    // Switch to the new day's verse (and Daily mode), without replaying the hint bubbles.
+    if (hasShownDaily) generateDaily(false);
 
     // Re-arm for the next local midnight (safer than a fixed 24h interval,
     // since it self-corrects for DST changes instead of drifting).
@@ -1297,8 +1396,8 @@ window.addEventListener("DOMContentLoaded", initApp);
    BACKGROUNDS
 ========================= */
 const bgImages = {
-  morning: "/backgrounds/Morning.png",
-  night: "/backgrounds/Night.png"
+  morning: "/backgrounds/Morning.jpg",
+  night: "/backgrounds/Night.jpg"
 };
 let currentBackground = "";
 
@@ -1320,7 +1419,7 @@ function updateBackground() {
     currentBackground = img;
   };
 }
-function generateDaily() {
+function generateDaily(showHints = true) {
   // LOCAL DATE KEY: the verse changes once per calendar day for each visitor,
   // based on their own device's local time (not UTC). This keeps the on-screen
   // date and the verse rollover perfectly in sync, so the verse never appears
@@ -1363,78 +1462,43 @@ function generateDaily() {
   currentKey = dailyKey;
 
   updateVerse("Daily Bible Verse");
+  setModeButtons("daily");
 
-  updateStreak();
+  updateStreak(showHints);
+}
+
+function setModeButtons(mode) {
+  const isDaily = mode === "daily";
+  dailyBtn.classList.toggle("active", isDaily);
+  randomBtn.classList.toggle("active", !isDaily);
+  dailyBtn.setAttribute("aria-pressed", isDaily ? "true" : "false");
+  randomBtn.setAttribute("aria-pressed", isDaily ? "false" : "true");
 }
 
 function showDaily() {
   if (typeof trackAppEvent === 'function') {
     trackAppEvent('view_mode_change', { 'mode': 'daily' });
   }
+  if (!dailyKey) return;
   currentKey = dailyKey;
   updateVerse("Daily Bible Verse");
-  dailyBtn.classList.add("active");
-  randomBtn.classList.remove("active");
+  setModeButtons("daily");
 }
 
 function showRandom() {
   if (typeof trackAppEvent === 'function') {
     trackAppEvent('view_mode_change', { 'mode': 'random' });
   }
-  const pool = buildWeightedPool();
-  const randomPool = pool.filter(ref => ref !== dailyKey);
+  if (!Object.keys(verses[translation]).length) return;
+  const pool = buildWeightedPool().filter(ref => verses[translation][ref]);
+  const randomPool = pool.filter(ref => ref !== dailyKey && ref !== currentKey);
   const activePool = randomPool.length ? randomPool : pool;
 
   currentKey = activePool[Math.floor(Math.random() * activePool.length)];
   addToRecent(currentKey);
   
   updateVerse("Random Bible Verse");
-  dailyBtn.classList.remove("active");
-  randomBtn.classList.add("active");
-}
-
-function changeTranslation(t) {
-  if (typeof trackAppEvent === 'function') {
-    trackAppEvent('change_translation', { 'to_translation': t });
-  }
-  translation = t;
-  const readerWasOpen = bibleReaderEl.classList.contains("open");
-  const readerBookChapter = readerWasOpen ? readerState.chapters[readerState.currentIndex] : null;
-  if (!verses[translation] || !Object.keys(verses[translation]).length) {
-    loadTranslation(t).then(() => {
-      updateVerse(dailyBtn.classList.contains("active") ? "Daily Bible Verse" : "Random Bible Verse");
-      if (readerWasOpen) refreshReaderTranslation(readerBookChapter);
-    });
-    return;
-  }
-  if (!verses[translation][currentKey]) {
-    currentKey = verses[translation][dailyKey] ? dailyKey : Object.keys(verses[translation])[0];
-  }
-  updateVerse(dailyBtn.classList.contains("active") ? "Daily Bible Verse" : "Random Bible Verse");
-  if (readerWasOpen) refreshReaderTranslation(readerBookChapter);
-}
-// Re-renders the currently open Bible Reader page after the translation changes,
-// keeping the reader on the same book/chapter (falling back to the start if that
-// chapter doesn't exist in the new translation).
-function refreshReaderTranslation(bookChapter) {
-  if (!rawBible[translation]) return;
-  if (readerSpeaking) stopReaderSpeech();
-  readerState.translation = translation;
-  const chapters = getChapterIndex(translation);
-  readerState.chapters = chapters;
-  let idx = 0;
-  if (bookChapter) {
-    const found = chapters.findIndex(c => c.book === bookChapter.book && String(c.chapter) === String(bookChapter.chapter));
-    if (found > -1) idx = found;
-  }
-  readerState.currentIndex = idx;
-  readerState.highlightVerse = null;
-  pageFlipEl.style.transition = "none";
-  pageFlipEl.style.transform = "rotateY(0deg)";
-  setShade(0);
-  renderChapterInto(pageFlipEl, idx, null);
-  renderChapterInto(pageBaseEl, idx, null);
-  updateReaderHeader();
+  setModeButtons("random");
 }
 
 function updateVerse(titleText) {
@@ -1444,14 +1508,8 @@ function updateVerse(titleText) {
     return;
   }
   titleEl.innerText = titleText;
-  verseEl.innerHTML = text.split(" ").map(w => `<span class="word">${w}</span>`).join(" ");
-  
-  // SECURE CLICK RE-BIND: Re-attach the handler cleanly to the freshly rendered layout
-  verseEl.onclick = () => {
-    openBibleReader(currentKey);
-  };
-
-refEl.innerText = currentKey;
+  verseEl.textContent = text;
+  refEl.innerText = `${currentKey} (KJV)`;
   // Match the display date to the same logic used for the daily seed
   const d = new Date();
 
@@ -1462,7 +1520,7 @@ dateEl.innerText = `${weekday} ${month} ${d.getDate()} ${d.getFullYear()}`;
   window.scrollTo(0, 0);
 }
 
-function updateStreak() {
+function updateStreak(showHints = true) {
   // Use the visitor's LOCAL date, matching the daily verse's day boundary
   // so the streak and the verse always roll over at the same moment.
   const now = new Date();
@@ -1525,6 +1583,8 @@ function updateStreak() {
     hintStreakNum.innerText = streak;
   }
 
+  if (!showHints) return;
+
   setTimeout(() => {
     if (streakHint) {
       streakHint.classList.add("show");
@@ -1546,11 +1606,11 @@ function updateStreak() {
   }, 1000);
 }
 
-function openStreak() { streakModal.style.display = "flex"; }
-function closeStreak() { streakModal.style.display = "none"; }
+function openStreak() { openModal(streakModal); }
+function closeStreak() { closeModal(streakModal); }
 
 const HELP_CONTENT_HTML = `
-  <div class="htp-hero"><img src="help-hero.png" alt="Tapping a phone to a Tap N Pray NFC tag"></div>
+  <div class="htp-hero"><img src="help-hero.jpg" width="1200" height="800" loading="lazy" alt="Tapping a phone to a Tap N Pray NFC tag"></div>
 
   <h2 class="htp-h2">📖 How to Tap Your Tag</h2>
   <p class="htp-lede">No app to install — just your phone and the tag.</p>
@@ -1565,13 +1625,12 @@ const HELP_CONTENT_HTML = `
   <div class="htp-platform">
     <h3>🍎 iPhone (iOS)</h3>
     <ol>
-      <li><b>NFC is on by default</b> on iPhone 7 and newer running iOS 11+ — just wake the phone and hold it near the tag. There's no toggle to find.</li>
-      <li><b>iPhone 7 / 8 / X on iOS 11–12:</b> tags only open a banner from the <b>Lock Screen</b> — make sure your phone is locked (not unlocked) when you tap for the smoothest experience on these older versions.</li>
-      <li>If it's not reading, turn off <b>Low Power Mode</b> (Settings → Battery) and try again.</li>
-      <li>Confirm your version in Settings → General → About — <b>iOS 13 or later</b> gives the smoothest background tag reading from any screen, locked or unlocked.</li>
-      <li>Still nothing? Open the <b>Camera app</b> once to wake the NFC radio, then re-tap the tag.</li>
+      <li><b>iPhone XS / XR and newer:</b> NFC is always on, with no toggle to find. Wake and unlock your phone, then hold the top back edge near the tag.</li>
+      <li><b>iPhone 7, 8 and X:</b> these models can't read tags in the background. Open <b>Control Center</b> and tap the <b>NFC Tag Reader</b> button, then hold the phone near the tag. (If you don't see it, add it in Settings → Control Center. Requires iOS 14 or later.)</li>
+      <li>Tag reading doesn't work while the Camera is open, during Apple Pay, or in Airplane Mode, so close those first.</li>
+      <li>Still nothing? Restart your phone and try again.</li>
     </ol>
-    <div class="htp-note">💡 <b>iPhone 6s and earlier</b> (and the original iPhone SE) don't support tag reading at all — only Apple Pay NFC. These models can still visit <a href="https://tapnpray.github.io/" target="_blank" style="color:#F2A65A;">tapnpray.github.io</a> directly.</div>
+    <div class="htp-note">💡 <b>iPhone 6s and earlier</b> (and the original iPhone SE) can't read tags at all. You can still visit <a href="https://www.tapnpray.com/" target="_blank" rel="noopener" style="color:#F2A65A;">tapnpray.com</a> directly.</div>
   </div>
   <div class="htp-platform">
     <h3>🤖 Android &amp; Samsung</h3>
@@ -1583,7 +1642,7 @@ const HELP_CONTENT_HTML = `
       <li>On <b>older Android versions (8 and below)</b>, NFC often lives under Settings → <b>More networks</b> or <b>More connection settings</b> instead.</li>
       <li>Unlock your phone and stay on the home screen (not inside another app) for the link to open right away.</li>
     </ol>
-    <div class="htp-note">💡 <b>Budget or older Android phones (pre-2017)</b> may not have NFC hardware at all. If Settings has no NFC option whatsoever, your device likely doesn't support it — you can still visit <a href="https://tapnpray.github.io/" target="_blank" style="color:#F2A65A;">tapnpray.github.io</a> directly instead.</div>
+    <div class="htp-note">💡 <b>Budget or older Android phones (pre-2017)</b> may not have NFC hardware at all. If Settings has no NFC option whatsoever, your device likely doesn't support it — you can still visit <a href="https://www.tapnpray.com/" target="_blank" rel="noopener" style="color:#F2A65A;">tapnpray.com</a> directly instead.</div>
     <div class="htp-note">💡 The antenna is usually upper-middle on the back — slide the phone slightly if nothing happens.</div>
   </div>
 
@@ -1592,7 +1651,7 @@ const HELP_CONTENT_HTML = `
     <summary>Nothing happens when I tap the tag</summary>
     <div class="htp-acc-body"><ul>
       <li>Confirm NFC is enabled (see above).</li>
-      <li>Unlock your phone first — most devices ignore tags while locked.</li>
+      <li>Unlock your phone first. Most phones ignore tags while locked.</li>
       <li>Remove thick cases, wallet card holders, or magnetic mounts — they block the signal.</li>
       <li>Hold the tag against the phone for a full 2–3 seconds.</li>
     </ul></div>
@@ -1603,7 +1662,7 @@ const HELP_CONTENT_HTML = `
   </details>
   <details class="htp-acc">
     <summary>My phone doesn't have NFC</summary>
-    <div class="htp-acc-body">Nearly every phone since 2016 has it. If yours truly doesn't, just visit <a href="https://tapnpray.github.io/" target="_blank" style="color:#F2A65A;">tapnpray.github.io</a> directly.</div>
+    <div class="htp-acc-body">Nearly every phone since 2016 has it. If yours truly doesn't, just visit <a href="https://www.tapnpray.com/" target="_blank" rel="noopener" style="color:#F2A65A;">tapnpray.com</a> directly.</div>
   </details>
 
   <h2 class="htp-h2">❓ FAQ</h2>
@@ -1622,11 +1681,11 @@ const HELP_CONTENT_HTML = `
 
   <div class="htp-cta">
     <p>Help fund physical Tap N Pray NFC keytags 🔑</p>
-    <a class="htp-btn" href="https://venmo.com/u/tapnpray" target="_blank">💛 Support on Venmo</a>
+    <a class="htp-btn" href="https://venmo.com/u/tapnpray" target="_blank" rel="noopener">💛 Support on Venmo</a>
   </div>
 
   <div class="htp-footer">
-    <a href="https://github.com/tapnpray/tapnpray.github.io/blob/main/CHANGELOG.md" target="_blank">View full changelog →</a>
+    <a href="https://github.com/tapnpray/tapnpray.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener">View full changelog →</a>
   </div>
 `;
 
@@ -1634,10 +1693,10 @@ function openHelp() {
   if (typeof trackAppEvent === 'function') {
     trackAppEvent('help_opened');
   }
-  helpModal.style.display = "flex";
   helpContent.innerHTML = HELP_CONTENT_HTML;
+  openModal(helpModal);
 }
-function closeHelp() { helpModal.style.display = "none"; }
+function closeHelp() { closeModal(helpModal); }
 
 const ABOUT_CONTENT_HTML = `
   <div class="about-header">
@@ -1651,17 +1710,17 @@ const ABOUT_CONTENT_HTML = `
 
   <div class="htp-cta">
     <p>📋 See what's new in the latest release</p>
-    <a class="htp-btn" href="https://github.com/tapnpray/tapnpray.github.io/blob/main/CHANGELOG.md" target="_blank">View Changelog</a>
+    <a class="htp-btn" href="https://github.com/tapnpray/tapnpray.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener">View Changelog</a>
   </div>
 
   <div class="htp-cta">
     <p>📖 Read the full project README</p>
-    <a class="htp-btn" href="https://github.com/tapnpray/tapnpray.github.io/blob/main/README.md" target="_blank">View README</a>
+    <a class="htp-btn" href="https://github.com/tapnpray/tapnpray.github.io/blob/main/README.md" target="_blank" rel="noopener">View README</a>
   </div>
 
   <div class="htp-cta">
     <p>🔗 Connect with Tap N Pray</p>
-    <a class="htp-btn" href="https://linktr.ee/tapnpray" target="_blank">linktr.ee/tapnpray</a>
+    <a class="htp-btn" href="https://linktr.ee/tapnpray" target="_blank" rel="noopener">linktr.ee/tapnpray</a>
   </div>
 
   <div class="htp-footer" style="margin-top:22px;">Built with 🙏 for the Kingdom.</div>
@@ -1671,10 +1730,10 @@ function openAbout() {
   if (typeof trackAppEvent === 'function') {
     trackAppEvent('about_opened');
   }
-  aboutModal.style.display = "flex";
   aboutContent.innerHTML = ABOUT_CONTENT_HTML;
+  openModal(aboutModal);
 }
-function closeAbout() { aboutModal.style.display = "none"; }
+function closeAbout() { closeModal(aboutModal); }
 
 function goDonate() {
   if (typeof trackAppEvent === 'function') {
@@ -1682,26 +1741,55 @@ function goDonate() {
   }
   donateIcon.classList.add("pulse");
   setTimeout(() => donateIcon.classList.remove("pulse"), 2000);
-  window.open("https://venmo.com/u/tapnpray", "_blank");
+  window.open("https://venmo.com/u/tapnpray", "_blank", "noopener");
 }
 
-async function loadTranslation(t) {
+// Small file with only the curated + seasonal verses, used for the home screen.
+async function loadDailyVerses() {
+  if (Object.keys(verses[translation]).length) return true;
   try {
-    const res = await fetch(`/BIBLE/${t.toUpperCase()}/${t.toUpperCase()}_bible.json`);
-    if (!res.ok) return;
+    const res = await fetch(`/BIBLE/KJV/daily.json`);
+    if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
-    rawBible[t] = data;
-    chapterIndexCache[t] = null; // invalidate cache so the Bible Reader rebuilds its chapter index
-    Object.entries(data).forEach(([book, chapters]) => {
-      Object.entries(chapters).forEach(([chapter, versesObj]) => {
-        Object.entries(versesObj).forEach(([v, text]) => {
-          verses[t][`${book} ${chapter}:${v}`] = text;
+    Object.assign(verses[translation], data);
+    // If a curated verse is ever added without updating daily.json, fall back
+    // to the full Bible so the verse still shows.
+    const missing = getStaticPool().some(ref => !verses[translation][ref]);
+    if (missing) return await loadTranslation(translation);
+    return true;
+  } catch (err) {
+    console.warn("daily.json failed, trying the full Bible:", err);
+    return await loadTranslation(translation);
+  }
+}
+
+// Full Bible, used by the Bible Reader. Only one download runs at a time.
+function loadTranslation(t) {
+  if (rawBible[t]) return Promise.resolve(true);
+  if (loadPromises[t]) return loadPromises[t];
+  loadPromises[t] = (async () => {
+    try {
+      const res = await fetch(`/BIBLE/${t.toUpperCase()}/${t.toUpperCase()}_bible.json`);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      rawBible[t] = data;
+      chapterIndexCache[t] = null; // invalidate cache so the Bible Reader rebuilds its chapter index
+      Object.entries(data).forEach(([book, chapters]) => {
+        Object.entries(chapters).forEach(([chapter, versesObj]) => {
+          Object.entries(versesObj).forEach(([v, text]) => {
+            verses[t][`${book} ${chapter}:${v}`] = text;
+          });
         });
       });
-    });
-  } catch (err) {
-    console.error("Error loading translation:", err);
-  }
+      return true;
+    } catch (err) {
+      console.error("Error loading translation:", err);
+      return false;
+    } finally {
+      loadPromises[t] = null;
+    }
+  })();
+  return loadPromises[t];
 }
 
 /* =========================
@@ -1772,7 +1860,7 @@ function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
 // Slowed down from the original 430ms so the turn reads as a deliberate, natural motion.
 function animateFlip(dir, targetIdx, startProgress) {
   readerState.isAnimating = true;
-  const duration = 700;
+  const duration = prefersReducedMotion ? 1 : 700;
   const start = performance.now();
   const startP = startProgress || 0;
   function frame(now) {
@@ -1790,7 +1878,7 @@ function animateFlip(dir, targetIdx, startProgress) {
 // Cancels a page turn: springs back from startProgress to 0 (paper relaxing flat).
 function animateCancel(dir, startProgress) {
   readerState.isAnimating = true;
-  const duration = 380;
+  const duration = prefersReducedMotion ? 1 : 380;
   const start = performance.now();
   function frame(now) {
     const t = Math.min(1, (now - start) / duration);
@@ -1877,7 +1965,8 @@ async function openBibleReader(key) {
     showToast("Loading the Bible...");
     await loadTranslation(translation);
   }
-  if (!rawBible[translation]) { showToast("Unable to load Bible text."); return; }
+  if (!rawBible[translation]) { showToast("Couldn't load the Bible. Check your connection and try again."); return; }
+  readerReturnFocus = document.activeElement;
   stopReaderSpeech();
   const chapters = getChapterIndex(translation);
   let idx = chapters.findIndex(c => c.book === parsed.book && String(c.chapter) === String(parsed.chapter));
@@ -1895,13 +1984,18 @@ async function openBibleReader(key) {
   renderChapterInto(pageBaseEl, idx, null);
   updateReaderHeader();
   readerHintEl.style.opacity = "1";
+  readerCloseBtn.focus({ preventScroll: true });
   setTimeout(scrollHighlightIntoView, 80);
   setTimeout(() => { readerHintEl.style.opacity = "0"; }, 4500);
 }
+let readerReturnFocus = null;
 function closeBibleReader() {
   stopReaderSpeech();
+  jumpModalEl.style.display = "none";
   bibleReaderEl.classList.remove("open");
   document.body.style.overflow = "";
+  if (readerReturnFocus && typeof readerReturnFocus.focus === "function") readerReturnFocus.focus();
+  readerReturnFocus = null;
 }
 function prepareBaseForDirection(dir) {
   const targetIdx = readerState.currentIndex + dir;
@@ -1994,7 +2088,7 @@ function initBibleReader() {
   edgeRightEl.addEventListener("click", () => tapFlip(1));
   readerCloseBtn.addEventListener("click", closeBibleReader);
   readerListenBtn.addEventListener("click", readerReadAloud);
-  readerJumpBtn.addEventListener("click", () => { populateJumpBooks(); jumpModalEl.style.display = "flex"; });
+  readerJumpBtn.addEventListener("click", () => { populateJumpBooks(); jumpModalEl.style.display = "flex"; jumpBookSelect.focus(); });
   jumpCloseBtn.addEventListener("click", () => jumpModalEl.style.display = "none");
   jumpModalEl.addEventListener("click", e => { if (e.target === jumpModalEl) jumpModalEl.style.display = "none"; });
   jumpBookSelect.addEventListener("change", populateJumpChapters);
@@ -2019,6 +2113,7 @@ function initBibleReader() {
   });
   document.addEventListener("keydown", e => {
     if (!bibleReaderEl.classList.contains("open")) return;
+    if (jumpModalEl.style.display === "flex") return; // let the jump popup handle its own keys
     if (e.key === "ArrowRight") tapFlip(1);
     if (e.key === "ArrowLeft") tapFlip(-1);
     if (e.key === "Escape") closeBibleReader();
@@ -2028,74 +2123,6 @@ function initBibleReader() {
 /* =========================
    READ ALOUD & AUDIO
 ========================= */
-function readVerse() {
-  if (typeof trackAppEvent === "function") {
-    trackAppEvent('read_aloud', {
-      'verse_ref': currentKey,
-      'translation': translation
-    });
-  }
-  
-  window.speechSynthesis.cancel(); 
-  
-  const words = document.querySelectorAll(".word");
-  words.forEach(w => w.classList.remove("active"));
-  
-  const text = verses?.[translation]?.[currentKey];
-  if (!text) return;
-
-  // Wrap speech execution in a brief timeout to let mobile audio engines completely clear their queues
-  setTimeout(() => {
-    const u = new SpeechSynthesisUtterance(`${text} ... ${currentKey}`);
-    let allVoices = window.speechSynthesis.getVoices();
-
-if (!allVoices.length) {
-  window.speechSynthesis.getVoices();
-  allVoices = window.speechSynthesis.getVoices();
-}
-    
-    let premiumVoice = allVoices.find(voice => 
-      voice.lang.includes('en') && 
-      (voice.name.includes('Premium') || voice.name.includes('Natural') || voice.name.includes('Google US English'))
-    );
-    
-    if (!premiumVoice) premiumVoice = allVoices.find(voice => voice.name.includes('Samantha') || voice.name.includes('Google'));
-    if (!premiumVoice) premiumVoice = allVoices.find(voice => voice.lang.startsWith('en'));
-    
-    if (premiumVoice) u.voice = premiumVoice;
-
-    u.rate = 0.90;
-    u.pitch = 1.0;
-
-    let wordIndex = 0;
-    u.onboundary = (event) => {
-      if (event.name === "word") {
-        if (words[wordIndex]) {
-          words.forEach(w => w.classList.remove("active"));
-          words[wordIndex].classList.add("active");
-          wordIndex++;
-        }
-      }
-    };
-
-u.onend = () => {
-
-  if (typeof trackAppEvent === "function") {
-    trackAppEvent("verse_heard", {
-      verse_ref: currentKey,
-      translation: translation
-    });
-  }
-
-  words.forEach(w => w.classList.remove("active"));
-};    u.onerror = () => { words.forEach(w => w.classList.remove("active")); };
-
-    setTimeout(() => {
-      window.speechSynthesis.speak(u);
-    }, 100);
-  }, 50);
-}
-
 // Clean cross-browser engine initialization listener
 if (typeof window !== "undefined" && window.speechSynthesis) {
   window.speechSynthesis.getVoices();
@@ -2105,43 +2132,53 @@ if (typeof window !== "undefined" && window.speechSynthesis) {
 }
 
 let ambientOn = false;
+let ambientFadeTimer = null;
+const AMBIENT_VOLUME = 0.3;
+
 function toggleAmbient() {
   if (typeof trackAppEvent === 'function') {
     trackAppEvent('ambient_toggle', { 'is_on': !ambientOn });
   }
-  const a = ambientAudio;
+  ambientOn = !ambientOn;
+  ambientToggle.classList.toggle("active", ambientOn);
+  ambientToggle.setAttribute("aria-pressed", ambientOn ? "true" : "false");
   if (ambientOn) {
-    if (typeof fadeOut === 'function') {
-      fadeOut(a);
-    } else {
-      a.pause();
-    }
+    fadeIn(ambientAudio);
   } else {
-    a.volume = 0.5;
-    a.play().catch(()=>{});
-    if (typeof fadeIn === 'function') {
-      fadeIn(a);
-    }
+    fadeOut(ambientAudio);
   }
-ambientOn = !ambientOn;
-  ambientToggle.classList.toggle("active");
 }
 
+// One fade at a time: starting a new fade cancels the old one, so quickly
+// toggling never leaves an old fade-out pausing audio that should be playing.
+// (iOS ignores volume changes, so there the sound simply starts/stops.)
 function fadeIn(a) {
-  let v = 0;
-  const i = setInterval(() => {
-    v += 0.05;
-    if (v >= 0.3) { v = 0.3; clearInterval(i); }
+  clearInterval(ambientFadeTimer);
+  let v = a.paused ? 0 : a.volume;
+  a.volume = v;
+  a.play().catch(() => {
+    ambientOn = false;
+    ambientToggle.classList.remove("active");
+    ambientToggle.setAttribute("aria-pressed", "false");
+  });
+  ambientFadeTimer = setInterval(() => {
+    v = Math.min(AMBIENT_VOLUME, v + 0.05);
     a.volume = v;
+    if (v >= AMBIENT_VOLUME) clearInterval(ambientFadeTimer);
   }, 100);
 }
 
 function fadeOut(a) {
+  clearInterval(ambientFadeTimer);
   let v = a.volume;
-  const i = setInterval(() => {
-    v -= 0.05;
-    if (v <= 0) { clearInterval(i); a.pause(); a.currentTime = 0; }
+  ambientFadeTimer = setInterval(() => {
+    v = Math.max(0, v - 0.05);
     a.volume = v;
+    if (v <= 0) {
+      clearInterval(ambientFadeTimer);
+      a.pause();
+      a.currentTime = 0;
+    }
   }, 100);
 }
 
@@ -2177,13 +2214,10 @@ async function shareVerse() {
     // 1. Determine & Load Pre-Blurred Image Path
     const hour = new Date().getHours();
     const isDaytime = hour >= 6 && hour < 18;
-    const blurredImgPath = isDaytime 
-      ? "/backgrounds/Morning.png" 
-      : "/backgrounds/Night.png";
+    const bgPath = isDaytime ? bgImages.morning : bgImages.night;
 
     const bgImg = new Image();
-    bgImg.crossOrigin = "anonymous";
-    bgImg.src = blurredImgPath + "?t=" + new Date().getTime(); 
+    bgImg.src = bgPath;
 
     await new Promise((resolve) => {
       bgImg.onload = resolve;
@@ -2212,8 +2246,7 @@ async function shareVerse() {
     const logoSize = 60;
     
     const logoImg = new Image();
-    logoImg.crossOrigin = "anonymous";
-    logoImg.src = "/logo.svg"; 
+    logoImg.src = "/logo.svg";
 
     await new Promise(resolve => {
       logoImg.onload = resolve;
@@ -2238,7 +2271,7 @@ async function shareVerse() {
     ctx.textAlign = "center";
     ctx.fillStyle = "rgba(255,255,255,0.95)";
     ctx.font = "700 36px Merriweather";
-    ctx.fillText("Daily Bible Verse", size / 2, 100);
+    ctx.fillText(currentKey === dailyKey ? "Daily Bible Verse" : "Random Bible Verse", size / 2, 100);
     
     ctx.fillStyle = isDaytime ? "rgba(255,255,255,0.7)" : "#2fb4ff"; 
     ctx.font = "400 26px Merriweather";
@@ -2252,7 +2285,7 @@ async function shareVerse() {
     ctx.shadowBlur = 25;                  
     ctx.shadowOffsetY = 6;
 
-    const words = verseText.split(" ");
+    const words = verseText.split(/\s+/).filter(Boolean);
     const lines = [];
     let currentLine = "";
     const maxWidth = size - 160; 
@@ -2283,7 +2316,8 @@ async function shareVerse() {
 
     ctx.fillStyle = isDaytime ? "rgba(255,255,255,0.95)" : "#5cc2ff"; 
     ctx.font = "700 32px Merriweather";
-    ctx.fillText(currentKey, size / 2, startY + totalTextHeight + 60);
+    const shareKey = currentKey;
+    ctx.fillText(`${shareKey} (KJV)`, size / 2, startY + totalTextHeight + 60);
 
 // --- Final Generation & Share ---
     if (typeof trackAppEvent === 'function') {
@@ -2299,43 +2333,25 @@ async function shareVerse() {
       }
 
       const file = new File([blob], "verse.png", { type: "image/png" });
+      const shareText = `"${verseText}" - ${shareKey} (KJV)`;
 
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
           await navigator.share({
             files: [file],
             title: 'Tap N Pray',
-            text: `"${verseText}" - ${currentKey}`
+            text: shareText
           });
         } catch (err) {
-          console.log("Share cancelled or failed", err);
+          // A cancel is fine. Anything else (often Safari refusing because the
+          // image took a moment to build) falls back to the save/copy popup.
+          if (!err || err.name !== "AbortError") {
+            showShareFallback(blob, shareText, shareKey);
+          }
         }
       } else {
-// Fallback for devices that don't support sharing files
-        shareModal.style.display = "flex";
-
-        copyVerseBtn.onclick = async () => {
-          console.log("Copy button clicked!"); // Check the console for this!
-          const textToCopy = `"${verseText}" - ${currentKey}`;
-          try {
-            await navigator.clipboard.writeText(textToCopy);
-            showToast("Verse copied to clipboard!");
-          } catch (err) {
-            console.error("Clipboard error:", err);
-            showToast("Copy failed: Permission denied.");
-          }
-        };
-        saveImageBtn.onclick = () => {
-          if (typeof trackAppEvent === 'function') {
-            trackAppEvent('manual_image_save', { 'verse_ref': currentKey });
-          }
-          const link = document.createElement("a");
-          link.download = "verse.png";
-          link.href = URL.createObjectURL(blob);
-          link.click();
-          shareModal.style.display = "none";
-        };
-        cancelShareBtn.onclick = () => shareModal.style.display = "none";
+        // Fallback for devices that don't support sharing files
+        showShareFallback(blob, shareText, shareKey);
       }
       isSharing = false;
     }, "image/png");
@@ -2345,6 +2361,33 @@ async function shareVerse() {
     showToast("Share failed. Please try again.");
     isSharing = false;
   }
+}
+
+function showShareFallback(blob, shareText, shareKey) {
+  openModal(shareModal);
+
+  copyVerseBtn.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(shareText);
+      showToast("Verse copied to clipboard!");
+    } catch (err) {
+      console.error("Clipboard error:", err);
+      showToast("Copy failed: Permission denied.");
+    }
+  };
+  saveImageBtn.onclick = () => {
+    if (typeof trackAppEvent === 'function') {
+      trackAppEvent('manual_image_save', { 'verse_ref': shareKey });
+    }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.download = "verse.png";
+    link.href = url;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    closeModal(shareModal);
+  };
+  cancelShareBtn.onclick = () => closeModal(shareModal);
 }
 </script>
 </body>
