@@ -9,7 +9,7 @@ Tap N Pray is a minimalist, immersive web app designed to bring the Word of God 
 ## 🚀 Project Status
 For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md).
 <br>
-**Current Version: 1.8.1**
+**Current Version: 1.8.2**
 - **Your own Bible, full screen** — highlight, write notes, keep favorites and leave a ribbon, and it looks more like yours the more you use it
 - **Find anything** — every book and chapter on one page, or search the whole Bible for any words
 - **A new way to share** — choose the sky behind your verse, then send it as a picture, text or link
@@ -55,7 +55,7 @@ For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md)
 
 ### 🌿 Peaceful Atmosphere
 - **Ambient Sound** Tap the leaf button to play a calm, gentle background sound — great for quiet time and prayer.
-- **A Sky That Follows the Day** The home screen is a hand-drawn sky over quiet hills and a small cross. It moves through dawn, day, dusk and night with your own clock.
+- **A Sky That Follows the Day** The home screen is a hand-drawn sky over quiet hills and a small cross. It moves through dawn, day, dusk and night with the real sunrise and sunset through the year, estimated from your time zone. It never asks for your location.
 - **Clean, Calming Design** No clutter, no distractions — just elegant typography and soft visuals designed to help you focus on the Word.
 
 ---
