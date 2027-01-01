@@ -2,6 +2,18 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.7.2] - 2027-01-01
+
+### Added
+- **Copyright and license notice** (`LICENSE.md`). Tap N Pray stays free to use and share, but may not be copied, republished or sold. It also lists what isn't ours: the King James text, the Hope voice, the typefaces and the calm sound.
+- **Terms of use in Help**, in plain words, with a link to the full terms.
+- **A copyright line** at the foot of the menu and in About. The home screen is unchanged.
+- **The name and tapnpray.com in the files**: the page source, service worker, logos, audio script and picture details. A canonical link tells search engines that tapnpray.com is the original.
+
+### Changed
+- **Shared verse images** now say "Tap N Pray · tapnpray.com" at the bottom instead of only the web address.
+- **The link preview picture** (`og-image.png`) now carries the name and web address too.
+
 ## [1.7.1] - 2027-01-01
 
 ### Changed

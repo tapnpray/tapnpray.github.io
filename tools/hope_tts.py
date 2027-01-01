@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# © 2026–2027 Tap N Pray, https://tapnpray.com. Terms: LICENSE.md
 """Make TapNPray's "Hope" read-aloud audio with Kokoro text-to-speech.
 
 Hope is Kokoro-82M's af_heart voice, the same narrator as the Walk with Jesus game
