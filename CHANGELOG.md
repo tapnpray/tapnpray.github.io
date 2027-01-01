@@ -2,6 +2,12 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.8.2] - 2027-01-01
+
+### Changed
+- **The sky follows the season.** Dawn, day, dusk and night now follow sunrise and sunset through the year instead of fixed hours, so night comes early in winter and late in summer. The Bible page goes dark along with it. The times are estimated from the date and the main city of your device's time zone, so nobody is asked for a location, and they can be a little off if you live far from that city.
+- The sky also catches up right away when you come back to the app from another one.
+
 ## [1.8.1] - 2027-01-01
 
 ### Changed
