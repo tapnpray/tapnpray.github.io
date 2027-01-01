@@ -1,4 +1,9 @@
 <!DOCTYPE html>
+<!--
+  Tap N Pray | https://tapnpray.com
+  © 2026–2027 Tap N Pray. Free to use and share. Not to be copied, republished or sold.
+  Terms, and what they don't cover (Scripture, voice, fonts): see LICENSE.md
+-->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -9,6 +14,10 @@
 
 <meta name="description" content="Tap N Pray - One Tap, One Verse, One Step Closer to Christ.">
 
+<meta name="author" content="Tap N Pray">
+<meta name="copyright" content="© 2026–2027 Tap N Pray, tapnpray.com">
+<link rel="canonical" href="https://tapnpray.com/">
+
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,6 +26,7 @@
 
 <meta property="og:title" content="Tap N Pray">
 <meta property="og:description" content="One Tap, One Verse, One Step Closer to Christ.">
+<meta property="og:site_name" content="Tap N Pray">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.tapnpray.com/">
 <meta property="og:image" content="https://www.tapnpray.com/og-image.png">
@@ -244,6 +254,7 @@
   .menu-row .state { margin-left: auto; opacity: 0.6; font-size: 15px; }
   .menu-foot { display: flex; justify-content: space-between; padding-top: 8px; }
   .menu-foot button { min-height: 44px; padding: 0 2px; border: 0; background: none; font-size: 15px; opacity: 0.75; cursor: pointer; }
+  .menu-legal { padding-top: 6px; text-align: center; font-size: 12px; opacity: 0.6; }
   #donateIcon.pulse { animation: breathe 1.2s ease-in-out infinite; }
 
   /* ---- Popups ---- */
@@ -685,6 +696,7 @@ body[data-sky="night"] .verse-num { color: #5aaede; }
   border-width: 1.6px 1.6px 0 0; transform: rotate(45deg); opacity: 0.6;
 }
 #aboutContent .about-small { text-align: center; font-size: 14px; opacity: 0.65; }
+#aboutContent .about-credits { margin-top: 12px; }
 
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0;}
 
@@ -744,6 +756,7 @@ body[data-sky="night"] .verse-num { color: #5aaede; }
       <button id="aboutBtn" type="button">About</button>
       <button id="donateIcon" type="button">Donate</button>
     </div>
+    <div class="menu-legal">© Tap N Pray. Free to use, not for resale.</div>
   </div>
 
   <div id="fabWrapper" class="home-bar">
@@ -832,10 +845,11 @@ body[data-sky="night"] .verse-num { color: #5aaede; }
     </div>
   </div>
 <script>
+/* Tap N Pray, https://tapnpray.com. © 2026–2027 Tap N Pray. Terms: LICENSE.md */
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.7.1";
+const APP_VERSION = "1.7.2";
 // KJV is the only translation (public domain). The small daily.json holds just the
 // curated + seasonal verses so the home screen loads fast; the full Bible
 // (KJV_bible.json, ~4.8 MB) is only downloaded when the Bible Reader is opened.
@@ -1101,7 +1115,7 @@ async function initApp() {
 
   trackNfcVisit();
 
-  console.log("Tap N Pray Version: " + APP_VERSION);
+  console.log("Tap N Pray Version: " + APP_VERSION + " | © 2026–2027 Tap N Pray | https://tapnpray.com");
 
   // Keep the sky in step with the clock
   setInterval(updateBackground, 300000);
@@ -1624,6 +1638,30 @@ const HELP_CONTENT_HTML = `
     <div class="htp-acc-body">Support the mission below and we'll get one made for you.</div>
   </details>
 
+  <h2 class="htp-h2">Terms of use</h2>
+  <p class="htp-lede">Tap N Pray is free to use and free to share. Please don't copy it or sell it.</p>
+  <details class="htp-acc">
+    <summary>What you're welcome to do</summary>
+    <div class="htp-acc-body"><ul>
+      <li>Use it freely, on your own or with your family, church or ministry.</li>
+      <li>Share the link, and show it in a service, class or group.</li>
+      <li>Share the verse images. Just don't sell them, and leave our name and web address on them.</li>
+    </ul></div>
+  </details>
+  <details class="htp-acc">
+    <summary>What needs our permission</summary>
+    <div class="htp-acc-body"><ul>
+      <li>Copying the site or putting it up somewhere else, even with changes.</li>
+      <li>Selling it, or charging people to use it.</li>
+      <li>Using the Tap N Pray name, logo or keytag design on your own products.</li>
+    </ul></div>
+  </details>
+  <details class="htp-acc">
+    <summary>What isn't ours</summary>
+    <div class="htp-acc-body">Scripture belongs to everyone: the King James Version is in the public domain in the United States, so copy and share the verses freely. The narrator voice, the typefaces and the calm sound aren't ours either, and we claim no rights in them.</div>
+  </details>
+  <p class="htp-note">Tap N Pray is provided as it is, without warranties. Read the <a href="https://github.com/tapnpray/tapnpray.github.io/blob/main/LICENSE.md" target="_blank" rel="noopener">full terms</a>, or <a href="https://linktr.ee/tapnpray" target="_blank" rel="noopener">ask us</a> about anything else.</p>
+
   <div class="htp-cta">
     <p>Help fund physical Tap N Pray NFC keytags</p>
     <a class="htp-btn" href="https://venmo.com/u/tapnpray" target="_blank" rel="noopener">Support on Venmo</a>
@@ -1662,9 +1700,12 @@ const ABOUT_CONTENT_HTML = `
     <a href="https://github.com/tapnpray/tapnpray.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a>
     <a href="https://github.com/tapnpray/tapnpray.github.io/blob/main/README.md" target="_blank" rel="noopener">About the project</a>
     <a href="https://linktr.ee/tapnpray" target="_blank" rel="noopener">Connect with Tap N Pray</a>
+    <a href="https://github.com/tapnpray/tapnpray.github.io/blob/main/LICENSE.md" target="_blank" rel="noopener">Copyright and terms</a>
   </div>
 
-  <p class="about-small">Read-aloud voice: Hope (Kokoro text-to-speech, voice af_heart, Apache 2.0). Scripture: King James Version, public domain.</p>
+  <p class="about-small">© 2026–2027 Tap N Pray. Free to use and share. Please don't copy the site or sell it.</p>
+
+  <p class="about-small about-credits">Read-aloud voice: Hope (Kokoro text-to-speech, voice af_heart, Apache 2.0). Scripture: King James Version, public domain.</p>
 `;
 
 function openAbout() {
@@ -2554,7 +2595,7 @@ async function shareVerse() {
     ctx.textAlign = "center";
     ctx.fillStyle = "rgba(255,255,255,0.8)";
     ctx.font = "400 26px Merriweather, Georgia, serif";
-    ctx.fillText("www.tapnpray.com", size / 2, size - 56);
+    ctx.fillText("Tap N Pray  ·  tapnpray.com", size / 2, size - 56);
 
     // 3. The verse, as large as fits between the logo and the hills
     const words = verseText.split(/\s+/).filter(Boolean);

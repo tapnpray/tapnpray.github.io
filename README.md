@@ -9,7 +9,7 @@ Tap N Pray is a minimalist, immersive web app designed to bring the Word of God 
 ## 🚀 Project Status
 For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md).
 <br>
-**Current Version: 1.7.1**
+**Current Version: 1.7.2**
 - **A whole new look** — an open, hand-drawn sky that follows the hour, with nothing in front of you but today's verse
 - **The Bible rises like a page** — tap the verse and its chapter slides up over the hills, with your verse set large
 - **Easy on the eyes at night** — the sky and the Bible page both go dark in the evening
@@ -103,3 +103,10 @@ Built with love for the Kingdom.
 🔗 Connect with Tap N Pray:
 **[linktr.ee/tapnpray](https://linktr.ee/tapnpray)**
 
+---
+
+## ⚖️ Copyright and Terms
+
+© 2026–2027 Tap N Pray. **Free to use and free to share, but not to copy, republish or sell.** See the [full terms](./LICENSE.md).
+
+The King James text is in the public domain in the United States, and the narrator voice, typefaces and calm sound belong to their own makers. We claim no rights in any of them.
