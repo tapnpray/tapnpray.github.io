@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <title>Tap N Pray</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0b1a2a">
+<meta name="theme-color" content="#33496f">
 <link rel="manifest" href="/manifest.json">
 
 <meta name="description" content="Tap N Pray - One Tap, One Verse, One Step Closer to Christ.">
@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;1,400&family=Figtree:wght@400;500;600&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
 
 <meta property="og:title" content="Tap N Pray">
 <meta property="og:description" content="One Tap, One Verse, One Step Closer to Christ.">
@@ -44,120 +44,95 @@
 </script>
 
 <style>
+  :root {
+    --paper: #f5f3f0; --paper-0: rgba(245,243,240,0); --page-ink: #2c2f35;
+    --flap: linear-gradient(135deg, #f1efec 0%, #e9e7e3 60%, #dfdcd7 100%);
+    --sheet: #1d1c34;
+    --strip: clamp(76px, 15.2vh, 150px);
+    --serif: 'Merriweather', Georgia, 'Times New Roman', serif;
+    --book: 'EB Garamond', Georgia, 'Times New Roman', serif;
+    --ui: 'Figtree', system-ui, -apple-system, sans-serif;
+  }
+  body[data-sky="night"] {
+    --paper: #14171c; --paper-0: rgba(20,23,28,0); --page-ink: #c6c8cb;
+    --flap: linear-gradient(135deg, #2b2f35 0%, #24282d 60%, #1c1f24 100%);
+    --sheet: #111a2b;
+  }
+
   html, body {
     height: 100%;
     margin: 0;
     overflow-x: hidden;
-    overflow-y: auto;
-    font-family: 'Merriweather', Georgia, 'Times New Roman', serif;
+    font-family: var(--serif);
     color: #fff;
-    padding-bottom: env(safe-area-inset-bottom);
-    padding-top: env(safe-area-inset-top);
+  }
+  html { background: #33496f; }
+  body { overflow-y: auto; }
+  button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+  .icon {
+    width: 22px; height: 22px; display: block; flex: none;
+    fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
   }
 
-  canvas {
-    image-rendering: -webkit-optimize-contrast;
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
-    -webkit-filter: blur(0px);
-    filter: blur(0px);
+  /* ---- The sky: drawn by skySvg(), one scene for each part of the day ---- */
+  .sky { position: fixed; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; }
+  .sky svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .sky svg.leaving { animation: skyOut 2.5s ease forwards; }
+  @keyframes skyOut { to { opacity: 0; } }
+
+  /* A longer verse reaches down toward the bright horizon: soften the sky behind it. */
+  #sky::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(rgba(28,28,58,0) 22%, rgba(28,28,58,0.36) 42%, rgba(28,28,58,0.36) 56%, rgba(28,28,58,0) 67%);
+    opacity: 0;
+    transition: opacity 0.6s ease;
   }
+  body.long-verse #sky::after { opacity: 1; }
+  body.long-verse #verse { font-weight: 400; }
 
-#bg-layer {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  transform: scale(1.05);
-  filter: brightness(calc(var(--brightness, 1) * 0.6)) blur(0px); 
-  z-index: -1;
-  pointer-events: none; /* Prevents the background from blocking button taps */
-}
-
-#topLogo {
+  #topLogo {
     position: fixed;
-    top: calc(15px + env(safe-area-inset-top)); 
+    top: calc(46px + env(safe-area-inset-top));
     left: 50%;
-    transform: translateX(-50%);
-    width: 110px;
-    opacity: 1;  
-    z-index: 100;
-    filter: drop-shadow(0 4px 15px rgba(0,0,0,0.4));
-    transition: all 0.3s ease;
+    width: 64px; height: 64px;
+    margin-left: -32px;
+    opacity: 0.85;
+    z-index: 2;
   }
 
-.center {
-    min-height: 100%; 
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    /* Shifting top padding from 240px down to 150px to pull the text up */
-    padding: calc(150px + env(safe-area-inset-top)) 20px calc(110px + env(safe-area-inset-bottom));
+  /* ---- Today's verse ---- */
+  .center {
+    min-height: 100%;
     box-sizing: border-box;
+    padding: calc(24vh + env(safe-area-inset-top)) 34px calc(130px + env(safe-area-inset-bottom));
     position: relative;
     z-index: 1;
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-
-  #votd {
-    position: relative;
-    max-width: 800px;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 6px;
-  }
-
-  #title {
-    width: 100%;
-    text-align: center;
-    font-size: 15px;
-    margin-bottom: 4px;
-    text-shadow: 0 2px 12px rgba(0,0,0,0.9), 0 0 5px rgba(0,0,0,0.5);
-    letter-spacing: 0.5px;
-    opacity: 0.9;
-  }
-
-  #date {
-    color: rgba(255,255,255,0.8);
-    font-size: 14px;
-    margin-bottom: 5px;
-    text-shadow: 0 4px 15px rgba(0,0,0,1), 0 0 10px rgba(0,0,0,0.8);
-  }
-
+  #votd { max-width: 720px; margin: 0 auto; text-align: center; }
+  #title, #date { font-size: 14px; line-height: 1.5; opacity: 0.8; margin-bottom: 20px; }
+  #title { display: none; }
+  body.random-mode #title { display: block; }
+  body.random-mode #date { display: none; }
   #verse {
-    margin-top: 6px;
-    max-width: 90%;
-    margin-left: auto;
-    margin-right: auto;
-    text-align: center;
-    font-size: clamp(24px, 5.8vw, 40px);
-    font-family: 'Merriweather', serif;
-    font-weight: 400;
-    line-height: 1.5;
+    font-size: 27px; /* fitVerse() sets the real size, so long verses still fit */
+    line-height: 1.52;
+    font-weight: 300;
+    text-wrap: balance;
     cursor: pointer;
-    flex: none;
-    text-shadow: 0 2px 12px rgba(0,0,0,0.9), 0 0 5px rgba(0,0,0,0.5);
-    transition: color 0.2s ease;
+    border-radius: 8px;
+    text-shadow: 0 1px 14px rgba(20, 20, 45, 0.28);
+    -webkit-tap-highlight-color: transparent;
   }
-
-#verse * {
-    pointer-events: none; /* Force all child elements/spans to pass clicks to the parent container */
-}
-
-/* Intentionally dimmed verse text: softer on the eyes while reading. */
-  .verse-text {
-    opacity: 0.4;
-  }
+  #verse * { pointer-events: none; }
+  /* Intentionally softer than full white, and dimmer at night: easy on the eyes while reading. */
+  .verse-text { opacity: 0.88; }
+  body[data-sky="night"] .verse-text { opacity: 0.62; }
+  #ref { margin-top: 20px; font-size: 15px; opacity: 0.85; text-shadow: 0 1px 12px rgba(20,20,45,0.3); }
 
   #verse:focus-visible, button:focus-visible, a:focus-visible, select:focus-visible, summary:focus-visible {
-    outline: 2px solid #5cc2ff;
+    outline: 2px solid #9ad4ff;
     outline-offset: 4px;
   }
 
@@ -166,537 +141,265 @@
     max-width: 420px;
     margin: 0 auto;
     padding: 18px 20px;
-    border-radius: 16px;
-    background: rgba(0,0,0,0.55);
-    font-family: system-ui, sans-serif;
-    font-size: 15px;
-    line-height: 1.5;
-    text-align: center;
+    border-radius: 20px;
+    background: rgba(29,28,52,0.75);
+    font: 15px/1.5 var(--ui);
   }
   #loadError button {
     margin-top: 12px;
-    padding: 8px 20px;
+    padding: 10px 22px;
     border-radius: 999px;
-    border: none;
-    background: #108cd7;
-    color: #fff;
-    font-size: 15px;
+    border: 1px solid rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.14);
     cursor: pointer;
   }
 
-  #refRow {
+  /* ---- Bottom bar: listen, menu, calm sound ---- */
+  .home-bar {
+    position: fixed;
+    left: 50%;
+    bottom: calc(38px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: min(100%, 420px);
+    box-sizing: border-box;
+    padding: 0 27px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 10px;
-    margin-top: 15px;
+    justify-content: space-between;
+    z-index: 2000;
+    pointer-events: none;
   }
-
-  #verseListenBtn {
-    flex: 0 0 auto;
-    width: 36px;
-    height: 36px;
+  .home-bar button { pointer-events: auto; }
+  .bar-btn {
+    width: 48px; height: 48px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 0;
     border-radius: 50%;
-    border: 1px solid rgba(255,255,255,0.2);
-    background: rgba(0,0,0,0.45);
-    backdrop-filter: blur(10px);
-    color: #fff;
-    font-size: 15px;
-    line-height: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    background: none;
+    opacity: 0.78;
     cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
+    transition: opacity 0.25s ease, visibility 0.25s, background 0.25s ease;
   }
-  #verseListenBtn:active { background: rgba(255,255,255,0.2); }
-  /* Invisible twin of the button on the left keeps the reference centered under the verse. */
-  #refRow::before { content: ""; flex: 0 0 36px; }
+  .bar-btn[aria-pressed="true"] { opacity: 1; background: rgba(255,255,255,0.16); }
+  #ambientToggle.active .icon { animation: breathe 2.8s ease-in-out infinite; }
+  body.menu-open .bar-btn { opacity: 0; visibility: hidden; }
+  @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
 
-  #ref {
-    font-weight: 700;
-    font-size: 18px;
-    color: #5cc2ff;
-    text-shadow: 0 2px 12px rgba(0,0,0,0.9), 0 0 5px rgba(0,0,0,0.5);
+  #menuFab {
+    position: relative;
+    width: 58px; height: 58px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.14);
+    cursor: pointer;
   }
-
-  .translation-select, .mode-buttons button {
-    background: rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    margin-top: 10px;
-    color: white;
+  .bar {
+    position: absolute;
+    left: 50%; top: 50%;
+    background: #fff;
+    border-radius: 2px;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), width 0.5s ease, height 0.5s ease;
   }
+  .bar-1 { width: 2px; height: 20px; margin: -10px 0 0 -1px; }
+  .bar-2 { width: 13px; height: 2px; margin: -1px 0 0 -6.5px; transform: translateY(-3px); }
+  #menuFab.open .bar-1 { transform: rotate(45deg); }
+  #menuFab.open .bar-2 { transform: rotate(45deg) scaleX(1.54); }
 
-  .mode-buttons {
-    display: flex;
-    justify-content: center;
-    gap: 8px;
+  /* ---- Menu sheet ---- */
+  #expandableMenu {
+    position: fixed;
+    left: 50%;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    width: min(calc(100% - 28px), 420px);
+    max-height: calc(100% - 28px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 20px 24px 100px;
+    background: var(--sheet);
+    border-radius: 34px;
+    font: 400 17px var(--ui);
+    z-index: 999;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 40px);
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s ease, visibility 0.25s;
   }
-
+  #expandableMenu.open { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+  body.menu-open .center { transform: translateY(-9vh); }
+  body.menu-open #date, body.menu-open #title { visibility: hidden; }
+  .mode-buttons { display: flex; padding: 4px; margin-bottom: 8px; border-radius: 99px; background: rgba(255,255,255,0.08); }
   .mode-buttons button {
-    width: 110px;
-    padding: 8px;
-    border-radius: 999px;
-    border: none;
-    background: rgba(255,255,255,.15);
-    color: #fff;
-    font-family: system-ui, sans-serif;
-    cursor: pointer;
+    flex: 1; min-height: 44px; border: 0; border-radius: 99px;
+    background: none; font-weight: 500; cursor: pointer; opacity: 0.8;
   }
-
-  .mode-buttons button.active {
-    background: #108cd7;
+  .mode-buttons button.active { background: rgba(255,255,255,0.16); opacity: 1; }
+  .menu-row {
+    width: 100%; height: 50px; padding: 0 2px;
+    display: flex; align-items: center; gap: 16px;
+    border: 0; border-bottom: 1px solid rgba(255,255,255,0.09);
+    background: none; text-align: left; cursor: pointer;
   }
+  .menu-row .state { margin-left: auto; opacity: 0.6; font-size: 15px; }
+  .menu-foot { display: flex; justify-content: space-between; padding-top: 8px; }
+  .menu-foot button { min-height: 44px; padding: 0 2px; border: 0; background: none; font-size: 15px; opacity: 0.75; cursor: pointer; }
+  #donateIcon.pulse { animation: breathe 1.2s ease-in-out infinite; }
 
+  /* ---- Popups ---- */
   #helpModal, #streakModal, #shareModal, #aboutModal {
     position: fixed;
     inset: 0;
     display: none;
     align-items: center;
     justify-content: center;
-    background: rgba(0,0,0,0.4);
+    background: rgba(12,12,28,0.55);
     z-index: 9999;
     height: 100dvh;
+    box-sizing: border-box;
     padding: 20px;
   }
-
   .streak-card, .help-card, .share-card {
-    background: rgba(0,0,0,0.55);
-    backdrop-filter: blur(25px);
-    border-radius: 28px;
-    padding: 25px;
+    background: var(--sheet);
+    border-radius: 30px;
+    padding: 26px;
     width: 100%;
     max-width: 500px;
     max-height: 85vh;
+    box-sizing: border-box;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 12px;
     position: relative;
-    border: 1px solid rgba(255,255,255,0.1);
   }
-
-  .share-card {
-    max-width: 400px;
-    text-align: center;
-  }
-
+  .streak-card { max-width: 360px; text-align: center; align-items: center; padding: 40px 26px 36px; }
+  .streak-card .icon { width: 34px; height: 34px; opacity: 0.8; }
+  .streak-card h1 { margin: 0; font-weight: 300; font-size: 34px; }
+  #streakMsg { font: 16px/1.5 var(--ui); opacity: 0.75; }
+  .share-card { max-width: 400px; text-align: center; font-family: var(--ui); }
+  .share-card h2 { margin: 6px 0 0; font: 400 22px var(--serif); }
+  .share-card p { margin: 0; line-height: 1.5; opacity: 0.8; }
   .close-btn {
-    background: none;
-    border: none;
-    padding: 0;
-    color: inherit;
-    font-family: inherit;
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    width: 36px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-    cursor: pointer;
-    opacity: 0.7;
-    z-index: 10;
+    background: none; border: none; padding: 0;
+    position: absolute; top: 12px; right: 12px;
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; cursor: pointer; opacity: 0.7; z-index: 10;
+  }
+  .share-actions { margin-top: 10px; display: flex; gap: 10px; justify-content: center; }
+  .share-actions button {
+    min-height: 46px; padding: 0 16px;
+    border-radius: 999px; border: none;
+    background: rgba(255,255,255,0.13); font-size: 16px; cursor: pointer;
   }
 
-  .streak-pill {
-    margin-top: 20px;
-    background: rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(15px);
-    -webkit-backdrop-filter: blur(15px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 999px;
-    padding: 8px 22px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    color: #fff;
-    font-family: 'Merriweather', serif;
-    font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    outline: none;
-  }
-
-  .streak-pill:active {
-    transform: scale(0.96);
-    background: rgba(0, 0, 0, 0.7);
-  }
-
-  .streak-pill span:first-child {
-    filter: drop-shadow(0 0 8px rgba(255,80,0,0.6));
-    animation: firePulse 1.6s ease-in-out infinite;
-  }
-
-/* Combined styles for all pop-ups */
-  #toast, .hint-bubble, #streakHintBubble, #tapHintBubble {
+  /* ---- Small messages ---- */
+  #toast {
     position: fixed;
-    top: 30px; 
+    top: calc(24px + env(safe-area-inset-top));
     left: 50%;
-    transform: translateX(-50%) translateY(-20px); 
-    background: rgba(0, 0, 0, 0.8);
-    backdrop-filter: blur(10px);
-    color: #fff;
-    padding: 10px 20px;
+    transform: translate(-50%, -16px);
+    background: var(--sheet);
+    padding: 12px 22px;
     border-radius: 999px;
-    font-size: 14px;
+    font: 15px var(--ui);
     white-space: nowrap;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.4s ease, transform 0.4s ease;
+    transition: opacity 0.4s ease, transform 0.4s ease, visibility 0.4s;
     pointer-events: none;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    z-index: 9999;
-  }
-
-  /* Specifically ensure the Toast sits above the shareModal */
-  #toast {
     z-index: 10000;
   }
-
-  /* Activation classes */
-  #toast.show, .hint-bubble.show, #streakHintBubble.show, #tapHintBubble.show {
-    opacity: 1;
-    visibility: visible;
-    transform: translateX(-50%) translateY(0);
-  }
-
-  .hint-bubble, #streakHintBubble, #tapHintBubble {
+  #toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+  /* Quiet one-line hints, low on the hills and away from the verse */
+  .hint-line {
     position: fixed;
-    top: 30px; 
-    left: 50%;
-    transform: translateX(-50%) translateY(-20px); 
-    background: rgba(0, 0, 0, 0.8);
-    backdrop-filter: blur(10px);
-    color: #fff;
-    padding: 10px 20px;
-    border-radius: 999px;
-    font-size: 14px;
-    white-space: nowrap;
+    left: 0; right: 0;
+    bottom: calc(108px + env(safe-area-inset-bottom));
+    text-align: center;
+    font: 15px var(--ui);
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.4s ease, transform 0.4s ease;
-    z-index: 9999;
+    transition: opacity 0.6s ease, visibility 0.6s;
     pointer-events: none;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    z-index: 2;
   }
-/* Add this part immediately after the .hint-bubble block */
-  .hint-bubble.show, #streakHintBubble.show, #tapHintBubble.show {
-    opacity: 1;
-    visibility: visible;
-    transform: translateX(-50%) translateY(0);
+  .hint-line.show { opacity: 0.85; visibility: visible; }
+  body.menu-open .hint-line { display: none; }
+
+  @media (max-height: 620px) {
+    #topLogo { top: 26px; width: 52px; height: 52px; margin-left: -26px; }
+    .center { padding: 16vh 24px 110px; }
+    #title, #date { margin-bottom: 12px; }
+    #ref { margin-top: 12px; }
+    .home-bar { bottom: 22px; }
   }
-  .share-actions {
-    margin-top: 16px;
-    display: flex;
-    gap: 10px;
-    justify-content: center;
+  @media (max-height: 480px) {
+    #topLogo { display: none; }
+    .center { padding-top: 7vh; padding-bottom: 80px; }
+    .home-bar { bottom: 12px; }
+    .hint-line { display: none; }
   }
-
-  .share-actions button {
-    padding: 10px 16px;
-    border-radius: 999px;
-    border: none;
-    background: rgba(255,255,255,0.15);
-    color: #fff;
-    cursor: pointer;
-  }
-
-  .icon-btn {
-    width: 44px;
-    height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 22px;
-    opacity: 0.6;
-    position: fixed;
-    z-index: 1000;
-    border-radius: 12px;
-    cursor: pointer;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    will-change: transform;
-    animation: floatIdle 6s ease-in-out infinite;
-  }
-
-  @keyframes floatIdle {
-    0%, 100% { transform: translate3d(0, 0px, 0); }
-    50% { transform: translate3d(0, -2px, 0); }
-  }
-
-  @keyframes firePulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.08); }
-  }
-
-  #ambientToggle.active {
-    opacity: 1;
-    animation: breathe 2.8s ease-in-out infinite;
-    filter: drop-shadow(0 0 10px rgba(80,255,180,0.25));
-  }
-
-  @keyframes breathe {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.06); }
-  }
-
-  #donateIcon.pulse {
-    animation: heartbeat 1.2s ease-in-out infinite;
-  }
-
-  @keyframes heartbeat {
-    0%, 100% { transform: scale(1); }
-    25% { transform: scale(1.1); }
-    50% { transform: scale(0.95); }
-    75% { transform: scale(1.05); }
-  }
-
-#fabWrapper {
-    position: fixed;
-    bottom: calc(30px + env(safe-area-inset-bottom));
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 2000; /* Boosted high above all view components */
-  }
-
-#menuFab {
-    position: relative;
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    background: #108cd7; 
-    border: 2px solid #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-    transition: background 0.3s, transform 0.3s;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-#ambientToggle {
-    position: fixed;
-    top: calc(16px + env(safe-area-inset-top));
-    right: 16px;
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: rgba(0, 0, 0, 0.3);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 16px;
-    cursor: pointer;
-    z-index: 150;
-    -webkit-tap-highlight-color: transparent;
-    opacity: 0.35;
-    transition: opacity 0.25s ease, background 0.2s ease, transform 0.15s ease;
-  }
-  #ambientToggle:active { transform: scale(0.9); }
-  #ambientToggle:hover { opacity: 0.75; }
-
-  .bar {
-    position: absolute;
-    background-color: #ffffff;
-    border-radius: 2px;
-    transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .bar-1 { width: 4px; height: 28px; }
-  .bar-2 { width: 24px; height: 4px; transform: translateY(-5px); }
-
-  #menuFab.open .bar-1 { transform: rotate(45deg); }
-  #menuFab.open .bar-2 { transform: translateY(0) rotate(-45deg); }
-
-  #expandableMenu {
-    position: fixed;
-    bottom: calc(100px + env(safe-area-inset-bottom));
-    left: 50%;
-    transform: translateX(-50%) translateY(20px) scale(0.95);
-    background: rgba(0, 0, 0, 0.65);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 24px;
-    padding: 20px;
-    width: 280px;
-    z-index: 999;
-    opacity: 0;
-    pointer-events: none;
-    transform-origin: bottom center;
-    transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-  }
-
-  #expandableMenu.open {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateX(-50%) translateY(0) scale(1);
-  }
-
-  .menu-items {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-  }
-
-  .menu-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 5px;
-  }
-
-.menu-btn {
-background: rgba(255, 255, 255, 0.1);
-padding: 10px;
-border-radius: 12px;
-text-align: center;
-font-size: 14px;
-cursor: pointer;
-transition: background 0.2s;
-color: white;
-border: none;
-font-family: system-ui, sans-serif;
-}
- 
-.menu-btn:active {
-background: rgba(255, 255, 255, 0.25);
-}
- 
-.donate-btn {
-color: #FFD700;
-}
-.open-reader-btn {
-  width: 100%;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(255,255,255,0.2);
-  background: rgba(255,255,255,0.1);
-  color: #fff;
-  font-family: 'Merriweather', serif;
-  font-weight: 700;
-  font-size: 15px;
-  cursor: pointer;
-}
-.open-reader-btn:active {
-  background: rgba(255,255,255,0.22);
-}
 
 /* =========================
-   BIBLE READER (interactive page-flip)
+   BIBLE READER (a page that rises over the sky; interactive page-curl)
 ========================= */
-#bibleReader {
-  position: fixed;
-  inset: 0;
-  z-index: 5000;
-  display: none;
-  flex-direction: column;
-  background: radial-gradient(circle at 50% 30%, #241a10 0%, #0a0704 75%);
-  overflow: hidden;
-}
-#bibleReader.open { display: flex; }
-/* Home-screen hint bubbles stay out of the way while reading */
-body.reader-open #streakHintBubble,
-body.reader-open #tapHintBubble { display: none; }
-.reader-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: calc(14px + env(safe-area-inset-top)) 16px 8px;
-  color: #f2e8d4;
-}
-.reader-icon-btn {
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1px solid rgba(255,255,255,0.18);
-  background: rgba(255,255,255,0.08);
-  backdrop-filter: blur(10px);
-  color: #f2e8d4;
-  font-size: 17px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.reader-icon-btn:active { background: rgba(255,255,255,0.2); }
-#readerRef {
-  flex: 1;
-  text-align: center;
-  font-family: 'Merriweather', serif;
-  font-weight: 700;
-  font-size: 16px;
-  letter-spacing: 0.3px;
-}
-.reader-topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 0 0 auto;
-}
-.reader-translation-label {
-  display: inline-flex;
-  align-items: center;
-  height: 40px;
-  box-sizing: border-box;
-  margin-top: 0;
-  padding: 0 12px;
-  font-size: 13px;
-  font-weight: 700;
-  border-radius: 999px;
-  background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.18);
-  color: #f2e8d4;
-  font-family: system-ui, sans-serif;
-}
+#bibleReader { position: fixed; inset: 0; z-index: 5000; display: none; overflow: hidden; }
+#bibleReader.open { display: block; }
+body.reader-open .hint-line { display: none; }
+/* Same sky as the home screen. It slides up as the page rises, until the hills,
+   the sun and the cross sit in the strip above the page. */
+#readerSky { position: absolute; z-index: 0; background: var(--ground, #1f2338); opacity: 0; transition: opacity 0.3s ease; }
+#readerSky .pan { position: absolute; inset: 0; transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.3, 1); }
+#readerSky .moon { transition: transform 0.6s ease; }
+#bibleReader.up #readerSky { opacity: 1; }
+#bibleReader.up #readerSky .pan { transform: translateY(-64.2%); }
+#bibleReader.up #readerSky .moon { transform: translateY(70px); }
+
 .page-stage {
-  position: relative;
-  flex: 1;
-  margin: 4px 14px calc(14px + env(safe-area-inset-bottom));
+  position: absolute;
+  top: var(--strip);
+  bottom: 0;
+  left: 50%;
+  width: min(100%, 720px);
+  margin-left: calc(min(100%, 720px) / -2);
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
+  transform: translateY(105%);
+  transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.3, 1);
+  color: var(--page-ink);
 }
+#bibleReader.up .page-stage { transform: none; }
+.page-stage.pulling { transition: none; }
 .paper-page {
   position: absolute;
   inset: 0;
-  border-radius: 6px 16px 16px 6px;
-  background: linear-gradient(135deg, #fbf6e8 0%, #f4ead0 55%, #ecdfbe 100%);
-  box-shadow: 0 25px 55px rgba(0,0,0,0.6), inset 0 0 50px rgba(120,90,40,0.10);
+  border-radius: 26px 26px 0 0;
+  background: var(--paper);
   overflow: hidden;
 }
-/* Soft binding shadow along the spine (left edge) */
+#pageShadow { position: absolute; inset: 0; border-radius: 26px 26px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,0.28); }
+/* Soft shading where the paper rounds away at the right-hand edge */
 .paper-page::before {
   content: "";
   position: absolute;
-  top: 0; bottom: 0; left: 0;
+  top: 0; bottom: 0; right: 0;
   width: 26px;
-  background: linear-gradient(90deg, rgba(90,60,20,0.18), rgba(90,60,20,0));
+  background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,0.03) 60%, rgba(0,0,0,0.11));
   pointer-events: none;
   z-index: 3;
+}
+/* Text fades out behind the buttons at the foot of the page */
+.paper-page::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: calc(124px + env(safe-area-inset-bottom));
+  background: linear-gradient(var(--paper-0), var(--paper) 46%);
+  pointer-events: none;
+  z-index: 2;
 }
 #pageBase { z-index: 1; }
 #pageFlip { z-index: 3; }
@@ -705,7 +408,7 @@ body.reader-open #tapHintBubble { display: none; }
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: 6px 16px 16px 6px;
+  border-radius: 26px 26px 0 0;
   pointer-events: none;
   z-index: 2;
 }
@@ -724,7 +427,7 @@ body.reader-open #tapHintBubble { display: none; }
   z-index: 4;
   pointer-events: none;
   display: none;
-  filter: drop-shadow(0 0 10px rgba(0,0,0,0.35));
+  filter: drop-shadow(0 0 10px rgba(0,0,0,0.3));
 }
 .page-flap {
   position: absolute;
@@ -732,13 +435,14 @@ body.reader-open #tapHintBubble { display: none; }
   top: 0;
   transform-origin: 0 0;
   overflow: hidden;
-  background: linear-gradient(135deg, #f3ead3 0%, #ece0c2 60%, #e3d4b0 100%);
+  background: var(--flap);
 }
 /* The back of the turning page: the front's text shows through faintly, mirrored. */
 .flap-content {
-  opacity: 0.13;
+  opacity: 0.1;
   overflow: hidden !important;
 }
+.flap-content .ribbon { display: none; }
 .flap-shade { z-index: 2; }
 .page-content {
   position: absolute;
@@ -747,73 +451,123 @@ body.reader-open #tapHintBubble { display: none; }
   touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
   box-sizing: border-box;
-  padding: 30px 22px 44px;
-  color: #2b2116;
-  font-family: 'Merriweather', serif;
+  padding: 0 38px calc(140px + env(safe-area-inset-bottom)) 34px;
+  font-family: var(--book);
+  scrollbar-width: none;
 }
+.page-content::-webkit-scrollbar { display: none; }
 .chapter-heading {
-  text-align: center;
-  font-weight: 700;
-  font-size: 22px;
-  margin-bottom: 16px;
-  color: #5c3b1e;
-  letter-spacing: 0.4px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 -38px 0 -34px;
+  padding: 30px 84px 16px 34px;
+  font-style: italic;
+  font-size: 20px;
+  background: linear-gradient(var(--paper) 78%, var(--paper-0));
 }
+.chapter-heading span { opacity: 0.68; }
+.flap-content .chapter-heading { background: none; }
+/* The bookmark: marks the chapter that holds today's verse */
+.ribbon { position: absolute; right: 42px; top: 0; width: 24px; height: 66px; fill: #108cd7; }
+.ribbon .fold { fill: #0b6fac; }
+body[data-sky="night"] .ribbon { fill: #1a6796; }
+body[data-sky="night"] .ribbon .fold { fill: #124c70; }
 .verse-block {
-  line-height: 1.8;
-  font-size: 17px;
+  display: block;
+  margin: 0 0 11px;
+  font-size: 21px;
+  line-height: 1.38;
+  opacity: 0.92;
+  border-radius: 6px;
+  transition: opacity 0.3s ease;
 }
 .verse-num {
-  font-size: 11px;
-  font-weight: 700;
-  color: #0086D6;
-  margin-right: 3px;
-  vertical-align: super;
+  font-size: 0.58em;
+  line-height: 0;
+  vertical-align: 0.55em;
+  margin-right: 0.4em;
+  color: #0b76b8;
 }
-.verse-highlight {
-  background: linear-gradient(100deg, rgba(255,224,89,0) 0%, rgba(255,224,89,0.55) 8%, rgba(255,224,89,0.55) 92%, rgba(255,224,89,0) 100%);
-  border-radius: 4px;
-  padding: 1px 2px;
-  scroll-margin: 40vh;
-}
+body[data-sky="night"] .verse-num { color: #5aaede; }
+/* When you arrive from a verse, it is set large and its neighbours step back a little. */
+.has-focus .verse-block { opacity: 0.7; font-size: 20px; }
+.has-focus .verse-highlight { opacity: 0.94; font-size: 34px; line-height: 1.2; margin: 24px 0; }
+.has-focus .verse-highlight.long { font-size: 27px; line-height: 1.26; }
+.has-focus .verse-highlight .verse-num { font-size: 0.48em; }
+.has-focus .verse-block.reading-now { opacity: 1; }
 .verse-block.reading-now {
-  background: rgba(0, 134, 214, 0.20);
-  border-radius: 4px;
-  transition: background 0.15s ease;
-  scroll-margin: 40vh;
+  opacity: 1;
+  background: rgba(16,140,215,0.12);
+  box-shadow: 0 0 0 6px rgba(16,140,215,0.12);
 }
-.page-footer {
-  margin-top: 26px;
-  text-align: center;
-  font-size: 11px;
-  opacity: 0.5;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-.chapter-end {
-  text-align: center;
-  margin-top: 45%;
-  font-size: 16px;
-  opacity: 0.65;
-}
+.page-footer { margin-top: 30px; text-align: center; font-style: italic; font-size: 16px; opacity: 0.65; }
+.chapter-end { text-align: center; margin-top: 45%; font-style: italic; font-size: 22px; opacity: 0.7; }
 .reader-edge {
   position: absolute;
-  top: 0;
+  top: 60px;
   bottom: 0;
-  width: 22%;
+  width: 15%;
   z-index: 5;
   cursor: pointer;
 }
 .reader-edge.left { left: 0; }
 .reader-edge.right { right: 0; }
+/* Pull the top of the page down to go back to the sky */
+#pageGrab {
+  position: absolute;
+  top: 0; left: 0; right: 70px;
+  height: 52px;
+  z-index: 6;
+  touch-action: none;
+  cursor: grab;
+}
+#pageGrab::before {
+  content: "";
+  position: absolute;
+  top: 10px; left: calc(50% + 35px);
+  width: 38px; height: 4px;
+  margin-left: -19px;
+  border-radius: 4px;
+  background: currentColor;
+  opacity: 0.25;
+}
+.reader-bar {
+  position: absolute;
+  left: 0; right: 0;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  z-index: 7;
+  pointer-events: none;
+}
+.reader-icon-btn {
+  width: 48px; height: 48px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  opacity: 0.8;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.reader-icon-btn[aria-pressed="true"] { background: rgba(16,140,215,0.16); opacity: 1; }
+#readerCloseBtn { width: 52px; height: 52px; border: 1.3px solid currentColor; background: var(--paper); opacity: 1; }
+#readerCloseBtn .icon { stroke-width: 1.8; }
 .reader-hint {
   position: absolute;
-  bottom: calc(14px + env(safe-area-inset-bottom));
+  bottom: calc(92px + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
-  color: rgba(242,232,212,0.65);
-  font-size: 12px;
-  font-family: system-ui, sans-serif;
+  padding: 8px 16px;
+  border-radius: 99px;
+  background: var(--page-ink);
+  color: var(--paper);
+  font: 14px var(--ui);
   pointer-events: none;
   transition: opacity 0.6s ease;
   white-space: nowrap;
@@ -825,41 +579,42 @@ body.reader-open #tapHintBubble { display: none; }
   display: none;
   align-items: center;
   justify-content: center;
-  background: rgba(0,0,0,0.5);
+  background: rgba(12,12,28,0.55);
   z-index: 6000;
   padding: 20px;
 }
 .jump-card {
-  background: rgba(20,14,8,0.92);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255,255,255,0.12);
-  border-radius: 24px;
-  padding: 24px;
+  background: var(--sheet);
+  border-radius: 30px;
+  padding: 26px;
   width: 100%;
   max-width: 380px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 14px;
   position: relative;
-  color: #f2e8d4;
-  font-family: 'Merriweather', serif;
+  color: #fff;
+  font-family: var(--ui);
 }
-.jump-card h2 { margin: 0 0 4px; font-size: 18px; }
+.jump-card h2 { margin: 0 0 4px; font: 400 20px var(--serif); }
 .jump-card select {
   background: rgba(255,255,255,0.08);
   border: 1px solid rgba(255,255,255,0.2);
   color: #fff;
-  padding: 10px 12px;
-  border-radius: 10px;
-  font-size: 15px;
+  height: 48px;
+  padding: 0 12px;
+  border-radius: 14px;
+  font: 16px var(--ui);
 }
+.jump-card option { color: #1c1c20; }
 .jump-card button:not(.close-btn) {
-  padding: 12px;
+  height: 48px;
   border-radius: 999px;
   border: none;
-  background: #108cd7;
+  background: #0f7fc4;
   color: #fff;
-  font-family: system-ui, sans-serif;
+  font-size: 16px;
   font-weight: 600;
   cursor: pointer;
 }
@@ -869,9 +624,9 @@ body.reader-open #tapHintBubble { display: none; }
 ========================= */
 .htp-hero{width:100%;border-radius:16px;overflow:hidden;margin-bottom:18px;
   box-shadow:0 8px 30px rgba(0,0,0,0.5); border:1px solid rgba(244,169,90,0.25);}
-.htp-hero img{width:100%;display:block;}
+.htp-hero img{width:100%;height:auto;display:block;}
 
-.htp-h2{font-family:'Merriweather',serif;font-size:19px;margin:24px 0 10px;color:#fff;}
+.htp-h2{font-family:var(--serif);font-size:19px;margin:24px 0 10px;color:#fff;}
 .htp-h2:first-of-type{margin-top:0;}
 .htp-lede{margin:0 0 14px;font-size:13.5px;color:rgba(255,255,255,0.65);line-height:1.5;}
 
@@ -880,13 +635,13 @@ body.reader-open #tapHintBubble { display: none; }
   border-radius:14px;padding:12px;}
 .htp-num{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;
   border-radius:50%;background:linear-gradient(135deg,#F2A65A,#108cd7);
-  color:#fff;font-weight:800;font-size:11px;margin-bottom:6px;font-family:system-ui,sans-serif;}
-.htp-step b{display:block;font-family:'Merriweather',serif;font-size:14px;margin-bottom:3px;color:#fff;}
+  color:#fff;font-weight:800;font-size:11px;margin-bottom:6px;font-family:var(--ui);}
+.htp-step b{display:block;font-family:var(--serif);font-size:14px;margin-bottom:3px;color:#fff;}
 .htp-step p{margin:0;font-size:12.5px;color:rgba(255,255,255,0.6);line-height:1.4;}
 
 .htp-platform{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);
   border-radius:16px;padding:16px;margin-bottom:12px;}
-.htp-platform h3{margin:0 0 10px;font-family:'Merriweather',serif;font-size:16px;color:#fff;}
+.htp-platform h3{margin:0 0 10px;font-family:var(--serif);font-size:16px;color:#fff;}
 .htp-platform ol{margin:0;padding-left:18px;color:rgba(255,255,255,0.72);font-size:13.5px;line-height:1.65;}
 .htp-platform ol li{margin-bottom:6px;}
 .htp-platform ol b{color:#fff;}
@@ -896,7 +651,7 @@ body.reader-open #tapHintBubble { display: none; }
 
 .htp-acc{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);
   border-radius:14px;margin-bottom:10px;overflow:hidden;}
-.htp-acc summary{padding:13px 16px;cursor:pointer;font-weight:700;font-family:'Merriweather',serif;
+.htp-acc summary{padding:13px 16px;cursor:pointer;font-weight:700;font-family:var(--serif);
   font-size:14.5px;list-style:none;display:flex;justify-content:space-between;align-items:center;
   gap:10px;color:#fff;-webkit-tap-highlight-color:transparent;}
 .htp-acc summary::-webkit-details-marker{display:none;}
@@ -909,14 +664,14 @@ body.reader-open #tapHintBubble { display: none; }
 .htp-cta{margin-top:20px;text-align:center;
   background:linear-gradient(135deg, rgba(242,166,90,0.18), rgba(16,140,215,0.14));
   border:1px solid rgba(242,166,90,0.3);border-radius:18px;padding:20px;}
-.htp-cta p{margin:0 0 12px;font-size:13.5px;color:rgba(255,255,255,0.9);font-family:'Merriweather',serif;}
+.htp-cta p{margin:0 0 12px;font-size:13.5px;color:rgba(255,255,255,0.9);font-family:var(--serif);}
 .htp-btn{display:inline-block;padding:11px 22px;border-radius:999px;
   background:linear-gradient(135deg,#F2A65A,#d9822f);color:#1a0f04;text-decoration:none;
-  font-weight:800;font-size:13.5px;font-family:system-ui,sans-serif;
+  font-weight:800;font-size:13.5px;font-family:var(--ui);
   box-shadow:0 6px 18px rgba(242,166,90,0.3);}
 
 .htp-footer{margin-top:18px;text-align:center;font-size:11.5px;}
-.htp-footer a{color:rgba(255,255,255,0.5);text-decoration:none;font-family:system-ui,sans-serif;}
+.htp-footer a{color:rgba(255,255,255,0.5);text-decoration:none;font-family:var(--ui);}
 .htp-footer a:hover{color:#F2A65A;}
 
 @media (max-width:380px){ .htp-steps{grid-template-columns:1fr;} }
@@ -924,10 +679,10 @@ body.reader-open #tapHintBubble { display: none; }
 /* ===== ABOUT CONTENT ===== */
 .about-header{text-align:center;margin-bottom:6px;}
 .about-header img{width:64px;height:64px;margin-bottom:10px;filter:drop-shadow(0 4px 15px rgba(0,0,0,0.4));}
-.about-header h2{margin:0;font-family:'Merriweather',serif;font-size:22px;color:#fff;}
+.about-header h2{margin:0;font-family:var(--serif);font-size:22px;color:#fff;}
 .about-version{display:inline-block;margin-top:8px;padding:4px 14px;border-radius:999px;
   background:rgba(16,140,215,0.18);border:1px solid rgba(16,140,215,0.35);
-  font-size:12px;color:#7fd0ff;font-family:system-ui,sans-serif;font-weight:700;}
+  font-size:12px;color:#7fd0ff;font-family:var(--ui);font-weight:700;}
 
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0;}
 
@@ -942,22 +697,29 @@ body.reader-open #tapHintBubble { display: none; }
 </style>
 </head>
 <body>
-  <div id="bg-layer"></div>
+  <!-- Line icons -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-listen" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 9 11 5 20 4.500 20 14 15.500 19 8 18M5 20c1-5 4-8 9-10"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.500C9.500 4.800 6.500 4.500 3.500 5v13.500c3-.5 6-.2 8.500 1.500 2.500-1.700 5.500-2 8.500-1.500V5c-3-.5-6-.2-8.500 1.500zM12 6.500V20"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v8h14v-8"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 4 5.500 6 5.500 11a5.500 5.500 0 0 1-11 0c0-2.500 1.500-4 2.500-5 .3 1.500 1 2.300 2 2.500C11 8.500 10.500 6 12 3z"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+  </svg>
 
-  <img id="topLogo" src="logo.svg" alt="Tap N Pray Logo">
-  <button id="ambientToggle" type="button" aria-label="Ambient sound" aria-pressed="false">🌿</button>
-  <div id="tapHintBubble">Tap the verse to open the Bible 📖</div>
-  <div id="streakHintBubble">🔥 <span id="hintStreakNumber">1</span> Day Streak</div>
-  
+  <div id="sky" class="sky" aria-hidden="true"></div>
+
+  <img id="topLogo" src="logo-white.svg" alt="Tap N Pray Logo">
+  <div id="tapHintBubble" class="hint-line">Tap the verse to open the Bible</div>
+  <div id="streakHintBubble" class="hint-line"><span id="hintStreakNumber">1</span> day streak</div>
+
   <div class="center">
     <div id="votd">
       <div id="title">Daily Bible Verse</div>
       <div id="date"></div>
       <div id="verse" role="button" tabindex="0" aria-label="Open this verse in the Bible reader"></div>
-      <div id="refRow">
-        <div id="ref"></div>
-        <button id="verseListenBtn" type="button" aria-label="Read this verse aloud" aria-pressed="false" title="Read aloud">🔊</button>
-      </div>
+      <div id="ref"></div>
       <div id="loadError" role="alert">
         <div>We couldn't load today's verse. Please check your internet connection.</div>
         <button id="retryLoadBtn" type="button">Try again</button>
@@ -966,38 +728,35 @@ body.reader-open #tapHintBubble { display: none; }
   </div>
 
   <div id="expandableMenu" aria-label="Menu">
-    <div class="menu-items">
-      <button id="openReaderBtn" class="open-reader-btn" type="button">📖 Open Bible</button>
-
-      <div class="mode-buttons">
-        <button id="dailyBtn" class="active" type="button" aria-pressed="true">Daily</button>
-        <button id="randomBtn" type="button" aria-pressed="false">Random</button>
-      </div>
-
-      <button id="streak" class="streak-pill" type="button">
-        <span>🔥</span>
-        <span id="streakText"><span id="streakNumber">1</span> Day Streak</span>
-      </button>
-
-<div class="menu-actions">
-<button id="shareBtn" class="menu-btn" type="button">🔗 Share</button>
-<button id="helpIcon" class="menu-btn" type="button">❔ Help</button>
-<button id="aboutBtn" class="menu-btn" type="button">ℹ️ About</button>
-<button id="donateIcon" class="menu-btn donate-btn" type="button">♥ Donate</button>
-</div>
+    <div class="mode-buttons">
+      <button id="dailyBtn" class="active" type="button" aria-pressed="true">Daily</button>
+      <button id="randomBtn" type="button" aria-pressed="false">Random</button>
+    </div>
+    <button id="openReaderBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-book"/></svg>Open the Bible</button>
+    <button id="menuListenBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-listen"/></svg>Hear it read by Hope</button>
+    <button id="menuSoundBtn" class="menu-row" type="button" aria-pressed="false"><svg class="icon"><use href="#i-leaf"/></svg>Calm sound<span class="state" id="soundState">Off</span></button>
+    <button id="streak" class="menu-row" type="button"><svg class="icon"><use href="#i-flame"/></svg><span><span id="streakNumber">1</span> day streak</span></button>
+    <button id="shareBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-share"/></svg>Share this verse</button>
+    <div class="menu-foot">
+      <button id="helpIcon" type="button">Help</button>
+      <button id="aboutBtn" type="button">About</button>
+      <button id="donateIcon" type="button">Donate</button>
     </div>
   </div>
 
-  <div id="fabWrapper">
+  <div id="fabWrapper" class="home-bar">
+    <button id="verseListenBtn" class="bar-btn" type="button" aria-label="Read this verse aloud" aria-pressed="false" title="Read aloud"><svg class="icon"><use href="#i-listen"/></svg></button>
     <button id="menuFab" type="button" aria-label="Menu" aria-expanded="false" aria-controls="expandableMenu">
       <span class="bar bar-1"></span>
       <span class="bar bar-2"></span>
     </button>
+    <button id="ambientToggle" class="bar-btn" type="button" aria-label="Calm sound" aria-pressed="false" title="Calm sound"><svg class="icon"><use href="#i-leaf"/></svg></button>
   </div>
 
   <div id="streakModal" role="dialog" aria-modal="true" aria-label="Your streak">
     <div class="streak-card">
       <button class="close-btn" id="streakCloseBtn" type="button" aria-label="Close">✕</button>
+      <svg class="icon" aria-hidden="true"><use href="#i-flame"/></svg>
       <h1 id="streakCount"></h1>
       <div id="streakMsg"></div>
     </div>
@@ -1019,11 +778,11 @@ body.reader-open #tapHintBubble { display: none; }
 
 <div id="shareModal" role="dialog" aria-modal="true" aria-label="Share options">
   <div class="share-card">
-    <h2>Almost there 🙌</h2>
+    <h2>Almost there</h2>
     <p>Your device might struggle to post the image directly. You can save it to your photos, and we've added a button to copy the verse for your caption!</p>
     <div class="share-actions" style="flex-direction: column;">
-      <button id="copyVerseBtn" type="button">Copy Verse to Clipboard 📋</button>
-      <button id="saveImageBtn" type="button">Save Image 📥</button>
+      <button id="copyVerseBtn" type="button">Copy verse</button>
+      <button id="saveImageBtn" type="button">Save image</button>
       <button id="cancelShareBtn" type="button">Cancel</button>
     </div>
   </div>
@@ -1034,16 +793,10 @@ body.reader-open #tapHintBubble { display: none; }
 
   <!-- Interactive Bible Reader -->
   <div id="bibleReader" role="dialog" aria-modal="true" aria-label="Bible reader">
-    <div class="reader-topbar">
-      <button id="readerCloseBtn" class="reader-icon-btn" type="button" aria-label="Close">✕</button>
-      <div id="readerRef"></div>
-      <div class="reader-topbar-right">
-        <span class="reader-translation-label" title="King James Version">KJV</span>
-        <button id="readerListenBtn" class="reader-icon-btn" type="button" aria-label="Listen">🔊</button>
-        <button id="readerJumpBtn" class="reader-icon-btn" type="button" aria-label="Jump to passage">📖</button>
-      </div>
-    </div>
+    <div id="readerSky" class="sky" aria-hidden="true"><div class="pan"></div></div>
+    <div id="readerRef" class="sr-only" aria-live="polite"></div>
     <div class="page-stage" id="pageStage">
+      <div id="pageShadow"></div>
       <div class="paper-page" id="pageBase"><div class="page-content"></div><div class="curl-shade"></div></div>
       <div class="turn-shadow-clip"><div class="turn-shadow" id="turnShadow"></div></div>
       <div class="paper-page" id="pageFlip"><div class="page-content"></div><div class="curl-shade"></div></div>
@@ -1055,7 +808,13 @@ body.reader-open #tapHintBubble { display: none; }
       </div>
       <div class="reader-edge left" id="edgeLeft"></div>
       <div class="reader-edge right" id="edgeRight"></div>
-      <div class="reader-hint" id="readerHint">‹ Swipe or tap the edges to turn pages ›</div>
+      <div id="pageGrab"></div>
+      <div class="reader-hint" id="readerHint">Swipe or tap the edges to turn pages</div>
+      <div class="reader-bar">
+        <button id="readerJumpBtn" class="reader-icon-btn" type="button" aria-label="Jump to a passage" title="Jump to a passage"><svg class="icon"><use href="#i-book"/></svg></button>
+        <button id="readerCloseBtn" class="reader-icon-btn" type="button" aria-label="Back to today's verse" title="Back to today's verse"><svg class="icon"><use href="#i-down"/></svg></button>
+        <button id="readerListenBtn" class="reader-icon-btn" type="button" aria-label="Listen" aria-pressed="false" title="Listen"><svg class="icon"><use href="#i-listen"/></svg></button>
+      </div>
     </div>
   </div>
 
@@ -1074,7 +833,7 @@ body.reader-open #tapHintBubble { display: none; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.6.0";
+const APP_VERSION = "1.7.0";
 // KJV is the only translation (public domain). The small daily.json holds just the
 // curated + seasonal verses so the home screen loads fast; the full Bible
 // (KJV_bible.json, ~4.8 MB) is only downloaded when the Bible Reader is opened.
@@ -1342,8 +1101,7 @@ async function initApp() {
 
   console.log("Tap N Pray Version: " + APP_VERSION);
 
-  // Setup background tracking first
-  updateBackground();
+  // Keep the sky in step with the clock
   setInterval(updateBackground, 300000);
 
   registerServiceWorker();
@@ -1364,6 +1122,8 @@ async function initApp() {
   document.getElementById("streakCloseBtn").addEventListener("click", closeStreak);
   shareBtn.addEventListener("click", shareVerse);
   ambientToggle.addEventListener("click", toggleAmbient);
+  document.getElementById("menuSoundBtn").addEventListener("click", toggleAmbient);
+  document.getElementById("menuListenBtn").addEventListener("click", () => { setMenuOpen(false); if (!homeSpeaking) homeReadAloud(); });
   streakEl.addEventListener("click", openStreak);
   helpIcon.addEventListener("click", openHelp);
 document.getElementById("helpCloseBtn").addEventListener("click", closeHelp);
@@ -1415,7 +1175,9 @@ document.getElementById("aboutCloseBtn").addEventListener("click", closeAbout);
 function setMenuOpen(open) {
   menuFabEl.classList.toggle("open", open);
   expandableMenuEl.classList.toggle("open", open);
+  document.body.classList.toggle("menu-open", open);
   menuFabEl.setAttribute("aria-expanded", open ? "true" : "false");
+  menuFabEl.setAttribute("aria-label", open ? "Close menu" : "Menu");
 }
 
 // Remembers what had focus before a popup opened so focus can go back there on close.
@@ -1482,32 +1244,113 @@ function setAutoRefreshAtMidnight() {
 window.addEventListener("DOMContentLoaded", initApp);
 
 /* =========================
-   BACKGROUNDS
+   THE SKY
+   Four hand-drawn scenes that follow the visitor's own clock: dawn, day, dusk and night.
+   They are drawn as SVG right here, so there is nothing to download and they stay sharp on
+   every screen. Scenes are 2000 x 844 with the phone's 390-wide view in the middle; wider
+   screens simply see more of the hills.
 ========================= */
-const bgImages = {
-  morning: "/backgrounds/Morning.jpg",
-  night: "/backgrounds/Night.jpg"
+const SKIES = {
+  dawn:  { sky: ["#33496f", "#7f7595", "#cf9180", "#f6cf94"], hills: ["#a9808a", "#6d5b72", "#3c3a54", "#1f2338"], disc: "#fff1cf", glow: "#ffdf9f" },
+  day:   { sky: ["#2c5f93", "#4a83b0", "#79abc8", "#cfe2e2"], hills: ["#86aab4", "#56808f", "#32586b", "#1c3a4e"], disc: "#fffbe9", glow: "#fff3cf" },
+  dusk:  { sky: ["#2a2f55", "#5c4a78", "#a95c76", "#ea9a72"], hills: ["#7f5272", "#543f64", "#332c4c", "#1b1b33"], disc: "#ffd9ae", glow: "#ffb27d" },
+  night: { sky: ["#060b18", "#0c1730", "#182a4b", "#2a4164"], hills: ["#1f3352", "#16263f", "#0e1a2e", "#080f1d"], disc: "#dfe8f5", glow: "#8fb0dc" }
 };
-let currentBackground = "";
+// Ridge lines, far to near, as [x, y] points. The stretch from 805 to 1195 is what a phone shows.
+const RIDGES = [
+  [[0,618],[160,596],[330,622],[500,600],[660,628],[805,626],[890,611],[945,626],[1040,606],[1105,604],[1195,606],[1330,630],[1480,602],[1650,622],[1820,594],[2000,616]],
+  [[0,668],[190,640],[380,664],[560,636],[700,666],[805,668],[905,650],[985,664],[1105,634],[1195,646],[1340,672],[1520,644],[1700,668],[1860,640],[2000,660]],
+  [[0,706],[200,690],[400,716],[600,694],[805,720],[915,709],[995,692],[1085,660],[1115,654],[1195,690],[1350,716],[1560,688],[1780,712],[2000,690]],
+  [[0,760],[250,742],[520,768],[805,764],[930,751],[1045,758],[1155,741],[1195,742],[1400,766],[1700,742],[2000,762]]
+];
+function ridgePath(pts) {
+  let d = `M${pts[0]}`;
+  for (let i = 0; i < pts.length - 1; i++) { // smooth curve through every point
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    d += `C${p1[0] + (p2[0] - p0[0]) / 6},${p1[1] + (p2[1] - p0[1]) / 6} ${p2[0] - (p3[0] - p1[0]) / 6},${p2[1] - (p3[1] - p1[1]) / 6} ${p2}`;
+  }
+  return d + "V844H0z";
+}
+function skyNameFor(date) {
+  const h = date.getHours();
+  return h < 5 ? "night" : h < 9 ? "dawn" : h < 17 ? "day" : h < 20 ? "dusk" : "night";
+}
+// Where the sun or moon is: it climbs through the morning and sinks through the evening.
+function discFor(name, date) {
+  const h = date.getHours() + date.getMinutes() / 60;
+  if (name === "dawn") return [933, 622 - Math.max(0, h - 5.5) * 13, 34];
+  if (name === "dusk") return [925, 578 + (h - 17) * 20, 34];
+  if (name === "day") return [858, 112, 24];
+  return [897, 505, 19];
+}
+// `disc` can move the sun or moon ([x, y, radius]); the share image uses this to keep it off the words.
+function skySvg(name, date, id, disc) {
+  const s = SKIES[name], [x, y, r] = disc || discFor(name, date), night = name === "night";
+  let stars = "";
+  if (night) {
+    let n = 7;
+    const rnd = () => (n = (n * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 300; i++) {
+      const sx = rnd() * 2000, sy = rnd() * 560;
+      if (sx > 800 && sx < 1200 && sy > 190 && sy < 480) continue; // no stars behind the verse
+      stars += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${(0.5 + rnd() * 0.8).toFixed(2)}" opacity="${(0.2 + rnd() * 0.5).toFixed(2)}"/>`;
+    }
+    stars = `<g fill="#dfe8f5">${stars}</g>`;
+  }
+  const hill = i => `<path d="${ridgePath(RIDGES[i])}" fill="url(#${id}h${i})"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 844" width="2000" height="844" preserveAspectRatio="xMidYMax slice"><defs>` +
+    `<linearGradient id="${id}s" x2="0" y2="1">${s.sky.map((c, i) => `<stop offset="${[0, 0.34, 0.6, 0.76][i]}" stop-color="${c}"/>`).join("")}</linearGradient>` +
+    `<radialGradient id="${id}g"><stop stop-color="${s.glow}" stop-opacity=".75"/><stop offset=".35" stop-color="${s.glow}" stop-opacity=".25"/><stop offset="1" stop-color="${s.glow}" stop-opacity="0"/></radialGradient>` +
+    s.hills.map((c, i) => `<linearGradient id="${id}h${i}" x2="0" y2="1"><stop stop-color="${c}"/><stop offset="1" stop-color="${s.hills[Math.min(3, i + 1)]}"/></linearGradient>`).join("") +
+    `</defs><rect width="2000" height="844" fill="url(#${id}s)"/>${stars}` +
+    `<g class="${night ? "moon" : "sun"}"><circle cx="${x}" cy="${y}" r="${night || name === "day" ? 110 : 230}" fill="url(#${id}g)"/><circle cx="${x}" cy="${y}" r="${r}" fill="${s.disc}"/></g>` +
+    hill(0) + hill(1) +
+    `<g fill="${s.hills[2]}"><rect x="1109" y="604" width="5" height="62"/><rect x="1095" y="620" width="33" height="5"/></g>` +
+    hill(2) + hill(3) + `</svg>`;
+}
+
+const skyEl = document.getElementById("sky");
+const readerSkyPanEl = document.querySelector("#readerSky .pan");
+let currentSky = "";
 
 function updateBackground() {
-  const hour = new Date().getHours();
-  const isDaytime = hour >= 6 && hour < 18;
-  const mode = isDaytime ? "morning" : "night";
-  const img = bgImages[mode];
-
-  if (img === currentBackground) return;
-
-  const preload = new Image();
-  preload.src = img;
-  preload.onload = () => {
-    const bg = document.getElementById("bg-layer");
-    bg.style.backgroundImage = `url('${img}')`;
-    const brightness = (mode === "night") ? 0.6 : 1.0;
-    document.body.style.setProperty('--brightness', brightness);
-    currentBackground = img;
-  };
+  const now = new Date();
+  const name = skyNameFor(now);
+  const old = currentSky && currentSky !== name ? skyEl.lastElementChild : null;
+  skyEl.innerHTML = skySvg(name, now, "a");
+  readerSkyPanEl.innerHTML = skySvg(name, now, "b");
+  if (old) { // cross-fade when one part of the day becomes the next
+    old.classList.add("leaving");
+    old.innerHTML = old.innerHTML.replace(/id="a/g, 'id="z').replace(/url\(#a/g, "url(#z");
+    skyEl.appendChild(old);
+    setTimeout(() => old.remove(), 2600);
+  }
+  currentSky = name;
+  document.body.dataset.sky = name;
+  document.body.style.setProperty("--ground", SKIES[name].hills[3]);
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) themeMeta.content = SKIES[name].sky[0];
 }
+updateBackground(); // paint the sky straight away, before any verse has loaded
+
+// Largest comfortable size at which the verse stays in the open sky, above the hills.
+function fitVerse() {
+  const vh = window.innerHeight, vw = window.innerWidth;
+  const bottom = vh * 0.665;
+  const ideal = Math.round(Math.min(40, Math.max(25, vw * 0.07), vh * 0.045));
+  let size = ideal;
+  const top = () => refEl.offsetTop + refEl.offsetHeight + document.getElementById("votd").offsetParent.offsetTop;
+  for (; size > 16; size--) {
+    verseEl.style.fontSize = size + "px";
+    if (top() <= bottom) break;
+  }
+  document.body.classList.toggle("long-verse", top() > vh * 0.53);
+}
+window.addEventListener("resize", fitVerse);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitVerse);
+
+function setIcon(btn, name) { btn.querySelector("use").setAttribute("href", "#i-" + name); }
+
 function generateDaily(showHints = true) {
   // LOCAL DATE KEY: the verse changes once per calendar day for each visitor,
   // based on their own device's local time (not UTC). This keeps the on-screen
@@ -1558,6 +1401,8 @@ function generateDaily(showHints = true) {
 
 function setModeButtons(mode) {
   const isDaily = mode === "daily";
+  document.body.classList.toggle("random-mode", !isDaily);
+  fitVerse();
   dailyBtn.classList.toggle("active", isDaily);
   randomBtn.classList.toggle("active", !isDaily);
   dailyBtn.setAttribute("aria-pressed", isDaily ? "true" : "false");
@@ -1598,7 +1443,7 @@ function updateVerse(titleText) {
   }
   stopHomeSpeech();
   titleEl.innerText = titleText;
-  // The verse is intentionally shown dimmed (40% opacity) to reduce eye strain.
+  // The verse is intentionally softer than full white (and dimmer at night) to reduce eye strain.
   verseEl.innerHTML = "";
   const verseTextEl = document.createElement("span");
   verseTextEl.className = "verse-text";
@@ -1608,10 +1453,7 @@ function updateVerse(titleText) {
   // Match the display date to the same logic used for the daily seed
   const d = new Date();
 
-const weekday = d.toLocaleDateString('en-US', { weekday: 'short' });
-const month = d.toLocaleDateString('en-US', { month: 'short' });
-
-dateEl.innerText = `${weekday} ${month} ${d.getDate()} ${d.getFullYear()}`;
+  dateEl.innerText = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   window.scrollTo(0, 0);
 }
 
@@ -1659,14 +1501,14 @@ function updateStreak(showHints = true) {
   const sMsg = document.getElementById("streakMsg");
 
   if (sCount && sMsg) {
-    sCount.innerText = streak + " Days";
+    sCount.innerText = streak + (streak === 1 ? " day" : " days");
 
     if (streak < 7) {
-      sMsg.innerText = "Keep going — 7 days is your next milestone 🌿";
+      sMsg.innerText = "Keep going — 7 days is your next milestone.";
     } else if (streak < 30) {
-      sMsg.innerText = "You're on fire — 30 days is next 🔥";
+      sMsg.innerText = "You're on fire — 30 days is next.";
     } else {
-      sMsg.innerText = "You're building something powerful 💪";
+      sMsg.innerText = "You're building something powerful.";
     }
   }
 
@@ -1763,7 +1605,7 @@ const HELP_CONTENT_HTML = `
   <h2 class="htp-h2">❓ FAQ</h2>
   <details class="htp-acc">
     <summary>Can it read the verse to me?</summary>
-    <div class="htp-acc-body">Yes. Tap 🔊 next to the verse on the home screen, or 🔊 at the top of the Bible reader. Hope, a warm narrator voice, reads the daily verses and the Gospels (Matthew, Mark, Luke and John). Other books, and anything read while you're offline, use your device's own voice. Tap ⏸ to stop.</div>
+    <div class="htp-acc-body">Yes. Tap the speaker at the bottom left of the home screen, or the speaker at the bottom right of a Bible page. Hope, a warm narrator voice, reads the daily verses and the Gospels (Matthew, Mark, Luke and John). Other books, and anything read while you're offline, use your device's own voice. Tap ⏸ to stop.</div>
   </details>
   <details class="htp-acc">
     <summary>Do I need an app?</summary>
@@ -1918,13 +1760,16 @@ function getChapterIndex(t) {
 function buildChapterHTML(idx, highlightVerse) {
   const chaps = readerState.chapters;
   if (!chaps.length) return "";
-  if (idx < 0) return `<div class="chapter-end">📜<br>Beginning of Genesis</div>`;
-  if (idx >= chaps.length) return `<div class="chapter-end">📜<br>End of Revelation</div>`;
+  if (idx < 0) return `<div class="chapter-end">Beginning of Genesis</div>`;
+  if (idx >= chaps.length) return `<div class="chapter-end">End of Revelation</div>`;
   const { book, chapter } = chaps[idx];
   const versesObj = (rawBible[readerState.translation] && rawBible[readerState.translation][book] && rawBible[readerState.translation][book][chapter]) || {};
-  let html = `<div class="chapter-heading">${book} ${chapter}</div>`;
+  const today = parseRef(dailyKey);
+  const ribbon = today && today.book === book && String(today.chapter) === String(chapter)
+    ? `<svg class="ribbon" viewBox="0 0 24 66" aria-hidden="true"><path d="M0 0H24V66L12 54 0 66z"/><path class="fold" d="M0 0H6V60L0 66z"/></svg>` : "";
+  let html = `<div class="chapter-heading"><span>${book} ${chapter}</span>${ribbon}</div>`;
   Object.entries(versesObj).forEach(([v, text]) => {
-    const hl = (highlightVerse != null && String(v) === String(highlightVerse)) ? " verse-highlight" : "";
+    const hl = (highlightVerse != null && String(v) === String(highlightVerse)) ? (text.length > 130 ? " verse-highlight long" : " verse-highlight") : "";
     html += `<span class="verse-block${hl}" data-verse="${v}"><sup class="verse-num">${v}</sup>${text} </span>`;
   });
   html += `<div class="page-footer">${book} ${chapter} &middot; ${readerState.translation.toUpperCase()}</div>`;
@@ -1933,6 +1778,7 @@ function buildChapterHTML(idx, highlightVerse) {
 function renderChapterInto(pageEl, idx, highlightVerse) {
   const content = pageEl.querySelector(".page-content");
   content.innerHTML = buildChapterHTML(idx, highlightVerse);
+  content.classList.toggle("has-focus", highlightVerse != null);
   content.scrollTop = 0;
 }
 function updateReaderHeader() {
@@ -1941,7 +1787,9 @@ function updateReaderHeader() {
 }
 function scrollHighlightIntoView() {
   const el = pageFlipEl.querySelector(".verse-highlight");
-  if (el) el.scrollIntoView({ block: "center", behavior: "smooth" });
+  const content = pageFlipEl.querySelector(".page-content");
+  // Place the verse a little above the middle, clear of the buttons at the foot of the page.
+  if (el) content.scrollTop = el.offsetTop - Math.max(70, (content.clientHeight - 110 - el.offsetHeight) * 0.42);
 }
 /* =========================
    PAGE-CURL TURN ENGINE
@@ -2039,18 +1887,18 @@ function renderTurn(P) {
 
   // Curved-paper lighting on the flap (in the flap's own, un-mirrored coordinates).
   placeStrip(flapShadeEl, M, n, diag, Math.max(f, 1),
-    `linear-gradient(to bottom, rgba(70,45,10,0.30) 0px, rgba(255,255,255,0.40) ${f * 0.16}px, rgba(255,255,255,0) ${f * 0.5}px, rgba(70,45,10,0.10) ${f}px)`);
+    `linear-gradient(to bottom, rgba(0,0,0,0.26) 0px, rgba(255,255,255,${currentSky === "night" ? 0.09 : 0.6}) ${f * 0.16}px, rgba(255,255,255,0) ${f * 0.5}px, rgba(0,0,0,0.08) ${f}px)`);
 
   // Shadow the flap casts on the page being revealed underneath.
   const sw = Math.min(70, Math.max(12, f * 0.55));
-  const sa = Math.min(0.5, f / 60);
+  const sa = Math.min(currentSky === "night" ? 0.5 : 0.34, f / 60);
   placeStrip(turnShadowEl, M, n, diag, sw,
     `linear-gradient(to bottom, rgba(0,0,0,${sa}) 0px, rgba(0,0,0,0) ${sw}px)`);
 
   // Slight darkening on the front where the paper starts to lift.
   const cw = Math.min(46, Math.max(8, f * 0.35));
   placeStrip(top.querySelector(".curl-shade"), M, { x: -n.x, y: -n.y }, diag, cw,
-    `linear-gradient(to bottom, rgba(60,40,10,0.16) 0px, rgba(60,40,10,0) ${cw}px)`);
+    `linear-gradient(to bottom, rgba(0,0,0,0.14) 0px, rgba(0,0,0,0) ${cw}px)`);
 }
 
 // Keeps the corner where a real page attached at the spine (left edge) could reach.
@@ -2089,6 +1937,7 @@ function beginTurn(dir, grabY) {
   setPageRoles(top, under);
   const topContent = top.querySelector(".page-content");
   flapContentEl.innerHTML = topContent.innerHTML;
+  flapContentEl.classList.toggle("has-focus", topContent.classList.contains("has-focus"));
   flapContentEl.scrollTop = topContent.scrollTop;
   turn = {
     dir, targetIdx, W, H, C, top, under,
@@ -2292,7 +2141,7 @@ function stopHomeSpeech() {
   homeSpeaking = false;
   stopHope();
   if (window.speechSynthesis) window.speechSynthesis.cancel();
-  verseListenBtn.textContent = "🔊";
+  setIcon(verseListenBtn, "listen");
   verseListenBtn.setAttribute("aria-pressed", "false");
 }
 function homeReadAloud() {
@@ -2302,7 +2151,7 @@ function homeReadAloud() {
   if (!text) return;
   if (window.speechSynthesis) window.speechSynthesis.cancel();
   homeSpeaking = true;
-  verseListenBtn.textContent = "⏸";
+  setIcon(verseListenBtn, "pause");
   verseListenBtn.setAttribute("aria-pressed", "true");
   const clip = hopeClipFor(ref);
   if (typeof trackAppEvent === "function") {
@@ -2320,7 +2169,8 @@ function stopReaderSpeech() {
   if (window.speechSynthesis) window.speechSynthesis.cancel();
   readerSpeaking = false;
   document.querySelectorAll(".verse-block.reading-now").forEach(el => el.classList.remove("reading-now"));
-  readerListenBtn.textContent = "🔊";
+  setIcon(readerListenBtn, "listen");
+  readerListenBtn.setAttribute("aria-pressed", "false");
 }
 // Returns the ordered list of verses that should be read right now: just the
 // originally-tapped verse if the user hasn't navigated away yet, otherwise every
@@ -2365,7 +2215,8 @@ function readerReadAloud() {
   if (window.speechSynthesis) window.speechSynthesis.cancel();
   readerSpeaking = true;
   readerMarkedVerse = null;
-  readerListenBtn.textContent = "⏸";
+  setIcon(readerListenBtn, "pause");
+  readerListenBtn.setAttribute("aria-pressed", "true");
   const chap = readerState.chapters[readerState.currentIndex];
   const rec = chap && hopeChapterRec(chap.book, chap.chapter);
   const single = items.length === 1;
@@ -2409,7 +2260,11 @@ async function openBibleReader(key) {
   readerState.chapters = chapters;
   readerState.currentIndex = idx;
   readerState.highlightVerse = parsed.verse;
+  clearTimeout(readerCloseTimer);
+  pageStageEl.style.transform = "";
   bibleReaderEl.classList.add("open");
+  void bibleReaderEl.offsetWidth; // start from the closed position, then rise
+  bibleReaderEl.classList.add("up");
   document.body.classList.add("reader-open");
   document.body.style.overflow = "hidden";
   if (turn) { cancelAnimationFrame(turnAnimFrame); turn = null; }
@@ -2421,14 +2276,18 @@ async function openBibleReader(key) {
   updateReaderHeader();
   readerHintEl.style.opacity = "1";
   readerCloseBtn.focus({ preventScroll: true });
-  setTimeout(scrollHighlightIntoView, 80);
+  scrollHighlightIntoView();
   setTimeout(() => { readerHintEl.style.opacity = "0"; }, 4500);
 }
 let readerReturnFocus = null;
+let readerCloseTimer = null;
 function closeBibleReader() {
   stopReaderSpeech();
   jumpModalEl.style.display = "none";
-  bibleReaderEl.classList.remove("open");
+  pageStageEl.style.transform = "";
+  bibleReaderEl.classList.remove("up");
+  clearTimeout(readerCloseTimer);
+  readerCloseTimer = setTimeout(() => bibleReaderEl.classList.remove("open"), prefersReducedMotion ? 0 : 480);
   document.body.classList.remove("reader-open");
   document.body.style.overflow = "";
   if (readerReturnFocus && typeof readerReturnFocus.focus === "function") readerReturnFocus.focus();
@@ -2489,6 +2348,32 @@ function onStagePointerUp(e) {
   else complete = v > 0.35 || (v >= -0.35 && foldX > turn.W * 0.4);
   settleTurn(complete);
 }
+// Pull the top of the page down to return to the sky.
+function initPagePull() {
+  const grab = document.getElementById("pageGrab");
+  let startY = null, dy = 0;
+  grab.addEventListener("pointerdown", e => {
+    if (readerState.isAnimating) return;
+    e.stopPropagation();
+    startY = e.clientY; dy = 0;
+    grab.setPointerCapture(e.pointerId);
+    pageStageEl.classList.add("pulling");
+  });
+  grab.addEventListener("pointermove", e => {
+    if (startY === null) return;
+    dy = Math.max(0, e.clientY - startY);
+    pageStageEl.style.transform = `translateY(${dy}px)`;
+  });
+  const end = () => {
+    if (startY === null) return;
+    startY = null;
+    pageStageEl.classList.remove("pulling");
+    void pageStageEl.offsetWidth;
+    if (dy > 110) closeBibleReader(); else pageStageEl.style.transform = "";
+  };
+  grab.addEventListener("pointerup", end);
+  grab.addEventListener("pointercancel", end);
+}
 function populateJumpBooks() {
   const chapters = readerState.chapters.length ? readerState.chapters : getChapterIndex(translation);
   const books = [...new Set(chapters.map(c => c.book))];
@@ -2505,6 +2390,7 @@ function populateJumpChapters() {
   if (current && current.book === book) jumpChapterSelect.value = current.chapter;
 }
 function initBibleReader() {
+  initPagePull();
   pageStageEl.addEventListener("pointerdown", onStagePointerDown);
   document.addEventListener("pointermove", onStagePointerMove);
   document.addEventListener("pointerup", onStagePointerUp);
@@ -2536,7 +2422,7 @@ function initBibleReader() {
     jumpModalEl.style.display = "none";
   });
   document.addEventListener("keydown", e => {
-    if (!bibleReaderEl.classList.contains("open")) return;
+    if (!bibleReaderEl.classList.contains("up")) return;
     if (jumpModalEl.style.display === "flex") return; // let the jump popup handle its own keys
     if (e.key === "ArrowRight") tapFlip(1);
     if (e.key === "ArrowLeft") tapFlip(-1);
@@ -2559,13 +2445,20 @@ let ambientOn = false;
 let ambientFadeTimer = null;
 const AMBIENT_VOLUME = 0.3;
 
+function showAmbientState() {
+  const on = ambientOn ? "true" : "false";
+  ambientToggle.classList.toggle("active", ambientOn);
+  ambientToggle.setAttribute("aria-pressed", on);
+  document.getElementById("menuSoundBtn").setAttribute("aria-pressed", on);
+  document.getElementById("soundState").textContent = ambientOn ? "On" : "Off";
+}
+
 function toggleAmbient() {
   if (typeof trackAppEvent === 'function') {
     trackAppEvent('ambient_toggle', { 'is_on': !ambientOn });
   }
   ambientOn = !ambientOn;
-  ambientToggle.classList.toggle("active", ambientOn);
-  ambientToggle.setAttribute("aria-pressed", ambientOn ? "true" : "false");
+  showAmbientState();
   if (ambientOn) {
     fadeIn(ambientAudio);
   } else {
@@ -2582,8 +2475,7 @@ function fadeIn(a) {
   a.volume = v;
   a.play().catch(() => {
     ambientOn = false;
-    ambientToggle.classList.remove("active");
-    ambientToggle.setAttribute("aria-pressed", "false");
+    showAmbientState();
   });
   ambientFadeTimer = setInterval(() => {
     v = Math.min(AMBIENT_VOLUME, v + 0.05);
@@ -2607,7 +2499,7 @@ function fadeOut(a) {
 }
 
 /* =========================
-   SHARE IMAGE GENERATOR (Minimalist Style)
+   SHARE IMAGE GENERATOR (the verse on the current sky)
 ========================= */
 function showToast(msg) {
   const t = document.getElementById("toast");
@@ -2635,113 +2527,77 @@ async function shareVerse() {
     canvas.height = size;
     const ctx = canvas.getContext("2d");
 
-    // 1. Determine & Load Pre-Blurred Image Path
-    const hour = new Date().getHours();
-    const isDaytime = hour >= 6 && hour < 18;
-    const bgPath = isDaytime ? bgImages.morning : bgImages.night;
-
-    const bgImg = new Image();
-    bgImg.src = bgPath;
-
-    await new Promise((resolve) => {
-      bgImg.onload = resolve;
-      bgImg.onerror = resolve;
+    // 1. The sky for this time of day
+    const now = new Date();
+    const skyName = skyNameFor(now);
+    const loadImage = src => new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
     });
-
-    if (bgImg.complete && bgImg.width > 0) {
-      const scale = Math.max(size / bgImg.width, size / bgImg.height);
-      const drawW = bgImg.width * scale;
-      const drawH = bgImg.height * scale;
-      const offX = (size - drawW) / 2;
-      const offY = (size - drawH) / 2;
-
-      ctx.drawImage(bgImg, offX, offY, drawW, drawH);
-      
-      // Apply a slight tint for text legibility
-      ctx.fillStyle = isDaytime ? "rgba(0,0,0,0.5)" : "rgba(0,0,0,0.7)";
-      ctx.fillRect(0, 0, size, size);
-    } else {
-      ctx.fillStyle = "#0b1a2a";
-      ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = SKIES[skyName].sky[0];
+    ctx.fillRect(0, 0, size, size);
+    const [skyImg, logoImg] = await Promise.all([
+      loadImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(skySvg(skyName, now, "s", skyName === "night" ? [690, 505, 19] : null))),
+      loadImage("/logo-white.svg")
+    ]);
+    if (skyImg) {
+      const scale = size / 844;
+      ctx.drawImage(skyImg, (size - 2000 * scale) / 2, 0, 2000 * scale, size);
     }
 
-    // 2. BRANDING: logo & URL at bottom left
-    const brandingMargin = 60;
-    const logoSize = 60;
-    
-    const logoImg = new Image();
-    logoImg.src = "/logo.svg";
-
-    await new Promise(resolve => {
-      logoImg.onload = resolve;
-      logoImg.onerror = resolve; 
-    });
-
-    if (logoImg.complete && logoImg.width > 0) {
-      const logoY = size - brandingMargin - logoSize;
-      ctx.filter = "drop-shadow(0 2px 8px rgba(0,0,0,0.5))"; 
-      ctx.drawImage(logoImg, brandingMargin, logoY, logoSize, logoSize);
-      ctx.filter = "none";
+    // 2. Logo on top, web address on the hills
+    if (logoImg) {
+      ctx.globalAlpha = 0.9;
+      ctx.drawImage(logoImg, size / 2 - 44, 52, 88, 88);
+      ctx.globalAlpha = 1;
     }
-
-    ctx.textAlign = "left";
-    ctx.fillStyle = "rgba(255,255,255,0.9)";
-    ctx.font = "400 22px system-ui, -apple-system, sans-serif"; 
-    const urlX = brandingMargin + logoSize + 20;
-    const urlY = size - brandingMargin - (logoSize / 2) + 8; 
-    ctx.fillText("www.tapnpray.com", urlX, urlY);
-
-    // 3. Verse Header & Date
     ctx.textAlign = "center";
-    ctx.fillStyle = "rgba(255,255,255,0.95)";
-    ctx.font = "700 36px Merriweather";
-    ctx.fillText(currentKey === dailyKey ? "Daily Bible Verse" : "Random Bible Verse", size / 2, 100);
-    
-    ctx.fillStyle = isDaytime ? "rgba(255,255,255,0.7)" : "#2fb4ff"; 
-    ctx.font = "400 26px Merriweather";
-    ctx.fillText(new Date().toDateString(), size / 2, 150);
+    ctx.fillStyle = "rgba(255,255,255,0.8)";
+    ctx.font = "400 26px Merriweather, Georgia, serif";
+    ctx.fillText("www.tapnpray.com", size / 2, size - 56);
 
-    // 4. Reflow Verse Text
-    let fontSize = verseText.length > 200 ? 38 : 48; 
-    ctx.font = `700 ${fontSize}px Merriweather`;
-    ctx.fillStyle = "#ffffff";
-    ctx.shadowColor = "rgba(0, 0, 0, 1)"; 
-    ctx.shadowBlur = 25;                  
-    ctx.shadowOffsetY = 6;
-
+    // 3. The verse, as large as fits between the logo and the hills
     const words = verseText.split(/\s+/).filter(Boolean);
-    const lines = [];
-    let currentLine = "";
-    const maxWidth = size - 160; 
+    const maxWidth = size - 200;
+    const wrap = width => {
+      const out = [];
+      let line = "";
+      words.forEach(word => {
+        const test = line ? line + " " + word : word;
+        if (line && ctx.measureText(test).width > width) { out.push(line); line = word; }
+        else line = test;
+      });
+      out.push(line);
+      return out;
+    };
+    const areaTop = 200, areaBottom = 690;
+    let fontSize = 60, lines, lineHeight;
+    for (; fontSize >= 32; fontSize -= 2) {
+      ctx.font = `300 ${fontSize}px Merriweather, Georgia, serif`;
+      lineHeight = fontSize * 1.48;
+      lines = wrap(maxWidth);
+      if (lines.length * lineHeight + 64 <= areaBottom - areaTop) break;
+    }
+    // Even out the lines so the last one isn't a single stray word.
+    for (let w = maxWidth - 20; w > 300; w -= 20) {
+      const tighter = wrap(w);
+      if (tighter.length > lines.length) break;
+      lines = tighter;
+    }
+    const blockHeight = lines.length * lineHeight + 64;
+    let y = areaTop + (areaBottom - areaTop - blockHeight) / 2 + fontSize;
+    ctx.fillStyle = "#ffffff";
+    ctx.shadowColor = "rgba(20, 20, 45, 0.35)";
+    ctx.shadowBlur = 24;
+    lines.forEach(l => { ctx.fillText(l, size / 2, y); y += lineHeight; });
 
-    words.forEach(word => {
-      let testLine = currentLine + word + " ";
-      if (ctx.measureText(testLine).width > maxWidth) {
-        lines.push(currentLine.trim());
-        currentLine = word + " ";
-      } else {
-        currentLine = testLine;
-      }
-    });
-    lines.push(currentLine.trim());
-
-    const lineHeight = fontSize * 1.5; 
-    const totalTextHeight = lines.length * lineHeight;
-    const startY = 220 + ((size - 360 - brandingMargin - totalTextHeight) / 2);
-
-    lines.forEach((l, i) => {
-      ctx.fillText(l, size / 2, startY + (i * lineHeight));
-    });
-
-    // 5. Reference
-    ctx.shadowColor = "transparent";
-    ctx.shadowBlur = 0;
-    ctx.shadowOffsetY = 0;
-
-    ctx.fillStyle = isDaytime ? "rgba(255,255,255,0.95)" : "#5cc2ff"; 
-    ctx.font = "700 32px Merriweather";
+    // 4. Reference
     const shareKey = currentKey;
-    ctx.fillText(`${shareKey} (KJV)`, size / 2, startY + totalTextHeight + 60);
+    ctx.font = "400 32px Merriweather, Georgia, serif";
+    ctx.fillText(`${shareKey} (KJV)`, size / 2, y + 20);
+    ctx.shadowColor = "transparent";
 
 // --- Final Generation & Share ---
     if (typeof trackAppEvent === 'function') {
