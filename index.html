@@ -367,7 +367,7 @@ body {
 }
 body[data-sky="night"] {
   --hl0: rgba(214,166,62,0.36); --hl1: rgba(206,106,92,0.38); --hl2: rgba(70,136,182,0.42); --hl3: rgba(104,152,92,0.4);
-  --ink: #93b4ec; --heart: #e58373; --link: #6bb5e4; --rule: rgba(198,200,203,0.18); --tab: #23272e; --tab-ink: #a5a8ac; --tab-on: #1f5d8c;
+  --ink: #93b4ec; --heart: #e58373; --link: #6bb5e4; --rule: rgba(198,200,203,0.18); --tab: #3a414c; --tab-ink: #dfe1e4; --tab-on: #2a78b3;
   --tray: #2a2f37; --edge-a: #0c0e11; --edge-b: #23272d;
 }
 /* The page fills the screen. The 12px at the right are the pages still to come. */
@@ -477,7 +477,8 @@ body[data-sky="night"] {
   font-size: 20px;
   background: linear-gradient(var(--paper) 78%, var(--paper-0));
 }
-.chapter-heading span { opacity: 0.72; }
+.chapter-heading span { opacity: 0.8; }
+.chapter-heading span svg { display: inline-block; width: 17px; height: 17px; margin-left: 5px; vertical-align: -3px; stroke-width: 2; }
 .flap-content .chapter-heading { background: none; }
 /* Blue ribbon: the chapter that holds today's verse. Red ribbon: wherever you leave it. */
 .ribbon { position: absolute; top: 0; width: 22px; display: block; }
@@ -569,17 +570,30 @@ body[data-sky="night"] .verse-num { color: #5aaede; }
   transition: transform 0.3s ease;
 }
 .thumb-tabs button {
-  flex: 1 1 0; min-height: 0; max-height: 88px; width: 42px; padding: 0 0 0 16px; border: 0; background: none; cursor: pointer; pointer-events: auto;
+  position: relative; flex: 1 1 0; min-height: 0; max-height: 88px; width: 42px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto;
 }
 .thumb-tabs span {
-  display: grid; place-items: center; width: 26px; height: 100%; writing-mode: vertical-rl; text-orientation: mixed;
-  font: 500 12.5px var(--ui); background: var(--tab); color: var(--tab-ink); border-radius: 9px 0 0 9px; box-shadow: -1px 1px 3px rgba(0,0,0,0.13);
+  /* Pinned to the button's edges: iPhone Safari gets percentage heights wrong here. */
+  position: absolute; top: 0; bottom: 0; right: 0; width: 26px;
+  font: 500 12.5px/1 var(--ui); background: var(--tab); color: var(--tab-ink); border-radius: 9px 0 0 9px; box-shadow: -1px 1px 3px rgba(0,0,0,0.13);
 }
+.thumb-tabs b { position: absolute; left: 50%; top: 50%; font-weight: 500; white-space: nowrap; transform: translate(-50%, -50%) rotate(90deg); }
 .thumb-tabs button[aria-current="true"] span { background: var(--tab-on); color: #fff; }
 .page-stage.marking .thumb-tabs { transform: translateX(44px); }
 .page-stage.marking .reader-edge { display: none; }
 @media (max-height: 640px) { .thumb-tabs { gap: 3px; } .thumb-tabs span { font-size: 10.5px; } }
-@media (max-height: 480px) { .thumb-tabs { display: none; } }
+@media (max-height: 480px) {
+  .thumb-tabs { top: 8px; bottom: 8px; }
+  .thumb-tabs button { width: 74px; }
+  .thumb-tabs span { width: 64px; font-size: 12.5px; }
+  .thumb-tabs b { transform: translate(-50%, -50%); }
+  .page-content { --pr: max(84px, calc(50vw - 330px)); }
+  #pageGrab { --gpr: max(84px, calc(50vw - 330px)); }
+}
+@media (min-width: 800px) and (min-height: 481px) {
+  .thumb-tabs button { width: 52px; max-height: 110px; }
+  .thumb-tabs span { width: 36px; font-size: 15px; }
+}
 .reader-bar {
   position: absolute;
   left: 0; right: -12px;
@@ -596,21 +610,24 @@ body[data-sky="night"] .verse-num { color: #5aaede; }
 }
 .page-stage.bare .reader-bar { transform: translateY(40px); opacity: 0; visibility: hidden; }
 .reader-icon-btn {
-  width: 48px; height: 48px;
+  width: 62px; height: 52px;
   padding: 0;
   display: grid;
-  place-items: center;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
   border: 0;
-  border-radius: 50%;
+  border-radius: 16px;
   background: none;
-  opacity: 0.85;
+  font: 500 12.5px/1.1 var(--ui);
+  opacity: 0.88;
   cursor: pointer;
   pointer-events: auto;
 }
 .reader-icon-btn[aria-pressed="true"] { background: rgba(16,140,215,0.16); opacity: 1; }
-#readerCloseBtn { width: 52px; height: 52px; border: 1.3px solid currentColor; background: var(--paper); opacity: 1; }
+#readerCloseBtn { width: 52px; height: 52px; border-radius: 50%; border: 1.3px solid currentColor; background: var(--paper); opacity: 1; }
 #readerCloseBtn .icon { stroke-width: 1.8; }
-#readerSizeBtn { font: 400 27px/1 var(--book); }
+#readerSizeBtn b { font: 400 25px/22px var(--book); }
 .reader-hint {
   position: absolute;
   bottom: calc(88px + env(safe-area-inset-bottom));
@@ -694,9 +711,15 @@ body[data-sky="night"] .verse-num { color: #5aaede; }
 .find-box input { flex: 1; min-width: 0; height: 50px; border: 0; outline: none; background: none; color: inherit; font: 17px var(--ui); }
 .find-box:focus-within { border-color: var(--link); }
 .find-box input::placeholder { color: inherit; opacity: 0.66; }
+#findTabs button { flex: 1 1 0; min-width: 0; padding: 0; font-size: 13px; }
 .find-group { margin: 20px 0 4px; font: 500 14px var(--ui); color: var(--link); }
-.find-book { display: block; width: 100%; min-height: 46px; padding: 0; border: 0; background: none; text-align: left; font: 23px var(--book); cursor: pointer; }
-.find-book[aria-expanded="true"] { font-size: 31px; min-height: 56px; }
+.find-books { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 0 14px; }
+.find-book { min-height: 46px; padding: 0; border: 0; border-bottom: 1px solid var(--rule); background: none; text-align: left; font: 20px/1.15 var(--book); cursor: pointer; }
+.find-book[aria-current="true"] { color: var(--link); font-weight: 500; }
+.find-back { display: flex; align-items: center; gap: 4px; min-height: 48px; margin-left: -6px; padding: 0 8px 0 0; border: 0; background: none; color: var(--link); font: 500 16px var(--ui); cursor: pointer; }
+.find-back svg { transform: rotate(90deg); width: 19px; height: 19px; }
+.find-title { margin: 4px 0 2px; font: 400 32px/1.2 var(--book); }
+.find-title + p { margin: 0 0 12px; font: 15px var(--ui); opacity: 0.75; }
 .find-chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 4px; margin: 0 -8px 14px; }
 .find-chapters button { position: relative; width: 44px; height: 44px; margin: auto; padding: 0; border: 0; border-radius: 50%; background: none; font: 16px var(--ui); cursor: pointer; }
 .find-chapters .here { background: #0b76b8; color: #fff; }
@@ -948,13 +971,13 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
       <div class="reader-edge right" id="edgeRight"></div>
       <button id="pageGrab" type="button" aria-label="Find a passage"></button>
       <div class="thumb-tabs" id="thumbTabs" role="group" aria-label="Parts of the Bible"></div>
-      <div class="reader-hint" id="readerHint">Swipe to turn the page<br>Tap a verse to keep or share it<br>Hold and draw to highlight</div>
+      <div class="reader-hint" id="readerHint">Swipe to turn the page<br>Tap Books to go anywhere in the Bible<br>Tap a verse to keep or share it<br>Hold and draw to highlight</div>
       <div class="reader-bar">
-        <button id="readerFindBtn" class="reader-icon-btn" type="button" aria-label="Find a passage" title="Find a passage"><svg class="icon"><use href="#i-find"/></svg></button>
-        <button id="readerKeptBtn" class="reader-icon-btn" type="button" aria-label="Verses I have kept" title="Verses I have kept"><svg class="icon"><use href="#i-heart"/></svg></button>
+        <button id="readerFindBtn" class="reader-icon-btn" type="button"><svg class="icon"><use href="#i-book"/></svg>Books</button>
+        <button id="readerKeptBtn" class="reader-icon-btn" type="button"><svg class="icon"><use href="#i-heart"/></svg>Kept</button>
         <button id="readerCloseBtn" class="reader-icon-btn" type="button" aria-label="Back to today's verse" title="Back to today's verse"><svg class="icon"><use href="#i-down"/></svg></button>
-        <button id="readerSizeBtn" class="reader-icon-btn" type="button" aria-label="Text size" title="Text size">Aa</button>
-        <button id="readerListenBtn" class="reader-icon-btn" type="button" aria-label="Listen" aria-pressed="false" title="Listen"><svg class="icon"><use href="#i-listen"/></svg></button>
+        <button id="readerSizeBtn" class="reader-icon-btn" type="button"><b>Aa</b>Text size</button>
+        <button id="readerListenBtn" class="reader-icon-btn" type="button" aria-pressed="false"><svg class="icon"><use href="#i-listen"/></svg>Listen</button>
       </div>
     </div>
 
@@ -986,6 +1009,7 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
     <div class="leaf-top">
       <button class="leaf-x" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
       <label class="find-box"><svg class="icon"><use href="#i-find"/></svg><input id="findInput" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Psalm 145, or any words" aria-label="Find a passage or words"></label>
+      <div class="seg" id="findTabs" role="group" aria-label="Parts of the Bible"></div>
     </div>
     <div class="leaf-body" id="findBody"></div>
   </div>
@@ -1025,7 +1049,7 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.8.0";
+const APP_VERSION = "1.8.1";
 // KJV is the only translation (public domain). The small daily.json holds just the
 // curated + seasonal verses so the home screen loads fast; the full Bible
 // (KJV_bible.json, ~4.8 MB) is only downloaded when the Bible Reader is opened.
@@ -1798,6 +1822,10 @@ const HELP_CONTENT_HTML = `
     <div class="htp-acc-body">Yes. Tap the speaker at the bottom left of the home screen, or the speaker at the bottom right of a Bible page. To hear one verse, tap it and choose Listen. Hope, a warm narrator voice, reads the daily verses and the Gospels (Matthew, Mark, Luke and John). Other books, and anything read while you're offline, use your device's own voice. Tap it again to stop.</div>
   </details>
   <details class="htp-acc">
+    <summary>How do I go to another book of the Bible?</summary>
+    <div class="htp-acc-body">Open the Bible and tap <b>Books</b> at the foot of the page, then choose a book and a chapter. Tapping the chapter name at the top or a tab at the side does the same. You can also type a passage, such as John 3:16, or search for any words.</div>
+  </details>
+  <details class="htp-acc">
     <summary>How do I keep a verse in the Bible?</summary>
     <div class="htp-acc-body"><ul>
       <li><b>Favorite or note:</b> tap the verse, then tap Favorite or Note.</li>
@@ -2238,29 +2266,40 @@ function saveNote(text) {
 }
 
 /* ---- Find a passage, or words ---- */
-let findOpenBook = null;
 let searchIndex = null;
 const keptRefs = () => [...new Set([...Object.keys(marks.fav), ...Object.keys(marks.hl), ...Object.keys(marks.note)])];
 function showFind(section) {
   if (readerSpeaking) stopReaderSpeech();
   closeTrays(); if (penOn) closePens();
   const here = readerState.chapters[readerState.currentIndex];
-  findOpenBook = section == null || SECTIONS[section].books.includes(here.book) ? here.book : null;
   $("findInput").value = "";
-  renderBooks();
   openPanel($("findPanel"));
-  const target = section != null && !findOpenBook ? $("findBody").querySelectorAll(".find-group")[section] : $("findBody").querySelector('[aria-expanded="true"]');
-  $("findBody").scrollTop = target ? target.offsetTop - $("findBody").offsetTop : 0;
+  showBooks(section == null ? SECTIONS.findIndex(s => s.books.includes(here.book)) : section);
 }
-function renderBooks() {
+// All 66 books, scrolled to one of the six parts.
+function showBooks(section) {
+  const here = readerState.chapters[readerState.currentIndex];
+  $("findInput").value = "";
+  $("findBody").innerHTML = SECTIONS.map(s => `<div class="find-group">${s.title}</div><div class="find-books">` + s.books.map(b =>
+    `<button type="button" class="find-book" data-book="${b}"${b === here.book ? ' aria-current="true"' : ""}>${bookLabel(b)}</button>`).join("") + `</div>`).join("");
+  const group = $("findBody").querySelectorAll(".find-group")[section];
+  $("findBody").scrollTop = group ? group.offsetTop - $("findBody").offsetTop - 6 : 0;
+  markFindTab(section);
+}
+function showChapters(book) {
   const here = readerState.chapters[readerState.currentIndex];
   const kept = new Set(keptRefs().map(r => r.replace(/:\d+$/, "")));
-  $("findBody").innerHTML = SECTIONS.map(s => `<div class="find-group">${s.title}</div>` + s.books.map(b => {
-    const open = b === findOpenBook;
-    const chapters = open ? `<div class="find-chapters">${Object.keys(rawBible[translation][b]).map(c =>
-      `<button type="button" data-chapter="${b} ${c}" class="${here.book === b && here.chapter === c ? "here" : ""}${kept.has(`${b} ${c}`) ? " kept" : ""}" aria-label="${bookLabel(b)} ${c}">${c}</button>`).join("")}</div>` : "";
-    return `<button type="button" class="find-book" data-book="${b}" aria-expanded="${open}">${bookLabel(b)}</button>${chapters}`;
-  }).join("")).join("");
+  $("findBody").innerHTML = `<button type="button" class="find-back"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>All books</button><div class="find-title">${bookLabel(book)}</div><p>Choose a chapter</p><div class="find-chapters">` +
+    Object.keys(rawBible[translation][book]).map(c => `<button type="button" data-chapter="${book} ${c}" class="${here.book === book && here.chapter === c ? "here" : ""}${kept.has(`${book} ${c}`) ? " kept" : ""}" aria-label="${bookLabel(book)} ${c}">${c}</button>`).join("") + `</div>`;
+  $("findBody").scrollTop = 0;
+  const section = SECTIONS.findIndex(s => s.books.includes(book));
+  markFindTab(section);
+  const back = $("findBody").querySelector(".find-back");
+  back.onclick = () => showBooks(section);
+  back.focus({ preventScroll: true });
+}
+function markFindTab(section) {
+  $("findTabs").querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", i === section ? "true" : "false"));
 }
 // "ps 23", "1 john 4:8", "song of solomon" -> { book, chapter, verse } or null
 function parsePassage(q) {
@@ -2281,7 +2320,8 @@ function parsePassage(q) {
 }
 function renderSearch() {
   const q = $("findInput").value.trim();
-  if (!q) { renderBooks(); return; }
+  if (!q) { showBooks(SECTIONS.findIndex(s => s.books.includes(readerState.chapters[readerState.currentIndex].book))); return; }
+  markFindTab(-1);
   const p = parsePassage(q);
   let html = "";
   if (p) {
@@ -2432,7 +2472,7 @@ function setSize(step) {
 
 function initMyBible() {
   setSize(sizeStep);
-  $("thumbTabs").innerHTML = SECTIONS.map((s, i) => `<button type="button" data-tab="${i}" aria-label="${s.title}"><span>${s.tab}</span></button>`).join("");
+  $("thumbTabs").innerHTML = SECTIONS.map((s, i) => `<button type="button" data-tab="${i}" aria-label="${s.title}"><span><b>${s.tab}</b></span></button>`).join("");
   const moved = () => performance.now() - strokeEndedAt < 400 || performance.now() - dragState.endedAt < 400;
   $("thumbTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !moved()) showFind(Number(b.dataset.tab)); });
   // Taps on the page: notes, ribbon, verses, or blank paper (shows or hides the buttons).
@@ -2492,14 +2532,19 @@ function initMyBible() {
     if (!b) return;
     if (b.dataset.go || b.dataset.chapter) { goToPassage(b.dataset.go || b.dataset.chapter); return; }
     const book = b.dataset.book;
-    if (Object.keys(rawBible[translation][book]).length === 1) { goToPassage(`${book} 1`); return; }
-    const top = b.getBoundingClientRect().top;
-    findOpenBook = findOpenBook === book ? null : book;
-    renderBooks();
-    const again = $("findBody").querySelector(`[data-book="${book}"]`);
-    $("findBody").scrollTop += again.getBoundingClientRect().top - top; // keep the book under your finger
-    again.focus({ preventScroll: true });
+    if (!book) return;
+    if (Object.keys(rawBible[translation][book]).length === 1) goToPassage(`${book} 1`); else showChapters(book);
   });
+  $("findTabs").innerHTML = SECTIONS.map((s, i) => `<button type="button" data-tab="${i}" aria-label="${s.title}">${s.tab}</button>`).join("");
+  $("findTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) showBooks(Number(b.dataset.tab)); });
+  // Scrolling through the books moves the marked tab along.
+  $("findBody").addEventListener("scroll", () => {
+    const groups = [...$("findBody").querySelectorAll(".find-group")];
+    if (!groups.length) return;
+    const body = $("findBody"), end = body.scrollTop + body.clientHeight >= body.scrollHeight - 4;
+    const at = groups.filter(g => g.offsetTop - body.offsetTop <= body.scrollTop + 60).length - 1;
+    markFindTab(end ? groups.length - 1 : Math.max(0, at));
+  }, { passive: true });
   $("keptFilter").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { keptFilter = b.dataset.f; renderKept(); } });
   $("keptBody").addEventListener("click", e => {
     const b = e.target.closest("button");
@@ -2569,7 +2614,7 @@ function buildChapterHTML(idx, highlightVerse) {
   const ribbon = today && today.book === book && String(today.chapter) === String(chapter)
     ? `<svg class="ribbon today" viewBox="0 0 22 64" role="img" aria-label="Today's verse is in this chapter"><path d="M0 0H22V64L11 53 0 64z"/><path class="fold" d="M0 0H6V58L0 64z"/></svg>` : "";
   const mine = `<button class="ribbon mine" type="button" aria-label="My ribbon" aria-pressed="${marks.ribbon === `${book} ${chapter}`}"><svg viewBox="0 0 22 112"><path d="M0 0H22V112L11 101 0 112z"/><path class="fold" d="M0 0H6V106L0 112z"/></svg></button>`;
-  let html = `<div class="chapter-heading"><span>${book} ${chapter}</span>${ribbon}${mine}</div>`;
+  let html = `<div class="chapter-heading"><span>${book} ${chapter}<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></span>${ribbon}${mine}</div>`;
   Object.entries(versesObj).forEach(([v, text]) => {
     const hl = (highlightVerse != null && String(v) === String(highlightVerse)) ? (text.length > 130 ? " verse-highlight long" : " verse-highlight") : "";
     html += verseRowHTML(`${book} ${chapter}:${v}`, v, text, hl);
@@ -2589,6 +2634,7 @@ function updateReaderHeader() {
   readerRefEl.textContent = `${c.book} ${c.chapter}`;
   document.querySelectorAll("#thumbTabs button").forEach((b, i) => b.setAttribute("aria-current", SECTIONS[i].books.includes(c.book) ? "true" : "false"));
 }
+let bookFontReady = false;
 let scrollingByCode = false; // so the buttons don't hide when the page moves by itself
 function scrollHighlightIntoView() {
   const el = pageFlipEl.querySelector(".verse-highlight");
@@ -2602,7 +2648,13 @@ function scrollHighlightIntoView() {
     const rows = [...content.querySelectorAll(".verse-row")].map(r => r.offsetTop - head).filter(t => t >= want && t + head <= el.offsetTop);
     content.scrollTop = want <= 0 ? 0 : (rows.length ? rows[0] : want);
   }
+  const put = content.scrollTop;
   setTimeout(() => { scrollingByCode = false; }, 120);
+  // If the typeface arrives after the page is laid out, lines move: place the verse again, unless the reader has scrolled.
+  if (el && !bookFontReady) document.fonts.load('400 20px "EB Garamond"').catch(() => {}).then(() => {
+    bookFontReady = true;
+    requestAnimationFrame(() => { if (el.isConnected && Math.abs(content.scrollTop - put) < 2) scrollHighlightIntoView(); });
+  });
 }
 /* =========================
    PAGE-CURL TURN ENGINE
