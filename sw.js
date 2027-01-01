@@ -1,6 +1,6 @@
 // Tap N Pray service worker: lets the app open and show the daily verse offline.
 // Bump CACHE_VERSION with every release so visitors get the new files.
-const CACHE_VERSION = "tnp-v1.7.0";
+const CACHE_VERSION = "tnp-v1.7.1";
 const CORE_CACHE = `${CACHE_VERSION}-core`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 

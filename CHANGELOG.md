@@ -2,6 +2,14 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.7.1] - 2027-01-01
+
+### Changed
+- **New hero picture in Help** (`help-hero.jpg`): the real Tap N Pray keytag, redrawn from photos, beside a phone showing the new home screen under the same hand-drawn sky.
+- **Help matches the new look.** Calmer type, simple numbered steps and fold-out answers replace the orange cards and emoji. The NFC instructions open to the right ones for the phone in your hand.
+- **About matches too**, with the white logo and a short list of links.
+- **README pictures.** The README now opens with the app in the morning, by day, at dusk and at night (`screens.jpg`), and shows the new hero picture beside the keytag video.
+
 ## [1.7.0] - 2027-01-01
 
 ### Changed
