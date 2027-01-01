@@ -9,11 +9,11 @@ Tap N Pray is a minimalist, immersive web app designed to bring the Word of God 
 ## 🚀 Project Status
 For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md).
 <br>
-**Current Version: 1.7.1**
-- **A whole new look** — an open, hand-drawn sky that follows the hour, with nothing in front of you but today's verse
-- **The Bible rises like a page** — tap the verse and its chapter slides up over the hills, with your verse set large
-- **Easy on the eyes at night** — the sky and the Bible page both go dark in the evening
-- **Simpler menu and buttons** — clean line icons, all within reach of your thumb
+**Current Version: 1.8.0**
+- **Your own Bible, full screen** — highlight, write notes, keep favorites and leave a ribbon, and it looks more like yours the more you use it
+- **Find anything** — every book and chapter on one page, or search the whole Bible for any words
+- **A new way to share** — choose the sky behind your verse, then send it as a picture, text or link
+- **Still one verse first** — the home screen is today's verse and the sky, nothing more
 
 ---
 
@@ -29,11 +29,16 @@ For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md)
 
 ---
 
-### 📖 Interactive Bible Reader *(New!)*
-- **Tap Any Verse to Open the Bible** Tapping the verse on the home screen — or using **Open the Bible** in the menu — raises the page over the sky, turned directly to that verse's chapter. Your verse is set large, and a blue ribbon marks the chapter with today's verse. Pull the page down, or tap the arrow, to go back.
-- **Flip Through the Whole Bible** Grab the page and its corner curls up and follows your finger, just like a real paper book, or simply tap the left/right edge of the screen for a quick page turn. Keep flipping and you can move seamlessly from Genesis all the way to Revelation.
-- **Jump to Any Passage** Use the book button at the foot of the page to pick any book and chapter and go there instantly — no need to flip through hundreds of pages.
-- **Listen As You Read** Tap the speaker at the foot of the page to hear the verse read aloud. If you tapped a specific verse, it reads just that one, highlighting it as it speaks. If you've flipped to a new page, it automatically reads the whole chapter in front of you instead.
+### 📖 Your Own Bible *(New!)*
+- **Tap the Verse to Open the Bible** Tapping the verse on the home screen — or using **Open the Bible** in the menu — fills the screen with that verse's chapter, with your verse set large. Tap the arrow, pull the page down, or use your phone's Back button to return.
+- **Flip Through the Whole Bible** Grab the page and its corner curls up and follows your finger, just like a real paper book, or tap the margin for a quick page turn.
+- **Tap Any Verse** Favorite it, highlight it, write a note, share it or hear it read.
+- **Highlight by Hand** Hold on a word and draw your finger across the text. There are four colors, a pen and an eraser.
+- **Two Ribbons** The blue ribbon marks today's verse. Tap the red one to keep your place.
+- **Verses I Have Kept** Your favorites, highlights and notes in one list, in the menu or at the foot of the page.
+- **Private by Design** There are no accounts. What you keep stays in your own browser. **Copy to another phone** makes a link that carries your verses with it.
+- **Find a Passage** Use the thumb tabs, the chapter title or the magnifier to go to any chapter, or search for any words.
+- **Listen As You Read** Tap the speaker at the foot of the page. If you arrived from a verse it reads that verse; otherwise it reads the chapter.
 - **Hope, the Narrator** Daily verses and the four Gospels are read by Hope, a warm narrator voice (Kokoro text-to-speech, the same voice as the Walk with Jesus game), with each verse highlighted as she reads. Other books use your device's own voice.
 - **Read Aloud From the Home Screen** Tap the speaker at the bottom left to hear today's verse without opening the reader.
 
@@ -56,8 +61,8 @@ For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md)
 ---
 
 ### 🔗 Share What Inspires You
-- **Share a Verse** Turn today's verse into a beautiful shareable image with one tap, complete with Tap N Pray branding — perfect for social media or sending to a friend.
-- **Copy or Save** If your device can't share the image directly, you can copy the verse text or save the image to your photos instead.
+- **Share Any Verse** Turn today's verse, or any verse in the Bible, into a picture set on the sky you choose, complete with Tap N Pray branding.
+- **Or Send It Your Way** Save the picture, copy the text, or send a link that opens the Bible at that verse.
 
 ---
 

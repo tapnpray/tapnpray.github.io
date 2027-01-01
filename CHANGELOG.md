@@ -2,6 +2,28 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.8.0] - 2027-01-01
+
+### Changed
+- **The Bible is now full screen: "Your own Bible".** Opening it from the menu or by tapping the verse fills the whole screen with the page, instead of a page with a strip of sky above it. The edges of the pages still to come show at the right, with thumb tabs (Law, History, Poetry, Prophets, Gospels, Letters) like a printed Bible. The browser's own bar takes the color of the paper. The page curl is the same, and your verse is still set large.
+- **The buttons step aside** while you read down the page and come back when you scroll up or tap the margin of the page.
+- **Find a passage** replaces the two drop-down lists: every book and chapter on one page, and a search box that takes a reference ("John 3:16", "ps 23") or any words. Open it from the magnifier, the chapter title or a thumb tab.
+- **Sharing has its own screen.** Pick the dawn, day, dusk or night sky or plain paper, see the picture first, then share it, save it, copy the text or send a link that opens that verse. The picture is now a taller 4:5. Because it is ready before you tap Share, iPhone should no longer refuse to open the share sheet.
+- The phone's Back button now closes the Bible, or whatever is open on top of it, instead of leaving the site.
+
+### Added
+- **Tap any verse** to favorite it, highlight it, write a note, share it or hear it.
+- **Highlighters.** Hold on a word and draw across the text. Four colors, a pen for notes and an eraser. Highlights can cover a few words or several verses.
+- **Notes** in a handwritten style beside the verse.
+- **A red ribbon** to keep your place. The blue ribbon still marks today's verse.
+- **Verses I have kept**, in the menu and at the foot of the page: favorites, highlights and notes, newest first.
+- **Copy to another phone.** There are no accounts, so everything you keep stays in your own browser. This makes a link that carries your kept verses inside it, and "Add from a link" reads one. The link's contents are removed from the address before analytics load and are never sent to a server.
+- **Text size** for the Bible, remembered for next time.
+- Help answers about keeping verses and moving them to another phone.
+
+### Fixed
+- The Help and About cards use a dark scrollbar on computers that always show scrollbars.
+
 ## [1.7.1] - 2027-01-01
 
 ### Changed
