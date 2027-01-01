@@ -2,6 +2,18 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.8.1] - 2027-01-01
+
+### Changed
+- **Changing books is easier to find.** The buttons at the foot of the Bible page now have names, starting with **Books**. The chapter name at the top has an arrow to show it can be tapped.
+- **Books opens to all 66 books**, with the six parts of the Bible as tabs along the top. Choose a book, then a chapter. Before, it opened inside the current book, so from Psalms you saw 150 chapter numbers and no other books.
+- **The side tabs stand out more**: lighter at night, larger on computers, and no longer hidden when a phone is turned sideways.
+- A Help answer about going to another book.
+
+### Fixed
+- **The side tabs were blank on iPhone.** Their words (Law, History, Poetry, Prophets, Gospels, Letters) now show.
+- In Safari, the Bible could open partway through your verse instead of at its start.
+
 ## [1.8.0] - 2027-01-01
 
 ### Changed
