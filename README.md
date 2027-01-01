@@ -34,6 +34,8 @@ For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md)
 - **Flip Through the Whole Bible** Grab the page and its corner curls up and follows your finger, just like a real paper book, or simply tap the left/right edge of the screen for a quick page turn. Keep flipping and you can move seamlessly from Genesis all the way to Revelation.
 - **Jump to Any Passage** Use the 📖 jump button inside the reader to pick any book and chapter and go there instantly — no need to flip through hundreds of pages.
 - **Listen As You Read** Tap 🔊 inside the reader to hear the verse read aloud. If you tapped a specific verse, it reads just that one, highlighting it as it speaks. If you've flipped to a new page, it automatically reads the whole chapter in front of you instead.
+- **Hope, the Narrator** Daily verses and the four Gospels are read by Hope, a warm narrator voice (Kokoro text-to-speech, the same voice as the Walk with Jesus game), with each verse highlighted as she reads. Other books use your device's own voice.
+- **Read Aloud From the Home Screen** Tap 🔊 next to the verse reference to hear today's verse without opening the reader.
 
 ---
 

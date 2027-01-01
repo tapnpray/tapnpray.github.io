@@ -2,6 +2,14 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.6.0] - 2026-12-18
+
+### Added
+- **Hope reads the verses aloud.** Read-aloud now uses Hope, the warm narrator voice from the Walk with Jesus game (the Kokoro text-to-speech voice `af_heart`, Apache 2.0), instead of whatever voice the device happens to have. Hope reads all 128 curated daily verses (followed by the reference) and every chapter of Matthew, Mark, Luke and John. In the Gospels each verse is highlighted as Hope reads it. Other books, and anything read while offline, still use the device's own voice.
+- **Read-aloud button on the home screen.** A 🔊 button next to the verse reference reads the verse straight away, without opening the Bible Reader first. Tap ⏸ to stop. It stops by itself when the verse changes or the reader opens.
+- **Audio files and generator.** The recordings live in `audio/kjv/heart/` (one MP3 per Gospel chapter with verse start times in `audio/index.json`, and one short MP3 per daily verse in `daily/`). `tools/hope_tts.py` makes them again or adds more books; see `audio/CREDITS.md`.
+- A Help FAQ entry about read-aloud and a voice credit in About.
+
 ## [1.5.0] - 2026-12-18
 
 ### Changed
