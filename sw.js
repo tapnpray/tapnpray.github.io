@@ -1,4 +1,5 @@
 // Tap N Pray service worker: lets the app open and show the daily verse offline.
+// © 2026–2027 Tap N Pray, https://tapnpray.com. Terms: LICENSE.md
 // Bump CACHE_VERSION with every release so visitors get the new files.
 const CACHE_VERSION = "tnp-v1.8.0";
 const CORE_CACHE = `${CACHE_VERSION}-core`;

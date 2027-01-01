@@ -108,3 +108,10 @@ Built with love for the Kingdom.
 🔗 Connect with Tap N Pray:
 **[linktr.ee/tapnpray](https://linktr.ee/tapnpray)**
 
+---
+
+## ⚖️ Copyright and Terms
+
+© 2026–2027 Tap N Pray. **Free to use and free to share, but not to copy, republish or sell.** See the [full terms](./LICENSE.md).
+
+The King James text is in the public domain in the United States, and the narrator voice, typefaces and calm sound belong to their own makers. We claim no rights in any of them.
