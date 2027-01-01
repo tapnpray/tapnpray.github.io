@@ -8,7 +8,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Tap N Pray</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#33496f">
 <link rel="manifest" href="/manifest.json">
 
@@ -22,7 +22,7 @@
 <link rel="apple-touch-icon" href="icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;1,400&family=Figtree:wght@400;500;600&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Figtree:wght@400;500;600&family=Merriweather:wght@300;400;700&family=Reenie+Beanie&display=swap" rel="stylesheet">
 
 <meta property="og:title" content="Tap N Pray">
 <meta property="og:description" content="One Tap, One Verse, One Step Closer to Christ.">
@@ -38,6 +38,14 @@
 <meta name="twitter:description" content="One Tap, One Verse, One Step Closer to Christ.">
 <meta name="twitter:image" content="https://www.tapnpray.com/og-image.png">
 
+<script>
+  // A "Copy to another phone" link carries someone's own verses and notes after the #.
+  // Take it off the address before analytics load, so it stays on this phone.
+  (function () {
+    var m = /[#&]kept=([\w-]+)/.exec(location.hash);
+    if (m) { window.keptLink = m[1]; history.replaceState(null, "", location.pathname + location.search); }
+  })();
+</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-ELQ3E5WGCT"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -58,10 +66,10 @@
     --paper: #f5f3f0; --paper-0: rgba(245,243,240,0); --page-ink: #2c2f35;
     --flap: linear-gradient(135deg, #f1efec 0%, #e9e7e3 60%, #dfdcd7 100%);
     --sheet: #1d1c34;
-    --strip: clamp(76px, 15.2vh, 150px);
     --serif: 'Merriweather', Georgia, 'Times New Roman', serif;
     --book: 'EB Garamond', Georgia, 'Times New Roman', serif;
     --ui: 'Figtree', system-ui, -apple-system, sans-serif;
+    --hand: 'Reenie Beanie', 'Bradley Hand', 'Segoe Print', cursive;
   }
   body[data-sky="night"] {
     --paper: #14171c; --paper-0: rgba(20,23,28,0); --page-ink: #c6c8cb;
@@ -258,7 +266,7 @@
   #donateIcon.pulse { animation: breathe 1.2s ease-in-out infinite; }
 
   /* ---- Popups ---- */
-  #helpModal, #streakModal, #shareModal, #aboutModal {
+  #helpModal, #streakModal, #aboutModal {
     position: fixed;
     inset: 0;
     display: none;
@@ -270,7 +278,8 @@
     box-sizing: border-box;
     padding: 20px;
   }
-  .streak-card, .help-card, .share-card {
+  .streak-card, .help-card {
+    color-scheme: dark;
     background: var(--sheet);
     border-radius: 30px;
     padding: 26px;
@@ -288,21 +297,12 @@
   .streak-card .icon { width: 34px; height: 34px; opacity: 0.8; }
   .streak-card h1 { margin: 0; font-weight: 300; font-size: 34px; }
   #streakMsg { font: 16px/1.5 var(--ui); opacity: 0.75; }
-  .share-card { max-width: 400px; text-align: center; font-family: var(--ui); }
-  .share-card h2 { margin: 6px 0 0; font: 400 22px var(--serif); }
-  .share-card p { margin: 0; line-height: 1.5; opacity: 0.8; }
   .close-btn {
     background: none; border: none; padding: 0;
     position: absolute; top: 12px; right: 12px;
     width: 44px; height: 44px;
     display: flex; align-items: center; justify-content: center;
     font-size: 18px; cursor: pointer; opacity: 0.7; z-index: 10;
-  }
-  .share-actions { margin-top: 10px; display: flex; gap: 10px; justify-content: center; }
-  .share-actions button {
-    min-height: 46px; padding: 0 16px;
-    border-radius: 999px; border: none;
-    background: rgba(255,255,255,0.13); font-size: 16px; cursor: pointer;
   }
 
   /* ---- Small messages ---- */
@@ -323,6 +323,7 @@
     z-index: 10000;
   }
   #toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+  body.reader-open #toast { top: auto; bottom: calc(96px + env(safe-area-inset-bottom)); } /* clear of the title and ribbons */
   /* Quiet one-line hints, low on the hills and away from the verse */
   .hint-line {
     position: fixed;
@@ -354,51 +355,48 @@
   }
 
 /* =========================
-   BIBLE READER (a page that rises over the sky; interactive page-curl)
+   BIBLE READER (a full-screen page; interactive page-curl)
 ========================= */
-#bibleReader { position: fixed; inset: 0; z-index: 5000; display: none; overflow: hidden; }
+#bibleReader { position: fixed; inset: 0; z-index: 5000; display: none; overflow: hidden; --fs: 1; }
 #bibleReader.open { display: block; }
 body.reader-open .hint-line { display: none; }
-/* Same sky as the home screen. It slides up as the page rises, until the hills,
-   the sun and the cross sit in the strip above the page. */
-#readerSky { position: absolute; z-index: 0; background: var(--ground, #1f2338); opacity: 0; transition: opacity 0.3s ease; }
-#readerSky .pan { position: absolute; inset: 0; transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.3, 1); }
-#readerSky .moon { transition: transform 0.6s ease; }
-#bibleReader.up #readerSky { opacity: 1; }
-#bibleReader.up #readerSky .pan { transform: translateY(-64.2%); }
-#bibleReader.up #readerSky .moon { transform: translateY(70px); }
-
+body {
+  --hl0: rgba(243,200,105,0.62); --hl1: rgba(238,160,146,0.58); --hl2: rgba(140,190,224,0.56); --hl3: rgba(164,200,150,0.6);
+  --ink: #2b4a86; --heart: #c04d3c; --link: #0b6aa5; --rule: rgba(44,47,53,0.16); --tab: #e6e1d8; --tab-ink: #4c4a46; --tab-on: #1b4f78;
+  --tray: #23262c; --edge-a: #d9d4cb; --edge-b: #f1eee8;
+}
+body[data-sky="night"] {
+  --hl0: rgba(214,166,62,0.36); --hl1: rgba(206,106,92,0.38); --hl2: rgba(70,136,182,0.42); --hl3: rgba(104,152,92,0.4);
+  --ink: #93b4ec; --heart: #e58373; --link: #6bb5e4; --rule: rgba(198,200,203,0.18); --tab: #23272e; --tab-ink: #a5a8ac; --tab-on: #1f5d8c;
+  --tray: #2a2f37; --edge-a: #0c0e11; --edge-b: #23272d;
+}
+/* The page fills the screen. The 12px at the right are the pages still to come. */
 .page-stage {
   position: absolute;
-  top: var(--strip);
-  bottom: 0;
-  left: 50%;
-  width: min(100%, 720px);
-  margin-left: calc(min(100%, 720px) / -2);
+  inset: 0 12px 0 0;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
   transform: translateY(105%);
-  transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.3, 1);
+  transition: transform 0.55s cubic-bezier(0.25, 0.8, 0.3, 1);
   color: var(--page-ink);
 }
 #bibleReader.up .page-stage { transform: none; }
 .page-stage.pulling { transition: none; }
-.paper-page {
-  position: absolute;
-  inset: 0;
-  border-radius: 26px 26px 0 0;
-  background: var(--paper);
-  overflow: hidden;
+.page-edges {
+  position: absolute; top: 0; bottom: 0; right: -12px; width: 12px; z-index: 0;
+  background: repeating-linear-gradient(90deg, var(--edge-a) 0 1px, var(--edge-b) 1px 3px);
 }
-#pageShadow { position: absolute; inset: 0; border-radius: 26px 26px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,0.28); }
+.paper-page { position: absolute; inset: 0; background: var(--paper); overflow: hidden; }
+#pageShadow { position: absolute; inset: 0 -12px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,0.28); }
 /* Soft shading where the paper rounds away at the right-hand edge */
 .paper-page::before {
   content: "";
   position: absolute;
   top: 0; bottom: 0; right: 0;
-  width: 26px;
-  background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,0.03) 60%, rgba(0,0,0,0.11));
+  width: 22px;
+  background: linear-gradient(90deg, rgba(0,0,0,0), rgba(0,0,0,0.03) 60%, rgba(0,0,0,0.12));
   pointer-events: none;
   z-index: 3;
 }
@@ -407,11 +405,13 @@ body.reader-open .hint-line { display: none; }
   content: "";
   position: absolute;
   left: 0; right: 0; bottom: 0;
-  height: calc(124px + env(safe-area-inset-bottom));
+  height: calc(112px + env(safe-area-inset-bottom));
   background: linear-gradient(var(--paper-0), var(--paper) 46%);
   pointer-events: none;
   z-index: 2;
+  transition: opacity 0.3s ease;
 }
+.page-stage.bare .paper-page::after { opacity: 0; }
 #pageBase { z-index: 1; }
 #pageFlip { z-index: 3; }
 /* ---- Page-curl turn layers (positioned by JS every frame) ---- */
@@ -419,7 +419,6 @@ body.reader-open .hint-line { display: none; }
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: 26px 26px 0 0;
   pointer-events: none;
   z-index: 2;
 }
@@ -456,13 +455,14 @@ body.reader-open .hint-line { display: none; }
 .flap-content .ribbon { display: none; }
 .flap-shade { z-index: 2; }
 .page-content {
+  --pl: max(30px, calc(50vw - 330px)); --pr: max(46px, calc(50vw - 330px));
   position: absolute;
   inset: 0;
   overflow-y: auto;
   touch-action: pan-y;
   -webkit-overflow-scrolling: touch;
   box-sizing: border-box;
-  padding: 0 38px calc(140px + env(safe-area-inset-bottom)) 34px;
+  padding: 0 var(--pr) calc(150px + env(safe-area-inset-bottom)) var(--pl);
   font-family: var(--book);
   scrollbar-width: none;
 }
@@ -471,28 +471,41 @@ body.reader-open .hint-line { display: none; }
   position: sticky;
   top: 0;
   z-index: 1;
-  margin: 0 -38px 0 -34px;
-  padding: 30px 84px 16px 34px;
+  margin: 0 calc(-1 * var(--pr)) 0 calc(-1 * var(--pl));
+  padding: calc(30px + env(safe-area-inset-top)) 110px 18px var(--pl);
   font-style: italic;
   font-size: 20px;
   background: linear-gradient(var(--paper) 78%, var(--paper-0));
 }
-.chapter-heading span { opacity: 0.68; }
+.chapter-heading span { opacity: 0.72; }
 .flap-content .chapter-heading { background: none; }
-/* The bookmark: marks the chapter that holds today's verse */
-.ribbon { position: absolute; right: 42px; top: 0; width: 24px; height: 66px; fill: #108cd7; }
-.ribbon .fold { fill: #0b6fac; }
-body[data-sky="night"] .ribbon { fill: #1a6796; }
-body[data-sky="night"] .ribbon .fold { fill: #124c70; }
+/* Blue ribbon: the chapter that holds today's verse. Red ribbon: wherever you leave it. */
+.ribbon { position: absolute; top: 0; width: 22px; display: block; }
+.ribbon.today { right: calc(var(--pr) - 2px); height: 64px; fill: #108cd7; }
+.ribbon.today .fold { fill: #0b6fac; }
+.ribbon.mine {
+  right: calc(var(--pr) - 44px); width: 44px; height: 112px; padding: 0 11px; border: 0; background: none; cursor: pointer;
+  fill: #a8433f; transform: translateY(-82px); transition: transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.ribbon.mine svg { display: block; width: 22px; height: 112px; }
+.ribbon.mine .fold { fill: #81302d; }
+.ribbon.mine[aria-pressed="true"] { transform: none; }
+body[data-sky="night"] .ribbon.today { fill: #1a6796; }
+body[data-sky="night"] .ribbon.today .fold { fill: #124c70; }
+body[data-sky="night"] .ribbon.mine { fill: #83332f; }
+body[data-sky="night"] .ribbon.mine .fold { fill: #612523; }
+.verse-row { margin: 0 0 11px; }
 .verse-block {
   display: block;
-  margin: 0 0 11px;
-  font-size: 21px;
+  font-size: calc(20px * var(--fs));
   line-height: 1.38;
-  opacity: 0.92;
+  opacity: 0.94;
   border-radius: 6px;
-  transition: opacity 0.3s ease;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
+.verse-block.selected { background: rgba(120,120,130,0.13); box-shadow: 0 0 0 6px rgba(120,120,130,0.13); }
+.w { font-style: normal; }
 .verse-num {
   font-size: 0.58em;
   line-height: 0;
@@ -501,10 +514,29 @@ body[data-sky="night"] .ribbon .fold { fill: #124c70; }
   color: #0b76b8;
 }
 body[data-sky="night"] .verse-num { color: #5aaede; }
-/* When you arrive from a verse, it is set large and its neighbours step back a little. */
-.has-focus .verse-block { opacity: 0.7; font-size: 20px; }
-.has-focus .verse-highlight { opacity: 0.94; font-size: 34px; line-height: 1.2; margin: 24px 0; }
-.has-focus .verse-highlight.long { font-size: 27px; line-height: 1.26; }
+.verse-heart { display: inline-block; width: 0.62em; height: 0.62em; margin-right: 0.32em; fill: var(--heart); vertical-align: 0.06em; }
+/* Highlighter: uneven strokes with soft ends, like a real marker */
+.hl {
+  color: inherit;
+  padding: 0 0.14em;
+  margin: 0 -0.14em;
+  border-radius: 0.3em 0.15em 0.4em 0.2em;
+  background: linear-gradient(177.5deg, transparent 9%, var(--c) 13%, var(--c) 86%, transparent 91%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.c0 { --c: var(--hl0); } .c1 { --c: var(--hl1); } .c2 { --c: var(--hl2); } .c3 { --c: var(--hl3); }
+.w.live { background: linear-gradient(transparent 9%, var(--c) 9%, var(--c) 90%, transparent 90%); }
+.w.wipe { background: var(--paper); }
+.verse-note {
+  display: block; width: 100%; padding: 5px 4px 3px 12px; border: 0; background: none; text-align: left; cursor: pointer;
+  font: calc(27px * var(--fs))/1.02 var(--hand); color: var(--ink);
+  transform: rotate(-1.4deg); transform-origin: 0 50%; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+/* When you arrive from a verse, it is set large. */
+.has-focus .verse-block { opacity: 0.84; }
+.has-focus .verse-highlight { opacity: 0.97; font-size: calc(31px * var(--fs)); line-height: 1.2; margin: 20px 0 6px; }
+.has-focus .verse-highlight.long { font-size: calc(26px * var(--fs)); line-height: 1.26; }
 .has-focus .verse-highlight .verse-num { font-size: 0.48em; }
 .has-focus .verse-block.reading-now { opacity: 1; }
 .verse-block.reading-now {
@@ -514,46 +546,55 @@ body[data-sky="night"] .verse-num { color: #5aaede; }
 }
 .page-footer { margin-top: 30px; text-align: center; font-style: italic; font-size: 16px; opacity: 0.65; }
 .chapter-end { text-align: center; margin-top: 45%; font-style: italic; font-size: 22px; opacity: 0.7; }
-.reader-edge {
-  position: absolute;
-  top: 60px;
-  bottom: 0;
-  width: 15%;
-  z-index: 5;
-  cursor: pointer;
-}
+/* Tap the margins to turn the page */
+.reader-edge { position: absolute; top: 130px; bottom: 0; width: 28px; z-index: 5; cursor: pointer; }
 .reader-edge.left { left: 0; }
-.reader-edge.right { right: 0; }
-/* Pull the top of the page down to go back to the sky */
+.reader-edge.right { right: 0; width: 40px; }
+@media (min-width: 800px) { .reader-edge, .reader-edge.right { width: calc(50vw - 360px); } }
+/* Top strip: tap the title to find a passage, pull down to go back to the sky */
 #pageGrab {
   position: absolute;
-  top: 0; left: 0; right: 70px;
-  height: 52px;
+  top: 0; left: 0; right: calc(var(--gpr) + 30px);
+  --gpr: max(46px, calc(50vw - 330px));
+  height: calc(64px + env(safe-area-inset-top));
   z-index: 6;
+  padding: 0; border: 0; background: none;
   touch-action: none;
-  cursor: grab;
+  cursor: pointer;
 }
-#pageGrab::before {
-  content: "";
-  position: absolute;
-  top: 10px; left: calc(50% + 35px);
-  width: 38px; height: 4px;
-  margin-left: -19px;
-  border-radius: 4px;
-  background: currentColor;
-  opacity: 0.25;
+/* Thumb tabs, as on a printed Bible */
+.thumb-tabs {
+  position: absolute; z-index: 5; right: -12px; top: calc(128px + env(safe-area-inset-top)); bottom: calc(128px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 5px; pointer-events: none;
+  transition: transform 0.3s ease;
 }
+.thumb-tabs button {
+  flex: 1 1 0; min-height: 0; max-height: 88px; width: 42px; padding: 0 0 0 16px; border: 0; background: none; cursor: pointer; pointer-events: auto;
+}
+.thumb-tabs span {
+  display: grid; place-items: center; width: 26px; height: 100%; writing-mode: vertical-rl; text-orientation: mixed;
+  font: 500 12.5px var(--ui); background: var(--tab); color: var(--tab-ink); border-radius: 9px 0 0 9px; box-shadow: -1px 1px 3px rgba(0,0,0,0.13);
+}
+.thumb-tabs button[aria-current="true"] span { background: var(--tab-on); color: #fff; }
+.page-stage.marking .thumb-tabs { transform: translateX(44px); }
+.page-stage.marking .reader-edge { display: none; }
+@media (max-height: 640px) { .thumb-tabs { gap: 3px; } .thumb-tabs span { font-size: 10.5px; } }
+@media (max-height: 480px) { .thumb-tabs { display: none; } }
 .reader-bar {
   position: absolute;
-  left: 0; right: 0;
-  bottom: calc(24px + env(safe-area-inset-bottom));
+  left: 0; right: -12px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 16px;
   z-index: 7;
   pointer-events: none;
+  transition: transform 0.3s ease, opacity 0.3s ease, visibility 0.3s;
 }
+.page-stage.bare .reader-bar { transform: translateY(40px); opacity: 0; visibility: hidden; }
 .reader-icon-btn {
   width: 48px; height: 48px;
   padding: 0;
@@ -562,73 +603,161 @@ body[data-sky="night"] .verse-num { color: #5aaede; }
   border: 0;
   border-radius: 50%;
   background: none;
-  opacity: 0.8;
+  opacity: 0.85;
   cursor: pointer;
   pointer-events: auto;
 }
 .reader-icon-btn[aria-pressed="true"] { background: rgba(16,140,215,0.16); opacity: 1; }
 #readerCloseBtn { width: 52px; height: 52px; border: 1.3px solid currentColor; background: var(--paper); opacity: 1; }
 #readerCloseBtn .icon { stroke-width: 1.8; }
+#readerSizeBtn { font: 400 27px/1 var(--book); }
 .reader-hint {
   position: absolute;
-  bottom: calc(92px + env(safe-area-inset-bottom));
+  bottom: calc(88px + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
-  padding: 8px 16px;
-  border-radius: 99px;
-  background: var(--page-ink);
-  color: var(--paper);
-  font: 14px var(--ui);
+  padding: 10px 18px;
+  border-radius: 22px;
+  background: var(--tray);
+  color: #f5f3f0;
+  font: 14.5px/1.45 var(--ui);
+  text-align: center;
   pointer-events: none;
   transition: opacity 0.6s ease;
   white-space: nowrap;
   z-index: 6;
 }
-#jumpModal {
-  position: fixed;
-  inset: 0;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  background: rgba(12,12,28,0.55);
-  z-index: 6000;
-  padding: 20px;
+
+/* ---- What you can do with a verse ---- */
+.tray {
+  position: absolute; z-index: 20; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom));
+  width: min(calc(100% - 24px), 440px); box-sizing: border-box; padding: 14px 12px 12px;
+  border-radius: 28px; background: var(--tray); color: #f5f3f0; font-family: var(--ui);
+  box-shadow: 0 14px 34px rgba(0,0,0,0.28);
+  opacity: 0; visibility: hidden; transform: translate(-50%, 30px);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease, visibility 0.2s;
 }
-.jump-card {
-  background: var(--sheet);
-  border-radius: 30px;
-  padding: 26px;
-  width: 100%;
-  max-width: 380px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  position: relative;
-  color: #fff;
-  font-family: var(--ui);
+.tray.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.tray-head { padding: 0 10px 8px; font: italic 18px var(--book); opacity: 0.8; }
+.tray-row { display: flex; justify-content: space-between; }
+.tray-row button {
+  flex: 1 1 0; min-width: 0; min-height: 60px; padding: 6px 0; border: 0; border-radius: 16px; background: none; cursor: pointer;
+  display: grid; justify-items: center; align-content: center; gap: 6px; font: 500 12.5px var(--ui);
 }
-.jump-card h2 { margin: 0 0 4px; font: 400 20px var(--serif); }
-.jump-card select {
-  background: rgba(255,255,255,0.08);
-  border: 1px solid rgba(255,255,255,0.2);
-  color: #fff;
-  height: 48px;
-  padding: 0 12px;
-  border-radius: 14px;
-  font: 16px var(--ui);
+.tray-row .icon { width: 24px; height: 24px; }
+.tray-row [aria-pressed="true"] .icon { fill: #f08a7c; stroke: #f08a7c; }
+#sizeTray .tray-row { align-items: center; gap: 8px; }
+#sizeTray button { font: 400 20px var(--book); background: rgba(255,255,255,0.09); min-height: 52px; }
+#sizeTray button:last-child { font-size: 32px; }
+#sizeTray span { flex: 1 1 0; text-align: center; font-size: 15px; }
+
+/* ---- Markers, pen and eraser ---- */
+.pens {
+  position: absolute; z-index: 20; left: 0; right: 0; bottom: 0; height: calc(112px + env(safe-area-inset-bottom));
+  background: linear-gradient(var(--paper-0), var(--paper) 40%);
+  display: flex; justify-content: center; align-items: flex-end; gap: clamp(2px, 1.6vw, 12px); padding-right: 12px;
+  transform: translateY(105%); visibility: hidden; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.35s;
 }
-.jump-card option { color: #1c1c20; }
-.jump-card button:not(.close-btn) {
-  height: 48px;
-  border-radius: 999px;
-  border: none;
-  background: #0f7fc4;
-  color: #fff;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
+.pens.on { transform: none; visibility: visible; }
+.pen { width: 46px; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; }
+.pen i {
+  position: relative; display: block; width: 32px; height: calc(46px + env(safe-area-inset-bottom)); border-radius: 5px 5px 0 0;
+  background: linear-gradient(90deg, #fff, #eceae6 60%, #cfccc6); box-shadow: 0 0 0 1px rgba(0,0,0,0.12); transition: height 0.2s ease;
 }
+.pen i::before { content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 12px; background: var(--p); }
+.pen i::after { content: ""; position: absolute; left: 8px; top: -15px; width: 16px; height: 16px; background: var(--p); clip-path: polygon(0 100%, 0 45%, 100% 0, 100% 100%); }
+.pen[aria-pressed="true"] i { height: calc(76px + env(safe-area-inset-bottom)); }
+.pen.ink i::after { clip-path: polygon(0 100%, 50% 0, 100% 100%); }
+.pen.rub i::after { left: 3px; top: -12px; width: 26px; height: 13px; border-radius: 7px 7px 0 0; clip-path: none; }
+#pensDone {
+  height: 44px; margin: 0 0 calc(14px + env(safe-area-inset-bottom)) 4px; padding: 0 16px; border: 0; border-radius: 99px;
+  background: var(--tray); color: #f5f3f0; font: 500 15px var(--ui); cursor: pointer;
+}
+
+/* ---- Full-screen paper panels: find a passage, verses I have kept ---- */
+.leaf {
+  position: fixed; inset: 0; z-index: 5200; display: none; flex-direction: column; box-sizing: border-box;
+  background: var(--paper); color: var(--page-ink); font-family: var(--book);
+}
+.leaf.on { display: flex; animation: leafIn 0.3s ease; }
+@keyframes leafIn { from { opacity: 0; transform: translateY(14px); } }
+.leaf-top, .leaf-body { width: 100%; max-width: 620px; margin: 0 auto; box-sizing: border-box; padding: 0 28px; }
+.leaf-top { flex: none; padding-top: calc(22px + env(safe-area-inset-top)); position: relative; }
+.leaf-top h2 { margin: 6px 50px 18px 0; font: italic 400 32px/1.15 var(--book); }
+.leaf-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+.leaf-x { position: absolute; right: 18px; top: calc(16px + env(safe-area-inset-top)); width: 48px; height: 48px; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }
+.seg { display: flex; padding: 4px; margin-bottom: 8px; border-radius: 99px; background: rgba(120,120,130,0.14); }
+.seg button { flex: 1 1 auto; min-height: 40px; padding: 0 6px; border: 0; border-radius: 99px; background: none; font: 500 14.5px var(--ui); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--paper); box-shadow: 0 1px 4px rgba(0,0,0,0.18); }
+.find-box { display: flex; align-items: center; gap: 10px; margin: 0 52px 16px 0; border-bottom: 1.5px solid var(--rule); }
+.find-box .icon { opacity: 0.7; }
+.find-box input { flex: 1; min-width: 0; height: 50px; border: 0; outline: none; background: none; color: inherit; font: 17px var(--ui); }
+.find-box:focus-within { border-color: var(--link); }
+.find-box input::placeholder { color: inherit; opacity: 0.66; }
+.find-group { margin: 20px 0 4px; font: 500 14px var(--ui); color: var(--link); }
+.find-book { display: block; width: 100%; min-height: 46px; padding: 0; border: 0; background: none; text-align: left; font: 23px var(--book); cursor: pointer; }
+.find-book[aria-expanded="true"] { font-size: 31px; min-height: 56px; }
+.find-chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 4px; margin: 0 -8px 14px; }
+.find-chapters button { position: relative; width: 44px; height: 44px; margin: auto; padding: 0; border: 0; border-radius: 50%; background: none; font: 16px var(--ui); cursor: pointer; }
+.find-chapters .here { background: #0b76b8; color: #fff; }
+.find-chapters .kept::after { content: ""; position: absolute; left: calc(50% - 2.5px); bottom: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--heart); }
+.hit, .kept { border-bottom: 1px solid var(--rule); }
+.hit { display: block; width: 100%; padding: 14px 0; border-width: 0 0 1px; background: none; text-align: left; font: 19px/1.35 var(--book); cursor: pointer; }
+.hit b, .kept-ref b { font-weight: 500; font-size: 20px; }
+.hit em { font-style: normal; background: var(--hl0); border-radius: 3px; }
+.find-count { padding: 10px 0; font: 15px var(--ui); opacity: 0.75; }
+#keptPanel { background: #1b4f78; }
+body[data-sky="night"] #keptPanel { background: #0e2c45; }
+#keptPanel .sheet { margin-left: 22px; flex: 1; min-height: 0; display: flex; flex-direction: column; background: linear-gradient(90deg, rgba(0,0,0,0.16), transparent 34px) var(--paper); border-radius: 5px 0 0 5px; box-shadow: -5px 0 16px rgba(0,0,0,0.35); }
+#keptPanel.on { animation: none; }
+#keptPanel.on .sheet { animation: coverIn 0.4s cubic-bezier(0.25, 0.8, 0.3, 1); }
+@keyframes coverIn { from { transform: translateX(60px); opacity: 0; } }
+.kept { display: block; width: 100%; padding: 14px 0 13px; border-width: 0 0 1px; background: none; text-align: left; cursor: pointer; font-family: var(--book); }
+.kept-ref { display: flex; align-items: baseline; gap: 8px; }
+.kept-ref b { font-size: 22px; }
+.kept-ref svg { width: 15px; height: 15px; fill: var(--heart); align-self: center; }
+.kept-ref time { margin-left: auto; font-size: 15px; font-style: italic; opacity: 0.72; }
+.kept-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin-top: 3px; font-size: 18px; line-height: 1.38; opacity: 0.88; padding: 0 3px; margin-left: -3px; }
+.kept-note { display: block; margin: 6px 0 0 8px; font: 25px/1.05 var(--hand); color: var(--ink); overflow-wrap: anywhere; }
+.kept-go { display: flex; gap: 22px; padding: 4px 0 10px; }
+.kept-go button, .kept-foot button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--link); font: 500 15px var(--ui); cursor: pointer; text-align: left; }
+.kept-empty { padding: 26px 0; font-size: 21px; line-height: 1.45; opacity: 0.84; }
+.kept-foot { margin-top: 26px; font: 15px/1.5 var(--ui); }
+.kept-foot p { margin: 0 0 4px; opacity: 0.78; }
+.kept-foot div { display: flex; flex-wrap: wrap; gap: 0 24px; }
+
+/* ---- Small cards: write a note, move to another phone ---- */
+.card-wrap { position: fixed; inset: 0; z-index: 5400; display: none; align-items: flex-start; justify-content: center; padding: calc(9vh + env(safe-area-inset-top)) 18px 18px; background: rgba(12,12,28,0.5); }
+.card-wrap.on { display: flex; }
+.paper-card { width: 100%; max-width: 420px; box-sizing: border-box; padding: 20px 22px; border-radius: 14px; background: var(--paper); color: var(--page-ink); font: 16px/1.5 var(--ui); box-shadow: 0 20px 50px rgba(0,0,0,0.35); }
+.paper-card h2 { margin: 0 0 8px; font: italic 400 24px var(--book); }
+.paper-card p { margin: 0 0 14px; }
+.paper-card textarea {
+  display: block; width: 100%; height: 170px; box-sizing: border-box; padding: 2px 2px 0; border: 0; outline: none; resize: none; border-radius: 0; color: var(--ink);
+  font: 28px/34px var(--hand); background: repeating-linear-gradient(transparent 0 33px, var(--rule) 33px 34px) local;
+}
+.paper-card input { width: 100%; height: 50px; box-sizing: border-box; margin-bottom: 14px; padding: 0 12px; border: 1.5px solid var(--rule); border-radius: 10px; background: none; color: inherit; font: 16px var(--ui); }
+.card-acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+.card-acts button { min-height: 46px; padding: 0 20px; border: 0; border-radius: 99px; background: rgba(120,120,130,0.16); font: 500 16px var(--ui); cursor: pointer; }
+.card-acts .main { background: var(--tab-on); color: #fff; }
+.card-acts .left { margin-right: auto; background: none; padding: 0; color: var(--heart); }
+
+/* ---- Share a verse ---- */
+#sharePanel {
+  position: fixed; inset: 0; z-index: 6000; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 20px;
+  box-sizing: border-box; padding: calc(64px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom)); background: #14182a; color: #fff; font-family: var(--ui);
+}
+#sharePanel.on { display: flex; }
+#sharePreview { flex: 0 1 auto; min-height: 0; max-width: 100%; max-height: 62vh; aspect-ratio: 4 / 5; border-radius: 14px; background: #1f2540; box-shadow: 0 18px 40px rgba(0,0,0,0.4); }
+.share-scenes { flex: none; display: flex; gap: clamp(6px, 3vw, 12px); }
+.share-scenes button { position: relative; width: clamp(46px, 14vw, 54px); height: clamp(46px, 14vw, 54px); padding: 0; border: 0; border-radius: 14px; overflow: hidden; cursor: pointer; }
+.share-scenes svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.share-scenes button[aria-pressed="true"] { box-shadow: 0 0 0 3px #14182a, 0 0 0 5px #fff; }
+.share-scenes .plain { background: #f5f3f0; color: #2c2f35; font: 24px var(--book); }
+#shareGo { flex: none; width: 100%; max-width: 320px; height: 54px; border: 0; border-radius: 99px; background: #fff; color: #14182a; font: 600 17px var(--ui); cursor: pointer; }
+#shareGo:disabled { opacity: 0.5; }
+.share-more { flex: none; width: 100%; max-width: 330px; display: flex; justify-content: space-between; }
+.share-more button { min-height: 44px; padding: 0 4px; border: 0; background: none; font: 500 15px var(--ui); opacity: 0.88; cursor: pointer; }
 
 /* =========================
    HELP & ABOUT CONTENT
@@ -720,6 +849,11 @@ body[data-sky="night"] .verse-num { color: #5aaede; }
     <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v8h14v-8"/></symbol>
     <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 4 5.500 6 5.500 11a5.500 5.500 0 0 1-11 0c0-2.500 1.500-4 2.500-5 .3 1.500 1 2.300 2 2.500C11 8.500 10.500 6 12 3z"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4.200 4.200 0 0 1 8-1.800A4.200 4.200 0 0 1 20 9c0 6-8 11-8 11z"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19 4 20zM14 6.500L17.500 10"/></symbol>
+    <symbol id="i-marker" viewBox="0 0 24 24"><path d="M9 14l-3 3v2h5l2-2M9 14l8-9.500 4 3.500-8 9zM4 21.500h16"/></symbol>
   </svg>
 
   <div id="sky" class="sky" aria-hidden="true"></div>
@@ -747,6 +881,7 @@ body[data-sky="night"] .verse-num { color: #5aaede; }
       <button id="randomBtn" type="button" aria-pressed="false">Random</button>
     </div>
     <button id="openReaderBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-book"/></svg>Open the Bible</button>
+    <button id="keptBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-heart"/></svg>Verses I have kept</button>
     <button id="menuListenBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-listen"/></svg>Hear it read by Hope</button>
     <button id="menuSoundBtn" class="menu-row" type="button" aria-pressed="false"><svg class="icon"><use href="#i-leaf"/></svg>Calm sound<span class="state" id="soundState">Off</span></button>
     <button id="streak" class="menu-row" type="button"><svg class="icon"><use href="#i-flame"/></svg><span><span id="streakNumber">1</span> day streak</span></button>
@@ -791,27 +926,15 @@ body[data-sky="night"] .verse-num { color: #5aaede; }
     </div>
   </div>
 
-<div id="shareModal" role="dialog" aria-modal="true" aria-label="Share options">
-  <div class="share-card">
-    <h2>Almost there</h2>
-    <p>Your device might struggle to post the image directly. You can save it to your photos, and we've added a button to copy the verse for your caption!</p>
-    <div class="share-actions" style="flex-direction: column;">
-      <button id="copyVerseBtn" type="button">Copy verse</button>
-      <button id="saveImageBtn" type="button">Save image</button>
-      <button id="cancelShareBtn" type="button">Cancel</button>
-    </div>
-  </div>
-</div>
-
   <audio id="ambientAudio" loop preload="none" src="/sounds/calm.mp3"></audio>
   <div id="toast" role="status" aria-live="polite"></div>
 
   <!-- Interactive Bible Reader -->
   <div id="bibleReader" role="dialog" aria-modal="true" aria-label="Bible reader">
-    <div id="readerSky" class="sky" aria-hidden="true"><div class="pan"></div></div>
     <div id="readerRef" class="sr-only" aria-live="polite"></div>
     <div class="page-stage" id="pageStage">
       <div id="pageShadow"></div>
+      <div class="page-edges" aria-hidden="true"></div>
       <div class="paper-page" id="pageBase"><div class="page-content"></div><div class="curl-shade"></div></div>
       <div class="turn-shadow-clip"><div class="turn-shadow" id="turnShadow"></div></div>
       <div class="paper-page" id="pageFlip"><div class="page-content"></div><div class="curl-shade"></div></div>
@@ -823,33 +946,86 @@ body[data-sky="night"] .verse-num { color: #5aaede; }
       </div>
       <div class="reader-edge left" id="edgeLeft"></div>
       <div class="reader-edge right" id="edgeRight"></div>
-      <div id="pageGrab"></div>
-      <div class="reader-hint" id="readerHint">Swipe or tap the edges to turn pages</div>
+      <button id="pageGrab" type="button" aria-label="Find a passage"></button>
+      <div class="thumb-tabs" id="thumbTabs" role="group" aria-label="Parts of the Bible"></div>
+      <div class="reader-hint" id="readerHint">Swipe to turn the page<br>Tap a verse to keep or share it<br>Hold and draw to highlight</div>
       <div class="reader-bar">
-        <button id="readerJumpBtn" class="reader-icon-btn" type="button" aria-label="Jump to a passage" title="Jump to a passage"><svg class="icon"><use href="#i-book"/></svg></button>
+        <button id="readerFindBtn" class="reader-icon-btn" type="button" aria-label="Find a passage" title="Find a passage"><svg class="icon"><use href="#i-find"/></svg></button>
+        <button id="readerKeptBtn" class="reader-icon-btn" type="button" aria-label="Verses I have kept" title="Verses I have kept"><svg class="icon"><use href="#i-heart"/></svg></button>
         <button id="readerCloseBtn" class="reader-icon-btn" type="button" aria-label="Back to today's verse" title="Back to today's verse"><svg class="icon"><use href="#i-down"/></svg></button>
+        <button id="readerSizeBtn" class="reader-icon-btn" type="button" aria-label="Text size" title="Text size">Aa</button>
         <button id="readerListenBtn" class="reader-icon-btn" type="button" aria-label="Listen" aria-pressed="false" title="Listen"><svg class="icon"><use href="#i-listen"/></svg></button>
       </div>
     </div>
+
+    <div class="tray" id="verseTray" role="group" aria-label="Verse options">
+      <div class="tray-head" id="verseTrayRef"></div>
+      <div class="tray-row">
+        <button id="trayFav" type="button" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg>Favorite</button>
+        <button id="trayMark" type="button"><svg class="icon"><use href="#i-marker"/></svg>Highlight</button>
+        <button id="trayNote" type="button"><svg class="icon"><use href="#i-pen"/></svg>Note</button>
+        <button id="trayShare" type="button"><svg class="icon"><use href="#i-share"/></svg>Share</button>
+        <button id="trayListen" type="button"><svg class="icon"><use href="#i-listen"/></svg>Listen</button>
+      </div>
+    </div>
+    <div class="tray" id="sizeTray" role="group" aria-label="Text size">
+      <div class="tray-row"><button id="sizeDown" type="button" aria-label="Smaller text">A</button><span>Text size</span><button id="sizeUp" type="button" aria-label="Larger text">A</button></div>
+    </div>
+    <div class="pens" id="pens" role="group" aria-label="Markers">
+      <button class="pen" type="button" data-pen="0" aria-label="Gold marker" style="--p:#efc464"><i></i></button>
+      <button class="pen" type="button" data-pen="1" aria-label="Rose marker" style="--p:#eb9f92"><i></i></button>
+      <button class="pen" type="button" data-pen="2" aria-label="Blue marker" style="--p:#8fc0e2"><i></i></button>
+      <button class="pen" type="button" data-pen="3" aria-label="Green marker" style="--p:#a6c998"><i></i></button>
+      <button class="pen ink" type="button" data-pen="ink" aria-label="Pen: write a note" style="--p:#2b4a86"><i></i></button>
+      <button class="pen rub" type="button" data-pen="rub" aria-label="Eraser" style="--p:#d98b86"><i></i></button>
+      <button id="pensDone" type="button">Done</button>
+    </div>
   </div>
 
-  <div id="jumpModal" role="dialog" aria-modal="true" aria-label="Jump to a passage">
-    <div class="jump-card">
-      <button class="close-btn" id="jumpCloseBtn" type="button" aria-label="Close">✕</button>
-      <h2>Jump to a Passage</h2>
-      <label for="jumpBookSelect" class="sr-only">Book</label>
-      <select id="jumpBookSelect"></select>
-      <label for="jumpChapterSelect" class="sr-only">Chapter</label>
-      <select id="jumpChapterSelect"></select>
-      <button id="jumpGoBtn" type="button">Go</button>
+  <div class="leaf" id="findPanel" role="dialog" aria-modal="true" aria-label="Find a passage">
+    <div class="leaf-top">
+      <button class="leaf-x" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+      <label class="find-box"><svg class="icon"><use href="#i-find"/></svg><input id="findInput" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Psalm 145, or any words" aria-label="Find a passage or words"></label>
     </div>
+    <div class="leaf-body" id="findBody"></div>
+  </div>
+
+  <div class="leaf" id="keptPanel" role="dialog" aria-modal="true" aria-label="Verses I have kept">
+    <div class="sheet">
+      <div class="leaf-top">
+        <button class="leaf-x" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+        <h2>Verses I have kept</h2>
+        <div class="seg" id="keptFilter"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="fav" aria-pressed="false">Favorites</button><button type="button" data-f="hl" aria-pressed="false">Highlights</button><button type="button" data-f="note" aria-pressed="false">Notes</button></div>
+      </div>
+      <div class="leaf-body" id="keptBody"></div>
+    </div>
+  </div>
+
+  <div class="card-wrap" id="noteCard" role="dialog" aria-modal="true" aria-label="Write a note">
+    <div class="paper-card">
+      <h2 id="noteRef"></h2>
+      <textarea id="noteText" maxlength="400" aria-label="Your note" placeholder="Write a note"></textarea>
+      <div class="card-acts"><button class="left" id="noteErase" type="button">Erase</button><button type="button" data-close>Cancel</button><button class="main" id="noteSave" type="button">Save</button></div>
+    </div>
+  </div>
+
+  <div class="card-wrap" id="moveCard" role="dialog" aria-modal="true" aria-label="Move verses between phones">
+    <div class="paper-card" id="moveBody"></div>
+  </div>
+
+  <div id="sharePanel" role="dialog" aria-modal="true" aria-label="Share this verse">
+    <button class="leaf-x" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+    <img id="sharePreview" alt="">
+    <div class="share-scenes" id="shareScenes"></div>
+    <button id="shareGo" type="button">Share picture</button>
+    <div class="share-more"><button id="shareCopy" type="button">Copy text</button><button id="shareSave" type="button">Save picture</button><button id="shareLink" type="button">Send link</button></div>
   </div>
 <script>
 /* Tap N Pray, https://tapnpray.com. © 2026–2027 Tap N Pray. Terms: LICENSE.md */
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.7.2";
+const APP_VERSION = "1.8.0";
 // KJV is the only translation (public domain). The small daily.json holds just the
 // curated + seasonal verses so the home screen loads fast; the full Bible
 // (KJV_bible.json, ~4.8 MB) is only downloaded when the Bible Reader is opened.
@@ -883,10 +1059,6 @@ const aboutBtn = document.getElementById("aboutBtn");
 const aboutModal = document.getElementById("aboutModal");
 const aboutContent = document.getElementById("aboutContent");
 const fabWrapper = document.getElementById("fabWrapper");
-const shareModal = document.getElementById("shareModal");
-const saveImageBtn = document.getElementById("saveImageBtn");
-const cancelShareBtn = document.getElementById("cancelShareBtn");
-const copyVerseBtn = document.getElementById("copyVerseBtn");
 const loadErrorEl = document.getElementById("loadError");
 const retryLoadBtn = document.getElementById("retryLoadBtn");
 const menuFabEl = document.getElementById("menuFab");
@@ -910,17 +1082,10 @@ const readerRefEl = document.getElementById("readerRef");
 const readerCloseBtn = document.getElementById("readerCloseBtn");
 const readerListenBtn = document.getElementById("readerListenBtn");
 const verseListenBtn = document.getElementById("verseListenBtn");
-const readerJumpBtn = document.getElementById("readerJumpBtn");
-const jumpModalEl = document.getElementById("jumpModal");
-const jumpCloseBtn = document.getElementById("jumpCloseBtn");
-const jumpBookSelect = document.getElementById("jumpBookSelect");
-const jumpChapterSelect = document.getElementById("jumpChapterSelect");
-const jumpGoBtn = document.getElementById("jumpGoBtn");
 const openReaderBtn = document.getElementById("openReaderBtn");
 const readerState = { translation: null, chapters: [], currentIndex: 0, isAnimating: false, highlightVerse: null };
 let readerSpeaking = false;
 
-let isSharing = false;
 
 /* =========================
    ELITE CURATED VERSE SYSTEM
@@ -1136,7 +1301,7 @@ async function initApp() {
     }
   });
   document.getElementById("streakCloseBtn").addEventListener("click", closeStreak);
-  shareBtn.addEventListener("click", shareVerse);
+  shareBtn.addEventListener("click", () => { setMenuOpen(false); openShare(currentKey); });
   ambientToggle.addEventListener("click", toggleAmbient);
   document.getElementById("menuSoundBtn").addEventListener("click", toggleAmbient);
   document.getElementById("menuListenBtn").addEventListener("click", () => { setMenuOpen(false); if (!homeSpeaking) homeReadAloud(); });
@@ -1146,7 +1311,7 @@ document.getElementById("helpCloseBtn").addEventListener("click", closeHelp);
   aboutBtn.addEventListener("click", openAbout);
 document.getElementById("aboutCloseBtn").addEventListener("click", closeAbout);
  
-  [helpModal, streakModal, shareModal, aboutModal].forEach(modal => {
+  [helpModal, streakModal, aboutModal].forEach(modal => {
     modal.addEventListener("click", e => {
       if (e.target === modal) closeModal(modal);
     });
@@ -1154,14 +1319,16 @@ document.getElementById("aboutCloseBtn").addEventListener("click", closeAbout);
   // Escape closes whichever popup is on top (the Bible Reader handles its own Escape).
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
-    if (jumpModalEl.style.display === "flex") { jumpModalEl.style.display = "none"; readerJumpBtn.focus(); return; }
+    if (closePanel()) { e.stopImmediatePropagation(); return; }
     if (bibleReaderEl.classList.contains("open")) return;
-    const open = [shareModal, helpModal, aboutModal, streakModal].find(m => m.style.display === "flex");
+    const open = [helpModal, aboutModal, streakModal].find(m => m.style.display === "flex");
     if (open) { closeModal(open); return; }
     if (expandableMenuEl.classList.contains("open")) setMenuOpen(false);
   });
   donateIcon.addEventListener("click", goDonate);
   initBibleReader();
+  initMyBible();
+  initShare();
   if (openReaderBtn) {
     openReaderBtn.addEventListener("click", () => {
       setMenuOpen(false);
@@ -1185,6 +1352,7 @@ document.getElementById("aboutCloseBtn").addEventListener("click", closeAbout);
   });
 
   await startVerses();
+  openFromLink();
   setAutoRefreshAtMidnight();
 }
 
@@ -1326,7 +1494,6 @@ function skySvg(name, date, id, disc) {
 }
 
 const skyEl = document.getElementById("sky");
-const readerSkyPanEl = document.querySelector("#readerSky .pan");
 let currentSky = "";
 
 function updateBackground() {
@@ -1334,7 +1501,6 @@ function updateBackground() {
   const name = skyNameFor(now);
   const old = currentSky && currentSky !== name ? skyEl.lastElementChild : null;
   skyEl.innerHTML = skySvg(name, now, "a");
-  readerSkyPanEl.innerHTML = skySvg(name, now, "b");
   if (old) { // cross-fade when one part of the day becomes the next
     old.classList.add("leaving");
     old.innerHTML = old.innerHTML.replace(/id="a/g, 'id="z').replace(/url\(#a/g, "url(#z");
@@ -1344,8 +1510,14 @@ function updateBackground() {
   currentSky = name;
   document.body.dataset.sky = name;
   document.body.style.setProperty("--ground", SKIES[name].hills[3]);
+  setThemeColor();
+}
+// The browser's own bars take the color of the sky, or of the paper while the Bible is open.
+function setThemeColor() {
   const themeMeta = document.querySelector('meta[name="theme-color"]');
-  if (themeMeta) themeMeta.content = SKIES[name].sky[0];
+  if (!themeMeta) return;
+  const reading = document.body.classList.contains("reader-open");
+  themeMeta.content = reading ? (currentSky === "night" ? "#14171c" : "#f5f3f0") : SKIES[currentSky].sky[0];
 }
 updateBackground(); // paint the sky straight away, before any verse has loaded
 
@@ -1623,7 +1795,20 @@ const HELP_CONTENT_HTML = `
   <h2 class="htp-h2">Questions</h2>
   <details class="htp-acc">
     <summary>Can it read the verse to me?</summary>
-    <div class="htp-acc-body">Yes. Tap the speaker at the bottom left of the home screen, or the speaker at the bottom right of a Bible page. Hope, a warm narrator voice, reads the daily verses and the Gospels (Matthew, Mark, Luke and John). Other books, and anything read while you're offline, use your device's own voice. Tap it again to stop.</div>
+    <div class="htp-acc-body">Yes. Tap the speaker at the bottom left of the home screen, or the speaker at the bottom right of a Bible page. To hear one verse, tap it and choose Listen. Hope, a warm narrator voice, reads the daily verses and the Gospels (Matthew, Mark, Luke and John). Other books, and anything read while you're offline, use your device's own voice. Tap it again to stop.</div>
+  </details>
+  <details class="htp-acc">
+    <summary>How do I keep a verse in the Bible?</summary>
+    <div class="htp-acc-body"><ul>
+      <li><b>Favorite or note:</b> tap the verse, then tap Favorite or Note.</li>
+      <li><b>Highlight:</b> hold on a word until the markers appear, then draw your finger across. Use the eraser to rub it out.</li>
+      <li><b>Keep your place:</b> tap the red ribbon at the top of the page. The blue ribbon is today's verse.</li>
+      <li><b>See them all:</b> choose "Verses I have kept" in the menu, or tap the heart at the foot of the page.</li>
+    </ul></div>
+  </details>
+  <details class="htp-acc">
+    <summary>Will my kept verses be on my other phone?</summary>
+    <div class="htp-acc-body">Not by themselves. There are no accounts, so they stay in this browser on this device. To bring them along, open "Verses I have kept", choose "Copy to another phone", and open that link on the other phone. Do the same if you add Tap N Pray to an iPhone's Home Screen: copy the link, then use "Add from a link" there. Clearing your browser's data erases them, and Safari may clear them if you don't visit for a while, so keep a copy of the link if they matter to you.</div>
   </details>
   <details class="htp-acc">
     <summary>Do I need an app?</summary>
@@ -1631,7 +1816,7 @@ const HELP_CONTENT_HTML = `
   </details>
   <details class="htp-acc">
     <summary>Is it safe? Can it access my data?</summary>
-    <div class="htp-acc-body">Yes. The tag only stores a web link, just like a QR code — it can't read or access anything on your phone.</div>
+    <div class="htp-acc-body">Yes. The tag only stores a web link, just like a QR code — it can't read or access anything on your phone. Your notes, favorites and highlights are never sent to us.</div>
   </details>
   <details class="htp-acc">
     <summary>How do I get my own keytag?</summary>
@@ -1775,6 +1960,583 @@ function loadTranslation(t) {
 }
 
 /* =========================
+   YOUR OWN BIBLE: favorites, highlights, notes and ribbon
+   Everything here is saved in this browser only (localStorage "myBible"); there are no
+   accounts and nothing is sent anywhere. "Copy to another phone" packs it into a link.
+   marks.hl[ref].r is a list of [firstWord, lastWord, color] inside that verse.
+========================= */
+const MARKS_KEY = "myBible";
+const SECTIONS = [
+  { tab: "Law", title: "The Law", books: ["Genesis","Exodus","Leviticus","Numbers","Deuteronomy"] },
+  { tab: "History", title: "History", books: ["Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings","1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther"] },
+  { tab: "Poetry", title: "Poetry and Wisdom", books: ["Job","Psalm","Proverbs","Ecclesiastes","Song Of Solomon"] },
+  { tab: "Prophets", title: "The Prophets", books: ["Isaiah","Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi"] },
+  { tab: "Gospels", title: "The Gospels and Acts", books: ["Matthew","Mark","Luke","John","Acts"] },
+  { tab: "Letters", title: "Letters and Revelation", books: ["Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus","Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John","3 John","Jude","Revelation"] }
+];
+const BOOKS = SECTIONS.flatMap(s => s.books);
+const bookLabel = b => b === "Psalm" ? "Psalms" : b === "Song Of Solomon" ? "Song of Solomon" : b;
+const $ = id => document.getElementById(id);
+const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nowSec = () => Math.floor(Date.now() / 1000);
+
+let marks = { fav: {}, hl: {}, note: {}, ribbon: null };
+function loadMarks() {
+  try {
+    const m = JSON.parse(localStorage.getItem(MARKS_KEY) || "{}");
+    marks = { fav: m.fav || {}, hl: m.hl || {}, note: m.note || {}, ribbon: m.ribbon || null };
+  } catch (e) { /* unreadable or blocked: keep what is in memory */ }
+}
+let askedToPersist = false;
+function saveMarks() {
+  try { localStorage.setItem(MARKS_KEY, JSON.stringify(marks)); }
+  catch (e) { showToast("This browser won't let me save that."); return false; }
+  if (!askedToPersist && navigator.storage && navigator.storage.persist) {
+    askedToPersist = true;
+    navigator.storage.persist().catch(() => {}); // ask the browser not to clear it
+  }
+  return true;
+}
+loadMarks();
+window.addEventListener("storage", e => { if (e.key === MARKS_KEY) { loadMarks(); repaintPage(); } });
+
+const verseText = ref => (verses[translation] && verses[translation][ref]) || "";
+
+// The words of a verse, with the highlighted runs wrapped in marker strokes.
+function wordsHTML(ref, text, plain) {
+  const words = text.split(" ");
+  const color = new Array(words.length).fill(-1);
+  const h = marks.hl[ref];
+  if (h) h.r.forEach(([a, b, c]) => { for (let i = a; i <= b && i < words.length; i++) color[i] = c; });
+  let html = "";
+  for (let i = 0; i < words.length;) {
+    let j = i;
+    while (j + 1 < words.length && color[j + 1] === color[i]) j++;
+    let run = "";
+    for (let k = i; k <= j; k++) {
+      const w = escapeHtml(words[k]) + (k < j ? " " : "");
+      run += plain ? w : `<i class="w" data-i="${k}">${w}</i>`;
+    }
+    html += (color[i] >= 0 ? `<mark class="hl c${color[i]}">${run}</mark>` : run) + " ";
+    i = j + 1;
+  }
+  return html;
+}
+function verseRowHTML(ref, v, text, cls) {
+  const heart = marks.fav[ref] ? `<svg class="verse-heart" viewBox="0 0 24 24" role="img" aria-label="Favorite"><use href="#i-heart"/></svg>` : "";
+  const note = marks.note[ref] ? `<button class="verse-note" type="button" aria-label="Your note: ${escapeHtml(marks.note[ref].x)}">${escapeHtml(marks.note[ref].x)}</button>` : "";
+  return `<div class="verse-row" data-ref="${ref}"><span class="verse-block${cls}" data-verse="${v}"><sup class="verse-num" role="button" tabindex="0" aria-label="Verse ${v}, options">${v}</sup>${heart}${wordsHTML(ref, text)}</span>${note}</div>`;
+}
+const rowFor = ref => pageFlipEl.querySelector(`.verse-row[data-ref="${ref}"]`);
+function repaintVerse(ref) {
+  const row = rowFor(ref);
+  if (!row) return;
+  const block = row.firstElementChild;
+  row.outerHTML = verseRowHTML(ref, block.dataset.verse, verseText(ref), block.className.replace("verse-block", ""));
+}
+function repaintPage() {
+  if (!bibleReaderEl.classList.contains("up")) return;
+  pageFlipEl.querySelectorAll(".verse-row").forEach(r => repaintVerse(r.dataset.ref));
+}
+
+// Lays [from, to] in `color` over a verse's highlights (color null = erase).
+function paintRange(ref, from, to, color) {
+  const n = verseText(ref).split(" ").length;
+  const c = new Array(n).fill(-1);
+  ((marks.hl[ref] || {}).r || []).forEach(([a, b, k]) => { for (let i = a; i <= b && i < n; i++) c[i] = k; });
+  for (let i = from; i <= to && i < n; i++) c[i] = color == null ? -1 : color;
+  const r = [];
+  for (let i = 0; i < n; i++) {
+    if (c[i] < 0) continue;
+    const last = r[r.length - 1];
+    if (last && last[1] === i - 1 && last[2] === c[i]) last[1] = i; else r.push([i, i, c[i]]);
+  }
+  if (r.length) marks.hl[ref] = { t: nowSec(), r }; else delete marks.hl[ref];
+}
+
+/* ---- Tapping a verse ---- */
+let selectedRef = null;
+function closeTrays() {
+  selectedRef = null;
+  pageStageEl.querySelectorAll(".verse-block.selected").forEach(el => el.classList.remove("selected"));
+  $("verseTray").classList.remove("on");
+  $("sizeTray").classList.remove("on");
+  if (!penOn) pageStageEl.classList.remove("bare");
+}
+function selectVerse(ref) {
+  closeTrays();
+  const row = rowFor(ref);
+  if (!row) return;
+  selectedRef = ref;
+  row.firstElementChild.classList.add("selected");
+  $("verseTrayRef").textContent = ref;
+  $("trayFav").setAttribute("aria-pressed", marks.fav[ref] ? "true" : "false");
+  $("trayNote").lastChild.textContent = marks.note[ref] ? "Edit note" : "Note";
+  $("verseTray").classList.add("on");
+  pageStageEl.classList.add("bare");
+  readerHintEl.style.opacity = "0";
+  // Keep the verse clear of the options below it.
+  const page = pageFlipEl.querySelector(".page-content");
+  const over = row.getBoundingClientRect().bottom - (window.innerHeight - $("verseTray").offsetHeight - 34);
+  if (over > 0) page.scrollBy({ top: Math.min(over, row.offsetTop - page.scrollTop - 80), behavior: "smooth" });
+}
+function toggleFavorite(ref) {
+  if (marks.fav[ref]) delete marks.fav[ref]; else marks.fav[ref] = nowSec();
+  saveMarks();
+  repaintVerse(ref);
+  $("trayFav").setAttribute("aria-pressed", marks.fav[ref] ? "true" : "false");
+  if (marks.fav[ref] && typeof trackAppEvent === "function") trackAppEvent("verse_favorited");
+}
+function toggleRibbon() {
+  const c = readerState.chapters[readerState.currentIndex];
+  const here = `${c.book} ${c.chapter}`;
+  const before = marks.ribbon;
+  marks.ribbon = before === here ? null : here;
+  saveMarks();
+  const btn = pageFlipEl.querySelector(".ribbon.mine");
+  if (btn) btn.setAttribute("aria-pressed", marks.ribbon === here ? "true" : "false");
+  showToast(marks.ribbon ? (before ? `Ribbon moved to ${here}` : `Ribbon placed at ${here}`) : "Ribbon taken out");
+}
+
+/* ---- Markers ----
+   Hold on a word, then draw across the text. While the markers are out you can draw straight away. */
+let penOn = false, pen = 0, penPicked = false, stroke = null, lastStroke = null, strokeEndedAt = 0;
+function setPen(p) {
+  pen = p;
+  document.querySelectorAll(".pen").forEach(b => b.setAttribute("aria-pressed", b.dataset.pen === String(p) ? "true" : "false"));
+}
+function openPens() {
+  closeTrays();
+  if (!penOn) { penPicked = false; lastStroke = null; }
+  penOn = true;
+  if (typeof pen !== "number") setPen(0); else setPen(pen);
+  pageStageEl.classList.add("marking", "bare");
+  $("pens").classList.add("on");
+  readerHintEl.style.opacity = "0";
+}
+function closePens() {
+  penOn = false; lastStroke = null;
+  pageStageEl.classList.remove("marking", "bare");
+  $("pens").classList.remove("on");
+}
+function wordAt(x, y) {
+  for (const dx of [0, -10, 10, -24, 24, -44, 44]) {
+    for (const dy of [0, -9, 9]) {
+      const el = document.elementFromPoint(x + dx, y + dy);
+      const w = el && el.closest && el.closest(".w");
+      if (!w || !pageFlipEl.contains(w)) continue;
+      const row = w.closest(".verse-row");
+      return { ref: row.dataset.ref, v: Number(row.firstElementChild.dataset.verse), i: Number(w.dataset.i) };
+    }
+  }
+  return null;
+}
+function beginStroke(x, y) {
+  const at = wordAt(x, y);
+  if (!at) return false;
+  if (readerSpeaking) stopReaderSpeech();
+  if (!penOn) openPens();
+  if (pen === "ink") return false;
+  stroke = { from: at, to: at };
+  if (navigator.vibrate) { try { navigator.vibrate(10); } catch (e) {} }
+  showStroke();
+  return true;
+}
+// Verses and word ranges covered by the stroke, in reading order.
+function strokeRanges() {
+  let { from: a, to: b } = stroke;
+  if (b.v < a.v || (b.v === a.v && b.i < a.i)) [a, b] = [b, a];
+  const chap = a.ref.replace(/:\d+$/, ":");
+  const out = [];
+  for (let v = a.v; v <= b.v; v++) {
+    const ref = chap + v, n = verseText(ref).split(" ").length;
+    out.push({ ref, from: v === a.v ? a.i : 0, to: v === b.v ? b.i : n - 1 });
+  }
+  return out;
+}
+function clearLive() {
+  pageFlipEl.querySelectorAll(".w.live, .w.wipe").forEach(w => w.classList.remove("live", "wipe", "c0", "c1", "c2", "c3"));
+}
+function showStroke() {
+  clearLive();
+  strokeRanges().forEach(({ ref, from, to }) => {
+    const row = rowFor(ref);
+    if (!row) return;
+    row.querySelectorAll(".w").forEach(w => {
+      const i = Number(w.dataset.i);
+      if (i < from || i > to) return;
+      if (pen === "rub") w.classList.add("wipe"); else w.classList.add("live", "c" + pen);
+    });
+  });
+}
+function moveStroke(x, y) {
+  const at = wordAt(x, y);
+  if (!at || (at.v === stroke.to.v && at.i === stroke.to.i)) return;
+  stroke.to = at;
+  showStroke();
+}
+function endStroke() {
+  const ranges = strokeRanges();
+  stroke = null;
+  strokeEndedAt = performance.now();
+  clearLive();
+  layDown(ranges);
+}
+function layDown(ranges) {
+  const before = ranges.map(r => [r.ref, marks.hl[r.ref] ? JSON.stringify(marks.hl[r.ref]) : null]);
+  ranges.forEach(r => paintRange(r.ref, r.from, r.to, pen === "rub" ? null : pen));
+  lastStroke = { ranges, before };
+  saveMarks();
+  ranges.forEach(r => repaintVerse(r.ref));
+  if (pen !== "rub" && typeof trackAppEvent === "function") trackAppEvent("verse_highlighted");
+}
+const wholeVerse = ref => [{ ref, from: 0, to: verseText(ref).split(" ").length - 1 }];
+function pickPen(p) {
+  const recolor = !penPicked && lastStroke && typeof p === "number"; // first choice also recolors what you just drew
+  penPicked = true;
+  setPen(p);
+  if (recolor) {
+    const { ranges, before } = lastStroke;
+    before.forEach(([ref, old]) => { if (old) marks.hl[ref] = JSON.parse(old); else delete marks.hl[ref]; });
+    layDown(ranges);
+  }
+  if (p === "ink") showToast("Tap a verse to write beside it");
+}
+
+/* ---- Panels (one at a time, over the reader or the home screen) ---- */
+let openPanelEl = null, panelReturnFocus = null;
+function openPanel(el, focusEl) {
+  if (openPanelEl) openPanelEl.classList.remove("on"); else panelReturnFocus = document.activeElement;
+  openPanelEl = el;
+  el.classList.add("on");
+  (focusEl || el.querySelector("[data-close]") || el).focus({ preventScroll: true });
+}
+function closePanel() {
+  if (!openPanelEl) return false;
+  openPanelEl.classList.remove("on");
+  openPanelEl = null;
+  if (panelReturnFocus && panelReturnFocus.isConnected) panelReturnFocus.focus({ preventScroll: true });
+  return true;
+}
+
+/* ---- Notes ---- */
+let noteFor = null;
+function openNote(ref) {
+  noteFor = ref;
+  $("noteRef").textContent = ref;
+  $("noteText").value = marks.note[ref] ? marks.note[ref].x : "";
+  $("noteErase").style.visibility = marks.note[ref] ? "visible" : "hidden";
+  closeTrays();
+  openPanel($("noteCard"), $("noteText"));
+}
+function saveNote(text) {
+  const x = text.trim().slice(0, 400);
+  if (x) marks.note[noteFor] = { t: nowSec(), x }; else delete marks.note[noteFor];
+  saveMarks();
+  repaintVerse(noteFor);
+  closePanel();
+}
+
+/* ---- Find a passage, or words ---- */
+let findOpenBook = null;
+let searchIndex = null;
+const keptRefs = () => [...new Set([...Object.keys(marks.fav), ...Object.keys(marks.hl), ...Object.keys(marks.note)])];
+function showFind(section) {
+  if (readerSpeaking) stopReaderSpeech();
+  closeTrays(); if (penOn) closePens();
+  const here = readerState.chapters[readerState.currentIndex];
+  findOpenBook = section == null || SECTIONS[section].books.includes(here.book) ? here.book : null;
+  $("findInput").value = "";
+  renderBooks();
+  openPanel($("findPanel"));
+  const target = section != null && !findOpenBook ? $("findBody").querySelectorAll(".find-group")[section] : $("findBody").querySelector('[aria-expanded="true"]');
+  $("findBody").scrollTop = target ? target.offsetTop - $("findBody").offsetTop : 0;
+}
+function renderBooks() {
+  const here = readerState.chapters[readerState.currentIndex];
+  const kept = new Set(keptRefs().map(r => r.replace(/:\d+$/, "")));
+  $("findBody").innerHTML = SECTIONS.map(s => `<div class="find-group">${s.title}</div>` + s.books.map(b => {
+    const open = b === findOpenBook;
+    const chapters = open ? `<div class="find-chapters">${Object.keys(rawBible[translation][b]).map(c =>
+      `<button type="button" data-chapter="${b} ${c}" class="${here.book === b && here.chapter === c ? "here" : ""}${kept.has(`${b} ${c}`) ? " kept" : ""}" aria-label="${bookLabel(b)} ${c}">${c}</button>`).join("")}</div>` : "";
+    return `<button type="button" class="find-book" data-book="${b}" aria-expanded="${open}">${bookLabel(b)}</button>${chapters}`;
+  }).join("")).join("");
+}
+// "ps 23", "1 john 4:8", "song of solomon" -> { book, chapter, verse } or null
+function parsePassage(q) {
+  const m = /^\s*([1-3]?\s*[a-z][a-z ]*?)\.?\s*(?:(\d{1,3})(?:\s*[:. ]\s*(\d{1,3}))?)?\s*$/i.exec(q);
+  if (!m) return null;
+  const norm = s => s.toLowerCase().replace(/\s+/g, "");
+  let name = norm(m[1]);
+  if (name === "psalms") name = "psalm";
+  if (name === "revelations") name = "revelation";
+  const abbr = { mt: "Matthew", mk: "Mark", lk: "Luke", jn: "John", phil: "Philippians", php: "Philippians", phm: "Philemon", jas: "James", "1jn": "1 John", "2jn": "2 John", "3jn": "3 John", songofsongs: "Song Of Solomon", prv: "Proverbs", dt: "Deuteronomy", jud: "Jude", jdg: "Judges" };
+  const book = abbr[name] || BOOKS.find(b => norm(b) === name) || (name.length > 1 && BOOKS.find(b => norm(b).startsWith(name)));
+  if (!book) return null;
+  const chapter = m[2] || null, verse = m[3] || null;
+  const data = rawBible[translation][book];
+  if (chapter && !data[chapter]) return null;
+  if (verse && !data[chapter][verse]) return null;
+  return { book, chapter, verse };
+}
+function renderSearch() {
+  const q = $("findInput").value.trim();
+  if (!q) { renderBooks(); return; }
+  const p = parsePassage(q);
+  let html = "";
+  if (p) {
+    const ref = `${p.book} ${p.chapter || 1}`, first = `${ref}:${p.verse || 1}`;
+    html += `<button type="button" class="hit" ${p.verse ? `data-go="${first}"` : `data-chapter="${ref}"`}><b>${p.verse ? first : ref}</b><br>${escapeHtml(verseText(first))}</button>`;
+  }
+  if (q.length >= 3 && !(p && p.chapter)) {
+    if (!searchIndex) searchIndex = Object.entries(verses[translation]).map(([ref, t]) => [ref, t, t.toLowerCase()]);
+    const needle = q.toLowerCase().replace(/[“”"]/g, "").replace(/’/g, "'").replace(/\s+/g, " ").trim();
+    const hits = needle ? searchIndex.filter(e => e[2].includes(needle)) : [];
+    html += `<div class="find-count">${hits.length ? `${hits.length.toLocaleString()} ${hits.length === 1 ? "verse" : "verses"}${hits.length > 100 ? ", showing the first 100" : ""}` : (p ? "" : "No verses with those words in the King James Version.")}</div>`;
+    html += hits.slice(0, 100).map(([ref, t, low]) => {
+      const at = low.indexOf(needle);
+      return `<button type="button" class="hit" data-go="${ref}"><b>${ref}</b><br>${escapeHtml(t.slice(0, at))}<em>${escapeHtml(t.slice(at, at + needle.length))}</em>${escapeHtml(t.slice(at + needle.length))}</button>`;
+    }).join("");
+  } else if (!p) html = `<div class="find-count">Keep typing</div>`;
+  $("findBody").innerHTML = html;
+  $("findBody").scrollTop = 0;
+}
+// Goes to "Psalm 145" or "Psalm 145:9" inside the open reader.
+function goToPassage(ref) {
+  const m = /^(.+) (\d+)(?::(\d+))?$/.exec(ref);
+  const idx = m ? readerState.chapters.findIndex(c => c.book === m[1] && String(c.chapter) === m[2]) : -1;
+  if (idx < 0) return;
+  if (readerSpeaking) stopReaderSpeech();
+  if (turn) return;
+  closePanel(); closeTrays();
+  readerState.currentIndex = idx;
+  readerState.highlightVerse = m[3] || null;
+  renderChapterInto(pageFlipEl, idx, readerState.highlightVerse);
+  updateReaderHeader();
+  scrollHighlightIntoView();
+}
+
+/* ---- Verses I have kept, inside the cover ---- */
+let keptFilter = "all";
+async function showKept() {
+  if (!(await readyBible())) return;
+  if (readerSpeaking) stopReaderSpeech();
+  closeTrays(); if (penOn) closePens();
+  loadMarks();
+  renderKept();
+  openPanel($("keptPanel"));
+  $("keptBody").scrollTop = 0;
+}
+function renderKept() {
+  document.querySelectorAll("#keptFilter button").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === keptFilter ? "true" : "false"));
+  const time = ref => keptFilter === "fav" ? marks.fav[ref] : keptFilter === "hl" ? marks.hl[ref].t : keptFilter === "note" ? marks.note[ref].t :
+    Math.max(marks.fav[ref] || 0, (marks.hl[ref] || {}).t || 0, (marks.note[ref] || {}).t || 0);
+  const refs = (keptFilter === "all" ? keptRefs() : Object.keys(marks[keptFilter])).filter(r => verseText(r)).sort((a, b) => time(b) - time(a));
+  const thisYear = new Date().getFullYear();
+  const day = t => { const d = new Date(t * 1000); return d.toLocaleDateString("en-US", d.getFullYear() === thisYear ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" }); };
+  const empty = { all: "Nothing here yet. Tap a verse to make it a favorite or write a note, or hold and draw across the words to highlight them.", fav: "No favorites yet. Tap a verse, then tap the heart.", hl: "No highlights yet. Hold on a word, then draw your finger across.", note: "No notes yet. Tap a verse, then tap Note." }[keptFilter];
+  $("keptBody").innerHTML =
+    `<div class="kept-go">${dailyKey ? `<button type="button" data-go="${dailyKey}">Today’s verse</button>` : ""}${marks.ribbon ? `<button type="button" data-go="${escapeHtml(marks.ribbon)}">My ribbon, ${escapeHtml(marks.ribbon)}</button>` : ""}</div>` +
+    (refs.length ? refs.map(r => `<button type="button" class="kept" data-go="${r}"><span class="kept-ref"><b>${r}</b>${marks.fav[r] ? `<svg viewBox="0 0 24 24" role="img" aria-label="Favorite"><use href="#i-heart"/></svg>` : ""}<time>${day(time(r))}</time></span><span class="kept-text">${wordsHTML(r, verseText(r), true)}</span>${marks.note[r] ? `<span class="kept-note">${escapeHtml(marks.note[r].x)}</span>` : ""}</button>`).join("") : `<div class="kept-empty">${empty}</div>`) +
+    `<div class="kept-foot"><p>Kept on this device, in this browser only.</p><div>${keptRefs().length ? `<button type="button" id="moveOut">Copy to another phone</button>` : ""}<button type="button" id="moveIn">Add from a link</button></div></div>`;
+}
+
+/* ---- Copy to another phone: the verses travel inside the link itself ---- */
+const siteBase = () => location.protocol === "https:" ? location.origin + "/" : "https://www.tapnpray.com/";
+function packMarks() {
+  const short = ref => { const p = parseRef(ref); return `${BOOKS.indexOf(p.book)}.${p.chapter}.${p.verse}`; };
+  const t = n => n.toString(36);
+  const data = {
+    f: Object.entries(marks.fav).map(([r, at]) => [short(r), t(at)]),
+    h: Object.entries(marks.hl).map(([r, h]) => [short(r), t(h.t), h.r.flat()]),
+    n: Object.entries(marks.note).map(([r, n]) => [short(r), t(n.t), n.x]),
+    r: marks.ribbon
+  };
+  const bytes = new TextEncoder().encode(JSON.stringify(data));
+  let bin = ""; bytes.forEach(b => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+// Reads a packed link, keeping only well-formed entries for verses that exist. Needs the full Bible loaded.
+function unpackMarks(packed) {
+  try {
+    const bin = atob(packed.replace(/-/g, "+").replace(/_/g, "/"));
+    const data = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+    const out = { fav: {}, hl: {}, note: {}, ribbon: null };
+    const long = s => { const [b, c, v] = String(s).split("."); const ref = `${BOOKS[b]} ${Number(c)}:${Number(v)}`; return verseText(ref) ? ref : null; };
+    const at = s => { const n = parseInt(s, 36); return n > 0 && n < 1e11 ? Math.min(n, nowSec()) : nowSec(); };
+    const list = x => Array.isArray(x) ? x.slice(0, 5000).filter(Array.isArray) : [];
+    list(data.f).forEach(e => { const r = long(e[0]); if (r) out.fav[r] = at(e[1]); });
+    list(data.h).forEach(e => {
+      const r = long(e[0]), n = Array.isArray(e[2]) ? e[2] : [], runs = [];
+      if (!r) return;
+      const max = verseText(r).split(" ").length;
+      for (let i = 0; i + 2 < n.length; i += 3) if (n.slice(i, i + 3).every(Number.isInteger) && n[i] >= 0 && n[i + 1] >= n[i] && n[i + 1] < max && n[i + 2] >= 0 && n[i + 2] < 4) runs.push(n.slice(i, i + 3));
+      if (runs.length) out.hl[r] = { t: at(e[1]), r: runs };
+    });
+    list(data.n).forEach(e => { const r = long(e[0]); if (r && typeof e[2] === "string" && e[2].trim()) out.note[r] = { t: at(e[1]), x: e[2].trim().slice(0, 400) }; });
+    if (typeof data.r === "string" && verseText(data.r + ":1")) out.ribbon = data.r;
+    return out;
+  } catch (e) { return null; }
+}
+function showMoveOut() {
+  const notes = Object.keys(marks.note).length;
+  $("moveBody").innerHTML = `<h2>Copy to another phone</h2><p>This makes a link with your ${keptRefs().length === 1 ? "verse" : `${keptRefs().length} verses`} inside it. Send it to yourself and open it on the other phone.</p>${notes ? "<p>Your notes are in the link too, so anyone you send it to can read them.</p>" : ""}<div class="card-acts"><button type="button" data-close>Cancel</button><button type="button" class="main" id="moveSend">Send link</button></div>`;
+  openPanel($("moveCard"));
+  $("moveSend").onclick = () => { sendLink(`${siteBase()}#kept=${packMarks()}`, "My Tap N Pray verses"); closePanel(); };
+}
+function showMoveIn() {
+  $("moveBody").innerHTML = `<h2>Add from a link</h2><p>On the other phone, choose “Copy to another phone”, then paste the link here.</p><input id="moveLink" type="url" autocomplete="off" placeholder="Paste the link" aria-label="Link"><div class="card-acts"><button type="button" data-close>Cancel</button><button type="button" class="main" id="moveRead">Next</button></div>`;
+  openPanel($("moveCard"), $("moveLink"));
+  $("moveRead").onclick = () => {
+    const m = /[#&]kept=([\w-]+)/.exec($("moveLink").value);
+    if (m) offerMarks(m[1]); else showToast("That isn't a Tap N Pray verses link.");
+  };
+}
+async function offerMarks(packed) {
+  if (!(await readyBible())) return;
+  const got = unpackMarks(packed);
+  const n = got ? new Set([...Object.keys(got.fav), ...Object.keys(got.hl), ...Object.keys(got.note)]).size : 0;
+  if (!n) { showToast("There are no verses in that link."); return; }
+  $("moveBody").innerHTML = `<h2>Add ${n === 1 ? "1 kept verse" : `${n} kept verses`}?</h2><p>They join the verses already kept here. Nothing is removed.</p><div class="card-acts"><button type="button" data-close>Not now</button><button type="button" class="main" id="moveAdd">Add</button></div>`;
+  openPanel($("moveCard"), $("moveAdd"));
+  $("moveAdd").onclick = () => {
+    loadMarks();
+    Object.entries(got.fav).forEach(([r, t]) => { marks.fav[r] = Math.max(t, marks.fav[r] || 0); });
+    for (const kind of ["hl", "note"]) Object.entries(got[kind]).forEach(([r, e]) => { if (!marks[kind][r] || marks[kind][r].t < e.t) marks[kind][r] = e; });
+    if (!marks.ribbon) marks.ribbon = got.ribbon;
+    if (saveMarks()) showToast(n === 1 ? "1 verse added" : `${n} verses added`);
+    repaintPage();
+    showKept();
+  };
+}
+async function copyText(text, done) {
+  try { await navigator.clipboard.writeText(text); showToast(done); }
+  catch (e) { showToast("Couldn't copy. Your browser didn't allow it."); }
+}
+function sendLink(url, title) {
+  if (navigator.share) navigator.share({ title, url }).catch(e => { if (e && e.name !== "AbortError") copyText(url, "Link copied"); });
+  else copyText(url, "Link copied");
+}
+
+/* ---- Text size ---- */
+const SIZES = [0.9, 1, 1.15, 1.3, 1.5, 1.75];
+let sizeStep = 1;
+try { const s = parseInt(localStorage.getItem("readerSize"), 10); if (SIZES[s]) sizeStep = s; } catch (e) {}
+function setSize(step) {
+  sizeStep = Math.min(SIZES.length - 1, Math.max(0, step));
+  bibleReaderEl.style.setProperty("--fs", SIZES[sizeStep]);
+  $("sizeDown").disabled = sizeStep === 0;
+  $("sizeUp").disabled = sizeStep === SIZES.length - 1;
+  try { localStorage.setItem("readerSize", sizeStep); } catch (e) {}
+}
+
+function initMyBible() {
+  setSize(sizeStep);
+  $("thumbTabs").innerHTML = SECTIONS.map((s, i) => `<button type="button" data-tab="${i}" aria-label="${s.title}"><span>${s.tab}</span></button>`).join("");
+  const moved = () => performance.now() - strokeEndedAt < 400 || performance.now() - dragState.endedAt < 400;
+  $("thumbTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !moved()) showFind(Number(b.dataset.tab)); });
+  // Taps on the page: notes, ribbon, verses, or blank paper (shows or hides the buttons).
+  pageStageEl.addEventListener("click", e => {
+    if (moved() || readerState.isAnimating || e.target.closest(".reader-bar, .thumb-tabs, #pageGrab, .reader-edge")) return;
+    if (e.target.closest(".ribbon.mine")) { toggleRibbon(); return; }
+    const row = e.target.closest(".verse-row");
+    if (!row) { if (selectedRef || $("sizeTray").classList.contains("on")) closeTrays(); else if (!penOn) pageStageEl.classList.toggle("bare"); return; }
+    const ref = row.dataset.ref;
+    if (e.target.closest(".verse-note") || (penOn && pen === "ink")) { openNote(ref); return; }
+    if (penOn) { layDown(wholeVerse(ref)); return; }
+    if (selectedRef === ref) closeTrays(); else selectVerse(ref);
+  });
+  pageStageEl.addEventListener("keydown", e => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("verse-num")) {
+      e.preventDefault();
+      selectVerse(e.target.closest(".verse-row").dataset.ref);
+      $("trayFav").focus();
+    }
+  });
+  pageStageEl.addEventListener("contextmenu", e => e.preventDefault());
+  // The buttons step aside while you read down the page and come back when you scroll up.
+  let lastTop = 0;
+  pageStageEl.addEventListener("scroll", e => {
+    if (!pageFlipEl.contains(e.target) || penOn || selectedRef || readerState.isAnimating) return;
+    const t = e.target.scrollTop, end = t + e.target.clientHeight >= e.target.scrollHeight - 30;
+    if (Math.abs(t - lastTop) < 6) return;
+    if (!scrollingByCode) pageStageEl.classList.toggle("bare", t > lastTop && t > 40 && !end);
+    lastTop = t;
+  }, true);
+
+  $("readerFindBtn").addEventListener("click", () => showFind());
+  $("readerKeptBtn").addEventListener("click", showKept);
+  $("keptBtn").addEventListener("click", () => { setMenuOpen(false); showKept(); });
+  $("readerSizeBtn").addEventListener("click", () => { closeTrays(); pageStageEl.classList.add("bare"); $("sizeTray").classList.add("on"); });
+  $("sizeDown").addEventListener("click", () => setSize(sizeStep - 1));
+  $("sizeUp").addEventListener("click", () => setSize(sizeStep + 1));
+  $("trayFav").addEventListener("click", () => toggleFavorite(selectedRef));
+  $("trayMark").addEventListener("click", () => { const ref = selectedRef; openPens(); layDown(wholeVerse(ref)); });
+  $("trayNote").addEventListener("click", () => openNote(selectedRef));
+  $("trayShare").addEventListener("click", () => openShare(selectedRef));
+  $("trayListen").addEventListener("click", () => { const v = parseRef(selectedRef).verse; closeTrays(); if (readerSpeaking) stopReaderSpeech(); readerReadAloud(v); });
+  $("pens").addEventListener("click", e => { const b = e.target.closest(".pen"); if (b) pickPen(/^\d$/.test(b.dataset.pen) ? Number(b.dataset.pen) : b.dataset.pen); });
+  $("pensDone").addEventListener("click", closePens);
+
+  $("noteSave").addEventListener("click", () => saveNote($("noteText").value));
+  $("noteErase").addEventListener("click", () => saveNote(""));
+  let searchTimer = null;
+  $("findInput").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(renderSearch, 160); });
+  $("findInput").addEventListener("keydown", e => {
+    if (e.key !== "Enter") return;
+    e.preventDefault(); clearTimeout(searchTimer); renderSearch();
+    if (parsePassage(e.target.value.trim())) { const h = $("findBody").querySelector(".hit"); if (h) h.click(); } else e.target.blur();
+  });
+  $("findBody").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.go || b.dataset.chapter) { goToPassage(b.dataset.go || b.dataset.chapter); return; }
+    const book = b.dataset.book;
+    if (Object.keys(rawBible[translation][book]).length === 1) { goToPassage(`${book} 1`); return; }
+    const top = b.getBoundingClientRect().top;
+    findOpenBook = findOpenBook === book ? null : book;
+    renderBooks();
+    const again = $("findBody").querySelector(`[data-book="${book}"]`);
+    $("findBody").scrollTop += again.getBoundingClientRect().top - top; // keep the book under your finger
+    again.focus({ preventScroll: true });
+  });
+  $("keptFilter").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { keptFilter = b.dataset.f; renderKept(); } });
+  $("keptBody").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.id === "moveOut") showMoveOut();
+    else if (b.id === "moveIn") showMoveIn();
+    else if (b.dataset.go) { if (bibleReaderEl.classList.contains("up")) goToPassage(b.dataset.go); else { const ref = b.dataset.go; closePanel(); openBibleReader(ref); } }
+  });
+  document.querySelectorAll("[data-close], .card-wrap").forEach(el => el.addEventListener("click", e => { if (e.target === el || el.hasAttribute("data-close")) closePanel(); }));
+  $("moveBody").addEventListener("click", e => { if (e.target.hasAttribute("data-close")) closePanel(); });
+
+  // The phone's Back button closes what is on top instead of leaving the site.
+  window.addEventListener("popstate", () => {
+    if (!bibleReaderEl.classList.contains("up")) return;
+    if (openPanelEl || penOn || selectedRef) {
+      if (!closePanel()) { closeTrays(); if (penOn) closePens(); }
+      history.pushState({ reader: 1 }, "");
+    } else closeBibleReader(true);
+  });
+  window.addEventListener("hashchange", () => {
+    const m = /[#&]kept=([\w-]+)/.exec(location.hash);
+    if (m) { history.replaceState(null, "", location.pathname + location.search); offerMarks(m[1]); }
+  });
+}
+// Links that open a verse (?v=Psalm+145:9) or carry kept verses (#kept=..., taken off the address before analytics load).
+function openFromLink() {
+  const params = new URLSearchParams(location.search), v = params.get("v");
+  if (v) {
+    params.delete("v");
+    const rest = params.toString();
+    history.replaceState(null, "", location.pathname + (rest ? "?" + rest : ""));
+    if (/^[\w ]{2,24} \d{1,3}(:\d{1,3})?$/.test(v)) openBibleReader(v.includes(":") ? v : v + ":1");
+  }
+  if (window.keptLink) { offerMarks(window.keptLink); window.keptLink = null; }
+}
+
+/* =========================
    INTERACTIVE BIBLE READER
    (tap the verse -> flip through the whole Bible like real, folding paper)
 ========================= */
@@ -1805,11 +2567,12 @@ function buildChapterHTML(idx, highlightVerse) {
   const versesObj = (rawBible[readerState.translation] && rawBible[readerState.translation][book] && rawBible[readerState.translation][book][chapter]) || {};
   const today = parseRef(dailyKey);
   const ribbon = today && today.book === book && String(today.chapter) === String(chapter)
-    ? `<svg class="ribbon" viewBox="0 0 24 66" aria-hidden="true"><path d="M0 0H24V66L12 54 0 66z"/><path class="fold" d="M0 0H6V60L0 66z"/></svg>` : "";
-  let html = `<div class="chapter-heading"><span>${book} ${chapter}</span>${ribbon}</div>`;
+    ? `<svg class="ribbon today" viewBox="0 0 22 64" role="img" aria-label="Today's verse is in this chapter"><path d="M0 0H22V64L11 53 0 64z"/><path class="fold" d="M0 0H6V58L0 64z"/></svg>` : "";
+  const mine = `<button class="ribbon mine" type="button" aria-label="My ribbon" aria-pressed="${marks.ribbon === `${book} ${chapter}`}"><svg viewBox="0 0 22 112"><path d="M0 0H22V112L11 101 0 112z"/><path class="fold" d="M0 0H6V106L0 112z"/></svg></button>`;
+  let html = `<div class="chapter-heading"><span>${book} ${chapter}</span>${ribbon}${mine}</div>`;
   Object.entries(versesObj).forEach(([v, text]) => {
     const hl = (highlightVerse != null && String(v) === String(highlightVerse)) ? (text.length > 130 ? " verse-highlight long" : " verse-highlight") : "";
-    html += `<span class="verse-block${hl}" data-verse="${v}"><sup class="verse-num">${v}</sup>${text} </span>`;
+    html += verseRowHTML(`${book} ${chapter}:${v}`, v, text, hl);
   });
   html += `<div class="page-footer">${book} ${chapter} &middot; ${readerState.translation.toUpperCase()}</div>`;
   return html;
@@ -1822,13 +2585,24 @@ function renderChapterInto(pageEl, idx, highlightVerse) {
 }
 function updateReaderHeader() {
   const c = readerState.chapters[readerState.currentIndex];
-  if (c) readerRefEl.textContent = `${c.book} ${c.chapter}`;
+  if (!c) return;
+  readerRefEl.textContent = `${c.book} ${c.chapter}`;
+  document.querySelectorAll("#thumbTabs button").forEach((b, i) => b.setAttribute("aria-current", SECTIONS[i].books.includes(c.book) ? "true" : "false"));
 }
+let scrollingByCode = false; // so the buttons don't hide when the page moves by itself
 function scrollHighlightIntoView() {
   const el = pageFlipEl.querySelector(".verse-highlight");
   const content = pageFlipEl.querySelector(".page-content");
+  scrollingByCode = true;
   // Place the verse a little above the middle, clear of the buttons at the foot of the page.
-  if (el) content.scrollTop = el.offsetTop - Math.max(70, (content.clientHeight - 110 - el.offsetHeight) * 0.42);
+  if (el) {
+    const head = content.querySelector(".chapter-heading").offsetHeight;
+    const want = el.offsetTop - Math.max(90, (content.clientHeight - 110 - el.offsetHeight) * 0.36);
+    // Start the page at the top of a verse, not halfway through one.
+    const rows = [...content.querySelectorAll(".verse-row")].map(r => r.offsetTop - head).filter(t => t >= want && t + head <= el.offsetTop);
+    content.scrollTop = want <= 0 ? 0 : (rows.length ? rows[0] : want);
+  }
+  setTimeout(() => { scrollingByCode = false; }, 120);
 }
 /* =========================
    PAGE-CURL TURN ENGINE
@@ -1965,6 +2739,7 @@ function beginTurn(dir, grabY) {
   const targetIdx = readerState.currentIndex + dir;
   if (targetIdx < 0 || targetIdx >= readerState.chapters.length) return false;
   if (readerSpeaking) stopReaderSpeech();
+  closeTrays();
   const rect = pageStageEl.getBoundingClientRect();
   const W = rect.width, H = rect.height;
   const y = grabY == null ? H * 0.8 : Math.min(H, Math.max(0, grabY));
@@ -2214,12 +2989,13 @@ function stopReaderSpeech() {
 // Returns the ordered list of verses that should be read right now: just the
 // originally-tapped verse if the user hasn't navigated away yet, otherwise every
 // verse on the chapter currently shown on screen.
-function getReaderReadItems() {
+function getReaderReadItems(onlyVerse) {
   const chap = readerState.chapters[readerState.currentIndex];
   if (!chap) return [];
   const versesObj = (rawBible[readerState.translation] && rawBible[readerState.translation][chap.book] && rawBible[readerState.translation][chap.book][chap.chapter]) || {};
-  if (readerState.highlightVerse != null && versesObj[readerState.highlightVerse]) {
-    const v = readerState.highlightVerse;
+  const one = onlyVerse || readerState.highlightVerse;
+  if (one != null && versesObj[one]) {
+    const v = one;
     return [{ verseNum: v, text: versesObj[v], ref: `${chap.book} ${chap.chapter}:${v}` }];
   }
   return Object.entries(versesObj).map(([v, text]) => ({ verseNum: v, text, ref: `${chap.book} ${chap.chapter}:${v}` }));
@@ -2232,7 +3008,7 @@ function markReadingVerse(verseNum) {
   const activeContent = pageFlipEl.querySelector(".page-content");
   if (!activeContent) return;
   const block = activeContent.querySelector(`.verse-block[data-verse="${verseNum}"]`);
-  if (block) { block.classList.add("reading-now"); block.scrollIntoView({ block: "center", behavior: "smooth" }); }
+  if (block) { block.classList.add("reading-now"); block.scrollIntoView({ block: "center", behavior: "smooth" }); pageStageEl.classList.remove("bare"); }
 }
 function readItemsWithBrowser(items) {
   let i = 0;
@@ -2246,9 +3022,9 @@ function readItemsWithBrowser(items) {
   }
   speakNext();
 }
-function readerReadAloud() {
+function readerReadAloud(onlyVerse) {
   if (readerSpeaking) { stopReaderSpeech(); return; }
-  const items = getReaderReadItems();
+  const items = getReaderReadItems(onlyVerse);
   if (!items.length) { showToast("No text to read on this page."); return; }
   stopHomeSpeech();
   if (window.speechSynthesis) window.speechSynthesis.cancel();
@@ -2277,6 +3053,15 @@ function readerReadAloud() {
   });
 }
 
+// Downloads the whole Bible the first time it is needed.
+async function readyBible() {
+  if (!rawBible[translation]) {
+    showToast("Opening the Bible...");
+    await loadTranslation(translation);
+  }
+  if (!rawBible[translation]) { showToast("Couldn't load the Bible. Check your connection and try again."); return false; }
+  return true;
+}
 async function openBibleReader(key) {
   if (!key) return;
   if (typeof trackAppEvent === "function") {
@@ -2284,11 +3069,7 @@ async function openBibleReader(key) {
   }
   const parsed = parseRef(key);
   if (!parsed) return;
-  if (!rawBible[translation]) {
-    showToast("Loading the Bible...");
-    await loadTranslation(translation);
-  }
-  if (!rawBible[translation]) { showToast("Couldn't load the Bible. Check your connection and try again."); return; }
+  if (!(await readyBible())) return;
   readerReturnFocus = document.activeElement;
   stopHomeSpeech();
   stopReaderSpeech();
@@ -2306,6 +3087,11 @@ async function openBibleReader(key) {
   bibleReaderEl.classList.add("up");
   document.body.classList.add("reader-open");
   document.body.style.overflow = "hidden";
+  setThemeColor();
+  $("toast").classList.remove("show");
+  loadMarks();
+  closeTrays(); closePens();
+  if (!(history.state && history.state.reader)) history.pushState({ reader: 1 }, "");
   if (turn) { cancelAnimationFrame(turnAnimFrame); turn = null; }
   hideTurnLayers();
   setPageRoles(pageFlipEl, pageBaseEl);
@@ -2316,25 +3102,28 @@ async function openBibleReader(key) {
   readerHintEl.style.opacity = "1";
   readerCloseBtn.focus({ preventScroll: true });
   scrollHighlightIntoView();
-  setTimeout(() => { readerHintEl.style.opacity = "0"; }, 4500);
+  setTimeout(() => { readerHintEl.style.opacity = "0"; }, 6000);
 }
 let readerReturnFocus = null;
 let readerCloseTimer = null;
-function closeBibleReader() {
+function closeBibleReader(byBackButton) {
   stopReaderSpeech();
-  jumpModalEl.style.display = "none";
+  closePanel(); closeTrays(); closePens();
   pageStageEl.style.transform = "";
   bibleReaderEl.classList.remove("up");
   clearTimeout(readerCloseTimer);
   readerCloseTimer = setTimeout(() => bibleReaderEl.classList.remove("open"), prefersReducedMotion ? 0 : 480);
   document.body.classList.remove("reader-open");
   document.body.style.overflow = "";
+  setThemeColor();
+  if (byBackButton !== true && history.state && history.state.reader) history.back();
   if (readerReturnFocus && typeof readerReturnFocus.focus === "function") readerReturnFocus.focus();
   readerReturnFocus = null;
 }
 // Drag-to-turn (touch + mouse via Pointer Events). A mostly-horizontal drag grabs
 // the page; a mostly-vertical one is left alone so the chapter can scroll.
-const dragState = { pending: false, dragging: false, pointerId: null, startX: 0, startY: 0, stageLeft: 0, stageTop: 0 };
+const dragState = { pending: false, dragging: false, pointerId: null, startX: 0, startY: 0, stageLeft: 0, stageTop: 0, endedAt: 0 };
+let holdTimer = null; // holding still on a word starts the highlighter
 function onStagePointerDown(e) {
   if (readerState.isAnimating || turn) return;
   if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -2346,13 +3135,25 @@ function onStagePointerDown(e) {
   dragState.startY = e.clientY;
   dragState.stageLeft = rect.left;
   dragState.stageTop = rect.top;
+  clearTimeout(holdTimer);
+  if (e.target.closest(".verse-block")) holdTimer = setTimeout(() => {
+    if (!dragState.pending || dragState.dragging || turn) return;
+    if (beginStroke(dragState.startX, dragState.startY)) dragState.pending = false;
+  }, 380);
 }
 function onStagePointerMove(e) {
   if (e.pointerId !== dragState.pointerId) return;
+  if (stroke) { moveStroke(e.clientX, e.clientY); return; }
   if (dragState.pending && !dragState.dragging) {
     const dx = e.clientX - dragState.startX, dy = e.clientY - dragState.startY;
     if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+    clearTimeout(holdTimer);
     if (Math.abs(dy) > Math.abs(dx)) { dragState.pending = false; return; } // scrolling
+    if (penOn) { // the markers are out: draw instead of turning the page
+      dragState.pending = false;
+      if (beginStroke(dragState.startX, dragState.startY)) moveStroke(e.clientX, e.clientY);
+      return;
+    }
     const dir = dx < 0 ? 1 : -1;
     if (!beginTurn(dir, dragState.startY - dragState.stageTop)) { dragState.pending = false; return; }
     dragState.dragging = true;
@@ -2373,7 +3174,10 @@ function onStagePointerMove(e) {
 }
 function onStagePointerUp(e) {
   if (e && e.pointerId !== dragState.pointerId) return;
+  clearTimeout(holdTimer);
+  if (stroke) endStroke();
   const wasDragging = dragState.dragging;
+  if (wasDragging) dragState.endedAt = performance.now();
   dragState.pending = false;
   dragState.dragging = false;
   dragState.pointerId = null;
@@ -2408,25 +3212,12 @@ function initPagePull() {
     startY = null;
     pageStageEl.classList.remove("pulling");
     void pageStageEl.offsetWidth;
-    if (dy > 110) closeBibleReader(); else pageStageEl.style.transform = "";
+    if (dy > 110) { closeBibleReader(); return; }
+    pageStageEl.style.transform = "";
+    if (dy > 6) dragState.endedAt = performance.now();
   };
   grab.addEventListener("pointerup", end);
   grab.addEventListener("pointercancel", end);
-}
-function populateJumpBooks() {
-  const chapters = readerState.chapters.length ? readerState.chapters : getChapterIndex(translation);
-  const books = [...new Set(chapters.map(c => c.book))];
-  jumpBookSelect.innerHTML = books.map(b => `<option value="${b}">${b}</option>`).join("");
-  const current = readerState.chapters[readerState.currentIndex];
-  if (current) jumpBookSelect.value = current.book;
-  populateJumpChapters();
-}
-function populateJumpChapters() {
-  const book = jumpBookSelect.value;
-  const chaptersForBook = readerState.chapters.filter(c => c.book === book).map(c => c.chapter);
-  jumpChapterSelect.innerHTML = chaptersForBook.map(ch => `<option value="${ch}">${ch}</option>`).join("");
-  const current = readerState.chapters[readerState.currentIndex];
-  if (current && current.book === book) jumpChapterSelect.value = current.chapter;
 }
 function initBibleReader() {
   initPagePull();
@@ -2436,36 +3227,17 @@ function initBibleReader() {
   document.addEventListener("pointercancel", onStagePointerUp);
   edgeLeftEl.addEventListener("click", () => tapFlip(-1));
   edgeRightEl.addEventListener("click", () => tapFlip(1));
-  readerCloseBtn.addEventListener("click", closeBibleReader);
-  readerListenBtn.addEventListener("click", readerReadAloud);
-  readerJumpBtn.addEventListener("click", () => { populateJumpBooks(); jumpModalEl.style.display = "flex"; jumpBookSelect.focus(); });
-  jumpCloseBtn.addEventListener("click", () => jumpModalEl.style.display = "none");
-  jumpModalEl.addEventListener("click", e => { if (e.target === jumpModalEl) jumpModalEl.style.display = "none"; });
-  jumpBookSelect.addEventListener("change", populateJumpChapters);
-  jumpGoBtn.addEventListener("click", () => {
-    if (readerSpeaking) stopReaderSpeech();
-    const book = jumpBookSelect.value, chapter = jumpChapterSelect.value;
-    const idx = readerState.chapters.findIndex(c => c.book === book && String(c.chapter) === String(chapter));
-    if (idx > -1) {
-      readerState.currentIndex = idx;
-      readerState.highlightVerse = null;
-      pageFlipEl.style.transition = "opacity 0.25s ease";
-      pageFlipEl.style.opacity = "0";
-      setTimeout(() => {
-        renderChapterInto(pageFlipEl, idx, null);
-        pageFlipEl.style.transition = "none";
-        pageFlipEl.style.opacity = "1";
-        updateReaderHeader();
-      }, 250);
-    }
-    jumpModalEl.style.display = "none";
-  });
+  readerCloseBtn.addEventListener("click", () => closeBibleReader());
+  readerListenBtn.addEventListener("click", () => readerReadAloud());
+  document.getElementById("pageGrab").addEventListener("click", () => { if (performance.now() - dragState.endedAt > 400) showFind(); });
+  // Once a word is held or a page is grabbed, the finger draws or turns instead of scrolling.
+  document.addEventListener("touchmove", e => { if ((stroke || dragState.dragging) && e.cancelable) e.preventDefault(); }, { passive: false });
   document.addEventListener("keydown", e => {
     if (!bibleReaderEl.classList.contains("up")) return;
-    if (jumpModalEl.style.display === "flex") return; // let the jump popup handle its own keys
+    if (openPanelEl) return; // the open panel has its own keys
     if (e.key === "ArrowRight") tapFlip(1);
     if (e.key === "ArrowLeft") tapFlip(-1);
-    if (e.key === "Escape") closeBibleReader();
+    if (e.key === "Escape") { if (selectedRef || $("sizeTray").classList.contains("on")) closeTrays(); else if (penOn) closePens(); else closeBibleReader(); }
   });
 }
 
@@ -2538,7 +3310,7 @@ function fadeOut(a) {
 }
 
 /* =========================
-   SHARE IMAGE GENERATOR (the verse on the current sky)
+   SMALL MESSAGES
 ========================= */
 function showToast(msg) {
   const t = document.getElementById("toast");
@@ -2550,163 +3322,136 @@ function showToast(msg) {
   setTimeout(() => t.classList.remove("show"), 3000);
 }
 
-async function shareVerse() {
+/* =========================
+   SHARE A VERSE (as a picture of the sky, as text, or as a link)
+   The picture is ready before you tap Share, so iPhone lets the share sheet open.
+========================= */
+const SHARE_SCENES = { dawn: 7, day: 12, dusk: 18, night: 22 };
+const share = { ref: "", scene: "", blob: null, url: "", job: 0 };
+function openShare(ref) {
+  if (!ref || !verseText(ref)) return;
+  share.ref = ref;
+  if (!$("shareScenes").firstChild) {
+    $("shareScenes").innerHTML = Object.keys(SHARE_SCENES).map(n =>
+      `<button type="button" data-scene="${n}" aria-label="${n[0].toUpperCase() + n.slice(1)} sky">${skySvg(n, sceneDate(n), "t" + n)}</button>`).join("") +
+      `<button type="button" data-scene="paper" class="plain" aria-label="Plain paper">Aa</button>`;
+  }
+  closeTrays();
+  openPanel($("sharePanel"), $("shareGo"));
+  drawShare(currentSky);
+}
+function sceneDate(n) { const d = new Date(); d.setHours(SHARE_SCENES[n] || 12, 0, 0, 0); return d; }
+async function drawShare(scene) {
+  const job = ++share.job, ref = share.ref;
+  share.scene = scene;
+  share.blob = null;
+  $("shareGo").disabled = $("shareSave").disabled = true;
+  document.querySelectorAll("#shareScenes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.scene === scene ? "true" : "false"));
   try {
-    if (isSharing) return;
-    isSharing = true;
-    showToast("Generating image...");
-
-    await document.fonts.ready;
-    const verseText = verses?.[translation]?.[currentKey];
-    if (!verseText) { isSharing = false; return; }
-
-    const canvas = document.createElement("canvas");
-    const size = 1080; 
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext("2d");
-
-    // 1. The sky for this time of day
-    const now = new Date();
-    const skyName = skyNameFor(now);
-    const loadImage = src => new Promise(resolve => {
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = () => resolve(null);
-      img.src = src;
-    });
-    ctx.fillStyle = SKIES[skyName].sky[0];
-    ctx.fillRect(0, 0, size, size);
-    const [skyImg, logoImg] = await Promise.all([
-      loadImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(skySvg(skyName, now, "s", skyName === "night" ? [690, 505, 19] : null))),
-      loadImage("/logo-white.svg")
-    ]);
-    if (skyImg) {
-      const scale = size / 844;
-      ctx.drawImage(skyImg, (size - 2000 * scale) / 2, 0, 2000 * scale, size);
-    }
-
-    // 2. Logo on top, web address on the hills
-    if (logoImg) {
-      ctx.globalAlpha = 0.9;
-      ctx.drawImage(logoImg, size / 2 - 44, 52, 88, 88);
-      ctx.globalAlpha = 1;
-    }
-    ctx.textAlign = "center";
-    ctx.fillStyle = "rgba(255,255,255,0.8)";
-    ctx.font = "400 26px Merriweather, Georgia, serif";
-    ctx.fillText("Tap N Pray  ·  tapnpray.com", size / 2, size - 56);
-
-    // 3. The verse, as large as fits between the logo and the hills
-    const words = verseText.split(/\s+/).filter(Boolean);
-    const maxWidth = size - 200;
-    const wrap = width => {
-      const out = [];
-      let line = "";
-      words.forEach(word => {
-        const test = line ? line + " " + word : word;
-        if (line && ctx.measureText(test).width > width) { out.push(line); line = word; }
-        else line = test;
-      });
-      out.push(line);
-      return out;
-    };
-    const areaTop = 200, areaBottom = 690;
-    let fontSize = 60, lines, lineHeight;
-    for (; fontSize >= 32; fontSize -= 2) {
-      ctx.font = `300 ${fontSize}px Merriweather, Georgia, serif`;
-      lineHeight = fontSize * 1.48;
-      lines = wrap(maxWidth);
-      if (lines.length * lineHeight + 64 <= areaBottom - areaTop) break;
-    }
-    // Even out the lines so the last one isn't a single stray word.
-    for (let w = maxWidth - 20; w > 300; w -= 20) {
-      const tighter = wrap(w);
-      if (tighter.length > lines.length) break;
-      lines = tighter;
-    }
-    const blockHeight = lines.length * lineHeight + 64;
-    let y = areaTop + (areaBottom - areaTop - blockHeight) / 2 + fontSize;
-    ctx.fillStyle = "#ffffff";
-    ctx.shadowColor = "rgba(20, 20, 45, 0.35)";
-    ctx.shadowBlur = 24;
-    lines.forEach(l => { ctx.fillText(l, size / 2, y); y += lineHeight; });
-
-    // 4. Reference
-    const shareKey = currentKey;
-    ctx.font = "400 32px Merriweather, Georgia, serif";
-    ctx.fillText(`${shareKey} (KJV)`, size / 2, y + 20);
-    ctx.shadowColor = "transparent";
-
-// --- Final Generation & Share ---
-    if (typeof trackAppEvent === 'function') {
-      trackAppEvent('share_image_generated', { 'verse_ref': currentKey });
-    }
-
-    // Convert canvas directly to Blob for better compatibility
-    canvas.toBlob(async (blob) => {
-      if (!blob) {
-        showToast("Error generating image.");
-        isSharing = false;
-        return;
-      }
-
-      const file = new File([blob], "verse.png", { type: "image/png" });
-      const shareText = `"${verseText}" - ${shareKey} (KJV)`;
-
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            files: [file],
-            title: 'Tap N Pray',
-            text: shareText
-          });
-        } catch (err) {
-          // A cancel is fine. Anything else (often Safari refusing because the
-          // image took a moment to build) falls back to the save/copy popup.
-          if (!err || err.name !== "AbortError") {
-            showShareFallback(blob, shareText, shareKey);
-          }
-        }
-      } else {
-        // Fallback for devices that don't support sharing files
-        showShareFallback(blob, shareText, shareKey);
-      }
-      isSharing = false;
-    }, "image/png");
-
+    const canvas = await sharePicture(ref, verseText(ref), scene);
+    const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
+    if (job !== share.job) return; // another scene was picked meanwhile
+    if (!blob) throw new Error("no picture");
+    share.blob = blob;
+    if (share.url) URL.revokeObjectURL(share.url);
+    share.url = URL.createObjectURL(blob);
+    $("sharePreview").src = share.url;
+    $("sharePreview").alt = `${verseText(ref)} ${ref}`;
+    $("shareGo").disabled = $("shareSave").disabled = false;
   } catch (err) {
     console.error(err);
-    showToast("Share failed. Please try again.");
-    isSharing = false;
+    if (job === share.job) showToast("Couldn't make the picture. You can still copy the text.");
   }
 }
+async function sharePicture(ref, text, scene) {
+  const W = 1080, H = 1350, paper = scene === "paper";
+  const family = paper ? `"EB Garamond", Georgia, serif` : "Merriweather, Georgia, serif";
+  const weight = paper ? 400 : 300;
+  await Promise.all([document.fonts.load(`${weight} 60px ${family}`), document.fonts.load(`400 32px ${family}`)]).catch(() => {});
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  const loadImage = src => new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+  ctx.fillStyle = paper ? "#f5f3f0" : SKIES[scene].sky[0];
+  ctx.fillRect(0, 0, W, H);
+  if (!paper) {
+    const skyImg = await loadImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(skySvg(scene, sceneDate(scene), "s", scene === "night" ? [760, 548, 19] : null)));
+    const scale = H / 844;
+    if (skyImg) ctx.drawImage(skyImg, (W - 2000 * scale) / 2, 0, 2000 * scale, H);
+  }
+  const logo = await loadImage(paper ? "/logo.svg" : "/logo-white.svg");
+  if (logo) { ctx.globalAlpha = 0.9; ctx.drawImage(logo, W / 2 - 50, 70, 100, 100); ctx.globalAlpha = 1; }
+  const ink = paper ? "#2c2f35" : "#ffffff";
+  ctx.textAlign = "center";
+  ctx.fillStyle = ink;
+  ctx.globalAlpha = 0.8;
+  ctx.font = `400 28px ${family}`;
+  ctx.fillText("Tap N Pray  ·  tapnpray.com", W / 2, H - 66);
+  ctx.globalAlpha = 1;
 
-function showShareFallback(blob, shareText, shareKey) {
-  openModal(shareModal);
-
-  copyVerseBtn.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(shareText);
-      showToast("Verse copied to clipboard!");
-    } catch (err) {
-      console.error("Clipboard error:", err);
-      showToast("Copy failed: Permission denied.");
-    }
+  // The verse, as large as fits between the logo and the hills
+  const words = text.split(/\s+/).filter(Boolean);
+  const maxWidth = W - 190;
+  const wrap = width => {
+    const out = [];
+    let line = "";
+    words.forEach(word => {
+      const test = line ? line + " " + word : word;
+      if (line && ctx.measureText(test).width > width) { out.push(line); line = word; }
+      else line = test;
+    });
+    out.push(line);
+    return out;
   };
-  saveImageBtn.onclick = () => {
-    if (typeof trackAppEvent === 'function') {
-      trackAppEvent('manual_image_save', { 'verse_ref': shareKey });
-    }
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.download = "verse.png";
-    link.href = url;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-    closeModal(shareModal);
-  };
-  cancelShareBtn.onclick = () => closeModal(shareModal);
+  const areaTop = 230, areaBottom = paper ? 1200 : 860;
+  let fontSize = paper ? 84 : 70, lines, lineHeight;
+  for (; fontSize >= 24; fontSize -= 2) {
+    ctx.font = `${weight} ${fontSize}px ${family}`;
+    lineHeight = fontSize * (paper ? 1.28 : 1.48);
+    lines = wrap(maxWidth);
+    if (lines.length * lineHeight + 70 <= areaBottom - areaTop) break;
+  }
+  // Even out the lines so the last one isn't a single stray word.
+  for (let w = maxWidth - 20; w > 300; w -= 20) {
+    const tighter = wrap(w);
+    if (tighter.length > lines.length) break;
+    lines = tighter;
+  }
+  let y = areaTop + (areaBottom - areaTop - lines.length * lineHeight - 70) / 2 + fontSize;
+  if (!paper) { ctx.shadowColor = "rgba(20, 20, 45, 0.35)"; ctx.shadowBlur = 24; }
+  lines.forEach(l => { ctx.fillText(l, W / 2, y); y += lineHeight; });
+  ctx.font = `400 34px ${family}`;
+  ctx.fillText(`${ref} (KJV)`, W / 2, y + 24);
+  return canvas;
+}
+function savePicture() {
+  const link = document.createElement("a");
+  link.download = "verse.png";
+  link.href = share.url;
+  link.click();
+}
+function initShare() {
+  $("shareScenes").addEventListener("click", e => { const b = e.target.closest("button"); if (b) drawShare(b.dataset.scene); });
+  $("shareGo").addEventListener("click", async () => {
+    if (!share.blob) return;
+    if (typeof trackAppEvent === "function") trackAppEvent("share_image_generated", { verse_ref: share.ref });
+    const file = new File([share.blob], "verse.png", { type: "image/png" });
+    if (!(navigator.canShare && navigator.canShare({ files: [file] }))) { savePicture(); showToast("Picture saved"); return; }
+    try { await navigator.share({ files: [file], title: "Tap N Pray", text: `"${verseText(share.ref)}" - ${share.ref} (KJV)` }); }
+    catch (err) { if (!err || err.name !== "AbortError") showToast("Couldn't open sharing. Try Save picture."); }
+  });
+  $("shareCopy").addEventListener("click", () => copyText(`"${verseText(share.ref)}" - ${share.ref} (KJV)`, "Verse copied"));
+  $("shareSave").addEventListener("click", () => {
+    if (!share.blob) return;
+    if (typeof trackAppEvent === "function") trackAppEvent("manual_image_save", { verse_ref: share.ref });
+    savePicture();
+  });
+  $("shareLink").addEventListener("click", () => sendLink(`${siteBase()}?v=${encodeURIComponent(share.ref).replace(/%20/g, "+").replace(/%3A/g, ":")}`, share.ref));
 }
 </script>
 </body>
