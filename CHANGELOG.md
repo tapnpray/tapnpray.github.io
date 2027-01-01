@@ -2,6 +2,30 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.7.0] - 2027-01-01
+
+### Changed
+- **A whole new look: First Light.** The home screen is now an open, hand-drawn sky over quiet hills and a small cross, with nothing in front of you but today's verse. The sky follows your own clock: dawn (5 to 9 AM), day (9 AM to 5 PM), dusk (5 to 8 PM) and night. The sun rises and sets with the hour, and the scenes fade into each other. They replace the two background photos, are drawn by the app itself (nothing to download), and stay sharp on every screen size.
+- **The verse leads.** The logo is smaller and white, and the reference and buttons no longer stand out more than the verse. The verse stays softer than full white, and dimmer at night, to reduce eye strain. Long verses size themselves to stay in the open sky.
+- **The Bible opens like a page rising over the hills.** Tap the verse and the page slides up, with a strip of sky and the cross still showing at the top. The verse you tapped is set large, with the verses around it a little softer. Each verse starts on its own line in a book typeface. The page-curl turn is the same as before.
+- **The page goes dark at night**, along with the sky.
+- **New menu.** A simple sheet with Daily/Random, Open the Bible, Hear it read by Hope, Calm sound, your streak and Share, then Help, About and Donate.
+- **Simpler buttons.** Line icons replace the emoji on buttons. Read aloud is at the bottom left of the home screen and calm sound at the bottom right. Inside the Bible, the buttons moved to the foot of the page, within reach of your thumb.
+- **Quieter hints.** The streak and "tap the verse" hints are now a single quiet line above the menu button instead of bubbles over the logo.
+- **New share image**, with the verse set on the current sky, and a new link preview picture (`og-image.png`), which now shows a KJV verse.
+
+### Added
+- **A blue ribbon** marks the chapter that holds today's verse.
+- **Pull the page down** by its top edge (or tap the down arrow) to go back to the sky.
+- `logo-white.svg`, a white version of the logo.
+
+### Fixed
+- The Help picture was stretched tall on phones.
+- The streak popup said "1 Days".
+
+### Removed
+- `backgrounds/Morning.jpg` and `backgrounds/Night.jpg`, no longer used.
+
 ## [1.6.0] - 2026-12-18
 
 ### Added

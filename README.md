@@ -7,13 +7,11 @@ Tap N Pray is a minimalist, immersive web app designed to bring the Word of God 
 ## 🚀 Project Status
 For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md).
 <br>
-**Current Version: 1.5.0**
-- **KJV only** — the app now uses the public-domain King James Version; NIV and NLT were removed
-- **Much faster first load** — the home screen loads a tiny file of today's verses; the full Bible only downloads when you open the reader
-- **Works offline & installs like an app** — add Tap N Pray to your home screen and it opens even without a connection
-- **Realistic page turns** — pages in the Bible Reader curl and follow your finger like a real book
-- **Fixes** — holiday verses are the same in every time zone, Random no longer repeats, sharing on iPhone falls back to Save/Copy, ambient sound glitches fixed
-- **More accessible** — keyboard and screen-reader friendly popups and buttons, plus reduced motion support
+**Current Version: 1.7.0**
+- **A whole new look** — an open, hand-drawn sky that follows the hour, with nothing in front of you but today's verse
+- **The Bible rises like a page** — tap the verse and its chapter slides up over the hills, with your verse set large
+- **Easy on the eyes at night** — the sky and the Bible page both go dark in the evening
+- **Simpler menu and buttons** — clean line icons, all within reach of your thumb
 
 ---
 
@@ -30,12 +28,12 @@ For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md)
 ---
 
 ### 📖 Interactive Bible Reader *(New!)*
-- **Tap Any Verse to Open the Bible** Tapping the verse on the home screen — or using the **📖 Open Bible** button in the menu — opens a full-screen reader turned directly to that verse's chapter.
+- **Tap Any Verse to Open the Bible** Tapping the verse on the home screen — or using **Open the Bible** in the menu — raises the page over the sky, turned directly to that verse's chapter. Your verse is set large, and a blue ribbon marks the chapter with today's verse. Pull the page down, or tap the arrow, to go back.
 - **Flip Through the Whole Bible** Grab the page and its corner curls up and follows your finger, just like a real paper book, or simply tap the left/right edge of the screen for a quick page turn. Keep flipping and you can move seamlessly from Genesis all the way to Revelation.
-- **Jump to Any Passage** Use the 📖 jump button inside the reader to pick any book and chapter and go there instantly — no need to flip through hundreds of pages.
-- **Listen As You Read** Tap 🔊 inside the reader to hear the verse read aloud. If you tapped a specific verse, it reads just that one, highlighting it as it speaks. If you've flipped to a new page, it automatically reads the whole chapter in front of you instead.
+- **Jump to Any Passage** Use the book button at the foot of the page to pick any book and chapter and go there instantly — no need to flip through hundreds of pages.
+- **Listen As You Read** Tap the speaker at the foot of the page to hear the verse read aloud. If you tapped a specific verse, it reads just that one, highlighting it as it speaks. If you've flipped to a new page, it automatically reads the whole chapter in front of you instead.
 - **Hope, the Narrator** Daily verses and the four Gospels are read by Hope, a warm narrator voice (Kokoro text-to-speech, the same voice as the Walk with Jesus game), with each verse highlighted as she reads. Other books use your device's own voice.
-- **Read Aloud From the Home Screen** Tap 🔊 next to the verse reference to hear today's verse without opening the reader.
+- **Read Aloud From the Home Screen** Tap the speaker at the bottom left to hear today's verse without opening the reader.
 
 ---
 
@@ -49,8 +47,8 @@ For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md)
 ---
 
 ### 🌿 Peaceful Atmosphere
-- **Ambient Sound** Tap the 🌿 button to play a calm, gentle background sound — great for quiet time and prayer.
-- **Day & Night Backgrounds** The background automatically shifts between a morning and evening look depending on the time of day.
+- **Ambient Sound** Tap the leaf button to play a calm, gentle background sound — great for quiet time and prayer.
+- **A Sky That Follows the Day** The home screen is a hand-drawn sky over quiet hills and a small cross. It moves through dawn, day, dusk and night with your own clock.
 - **Clean, Calming Design** No clutter, no distractions — just elegant typography and soft visuals designed to help you focus on the Word.
 
 ---
