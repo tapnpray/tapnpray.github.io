@@ -620,69 +620,71 @@ body[data-sky="night"] .verse-num { color: #5aaede; }
 }
 
 /* =========================
-   HELP CONTENT (illustration-matched theme)
+   HELP & ABOUT CONTENT
 ========================= */
-.htp-hero{width:100%;border-radius:16px;overflow:hidden;margin-bottom:18px;
-  box-shadow:0 8px 30px rgba(0,0,0,0.5); border:1px solid rgba(244,169,90,0.25);}
-.htp-hero img{width:100%;height:auto;display:block;}
+#helpContent, #aboutContent { font: 400 16px/1.55 var(--ui); }
+#helpContent p, #aboutContent p { margin: 0; }
+#helpContent a:not(.htp-btn) { color: #9ad4ff; }
+/* The picture fills the top of the card, edge to edge */
+.htp-hero { margin: -26px -26px 24px; }
+.htp-hero img { width: 100%; height: auto; display: block; }
+#helpCloseBtn { position: sticky; top: 0; margin: -14px -14px -42px auto; flex: none; border-radius: 50%; background: rgba(20,20,45,0.5); opacity: 1; }
+.htp-h2 { margin: 34px 0 6px; font: 300 22px/1.3 var(--serif); }
+.htp-hero + .htp-h2 { margin-top: 0; }
+.htp-lede { opacity: 0.75; }
+.htp-steps { margin: 14px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.htp-steps li { position: relative; padding: 12px 0 12px 50px; counter-increment: step; }
+.htp-steps li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 14px;
+  width: 32px; height: 32px; box-sizing: border-box;
+  border: 1px solid rgba(255,255,255,0.35); border-radius: 50%;
+  text-align: center; line-height: 30px; font-size: 15px;
+}
+.htp-steps b { display: block; font-weight: 600; }
+.htp-steps span { opacity: 0.75; }
+.htp-acc { border-bottom: 1px solid rgba(255,255,255,0.1); }
+.htp-acc summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  min-height: 52px; padding: 4px 0; box-sizing: border-box;
+  font-weight: 500; cursor: pointer; list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.htp-acc summary::-webkit-details-marker { display: none; }
+.htp-acc summary::after {
+  content: ""; flex: none; width: 8px; height: 8px; margin: -4px 4px 0 0;
+  border: solid currentColor; border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg); opacity: 0.7; transition: transform 0.25s ease;
+}
+.htp-acc[open] summary::after { transform: translateY(4px) rotate(225deg); }
+.htp-acc-body { padding: 2px 0 18px; color: rgba(255,255,255,0.78); }
+.htp-acc-body b { color: #fff; font-weight: 600; }
+.htp-acc-body ul, .htp-acc-body ol { margin: 0; padding-left: 20px; }
+.htp-acc-body li { margin-bottom: 9px; }
+#helpContent .htp-note { margin: 12px 0 0; padding: 12px 16px; border-radius: 16px; background: rgba(255,255,255,0.07); }
+.htp-cta { margin-top: 34px; text-align: center; }
+.htp-btn {
+  display: inline-block; margin-top: 14px; padding: 13px 26px; border-radius: 999px;
+  background: #fff; color: #1d1c34; font-weight: 600; text-decoration: none;
+}
+.htp-footer { margin-top: 26px; text-align: center; font-size: 15px; }
 
-.htp-h2{font-family:var(--serif);font-size:19px;margin:24px 0 10px;color:#fff;}
-.htp-h2:first-of-type{margin-top:0;}
-.htp-lede{margin:0 0 14px;font-size:13.5px;color:rgba(255,255,255,0.65);line-height:1.5;}
-
-.htp-steps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px;}
-.htp-step{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.09);
-  border-radius:14px;padding:12px;}
-.htp-num{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;
-  border-radius:50%;background:linear-gradient(135deg,#F2A65A,#108cd7);
-  color:#fff;font-weight:800;font-size:11px;margin-bottom:6px;font-family:var(--ui);}
-.htp-step b{display:block;font-family:var(--serif);font-size:14px;margin-bottom:3px;color:#fff;}
-.htp-step p{margin:0;font-size:12.5px;color:rgba(255,255,255,0.6);line-height:1.4;}
-
-.htp-platform{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);
-  border-radius:16px;padding:16px;margin-bottom:12px;}
-.htp-platform h3{margin:0 0 10px;font-family:var(--serif);font-size:16px;color:#fff;}
-.htp-platform ol{margin:0;padding-left:18px;color:rgba(255,255,255,0.72);font-size:13.5px;line-height:1.65;}
-.htp-platform ol li{margin-bottom:6px;}
-.htp-platform ol b{color:#fff;}
-.htp-note{margin-top:10px;padding:10px 12px;border-radius:10px;
-  background:rgba(242,166,90,0.10);border:1px solid rgba(242,166,90,0.28);
-  font-size:12.5px;color:#ffe4bd;line-height:1.5;}
-
-.htp-acc{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);
-  border-radius:14px;margin-bottom:10px;overflow:hidden;}
-.htp-acc summary{padding:13px 16px;cursor:pointer;font-weight:700;font-family:var(--serif);
-  font-size:14.5px;list-style:none;display:flex;justify-content:space-between;align-items:center;
-  gap:10px;color:#fff;-webkit-tap-highlight-color:transparent;}
-.htp-acc summary::-webkit-details-marker{display:none;}
-.htp-acc summary::after{content:"+";color:#F2A65A;font-size:18px;font-weight:800;flex:0 0 auto;}
-.htp-acc[open] summary::after{content:"\2013";}
-.htp-acc-body{padding:0 16px 14px;color:rgba(255,255,255,0.68);font-size:13.5px;line-height:1.6;}
-.htp-acc-body ul{margin:6px 0 0;padding-left:18px;}
-.htp-acc-body li{margin-bottom:5px;}
-
-.htp-cta{margin-top:20px;text-align:center;
-  background:linear-gradient(135deg, rgba(242,166,90,0.18), rgba(16,140,215,0.14));
-  border:1px solid rgba(242,166,90,0.3);border-radius:18px;padding:20px;}
-.htp-cta p{margin:0 0 12px;font-size:13.5px;color:rgba(255,255,255,0.9);font-family:var(--serif);}
-.htp-btn{display:inline-block;padding:11px 22px;border-radius:999px;
-  background:linear-gradient(135deg,#F2A65A,#d9822f);color:#1a0f04;text-decoration:none;
-  font-weight:800;font-size:13.5px;font-family:var(--ui);
-  box-shadow:0 6px 18px rgba(242,166,90,0.3);}
-
-.htp-footer{margin-top:18px;text-align:center;font-size:11.5px;}
-.htp-footer a{color:rgba(255,255,255,0.5);text-decoration:none;font-family:var(--ui);}
-.htp-footer a:hover{color:#F2A65A;}
-
-@media (max-width:380px){ .htp-steps{grid-template-columns:1fr;} }
-
-/* ===== ABOUT CONTENT ===== */
-.about-header{text-align:center;margin-bottom:6px;}
-.about-header img{width:64px;height:64px;margin-bottom:10px;filter:drop-shadow(0 4px 15px rgba(0,0,0,0.4));}
-.about-header h2{margin:0;font-family:var(--serif);font-size:22px;color:#fff;}
-.about-version{display:inline-block;margin-top:8px;padding:4px 14px;border-radius:999px;
-  background:rgba(16,140,215,0.18);border:1px solid rgba(16,140,215,0.35);
-  font-size:12px;color:#7fd0ff;font-family:var(--ui);font-weight:700;}
+.about-header { text-align: center; }
+.about-header img { width: 76px; height: 76px; }
+.about-header h2 { margin: 12px 0 2px; font: 300 26px/1.3 var(--serif); }
+.about-version { font-size: 15px; opacity: 0.65; }
+#aboutContent .about-motto { margin: 22px 0 10px; text-align: center; font: 300 18px/1.55 var(--serif); }
+#aboutContent .about-text { text-align: center; opacity: 0.75; }
+.about-links { margin: 22px 0; border-top: 1px solid rgba(255,255,255,0.1); }
+.about-links a {
+  display: flex; align-items: center; justify-content: space-between; min-height: 52px;
+  border-bottom: 1px solid rgba(255,255,255,0.1); color: #fff; text-decoration: none; font-weight: 500;
+}
+.about-links a::after {
+  content: ""; width: 8px; height: 8px; margin-right: 4px; border: solid currentColor;
+  border-width: 1.6px 1.6px 0 0; transform: rotate(45deg); opacity: 0.6;
+}
+#aboutContent .about-small { text-align: center; font-size: 14px; opacity: 0.65; }
 
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0;}
 
@@ -833,7 +835,7 @@ body[data-sky="night"] .verse-num { color: #5aaede; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.7.0";
+const APP_VERSION = "1.7.1";
 // KJV is the only translation (public domain). The small daily.json holds just the
 // curated + seasonal verses so the home screen loads fast; the full Bible
 // (KJV_bible.json, ~4.8 MB) is only downloaded when the Bible Reader is opened.
@@ -1547,30 +1549,32 @@ function openStreak() { openModal(streakModal); }
 function closeStreak() { closeModal(streakModal); }
 
 const HELP_CONTENT_HTML = `
-  <div class="htp-hero"><img src="help-hero.jpg" width="1200" height="800" loading="lazy" alt="Tapping a phone to a Tap N Pray NFC tag"></div>
+  <div class="htp-hero"><img src="help-hero.jpg" width="1200" height="800" loading="lazy" alt="A Tap N Pray keytag beside a phone showing today's verse"></div>
 
-  <h2 class="htp-h2">📖 How to Tap Your Tag</h2>
+  <h2 class="htp-h2">How to tap your tag</h2>
   <p class="htp-lede">No app to install — just your phone and the tag.</p>
-  <div class="htp-steps">
-    <div class="htp-step"><span class="htp-num">1</span><b>Unlock &amp; wake</b><p>Wake your screen and unlock your phone.</p></div>
-    <div class="htp-step"><span class="htp-num">2</span><b>Hold near the tag</b><p>Rest the back of your phone on the tag.</p></div>
-    <div class="htp-step"><span class="htp-num">3</span><b>Wait a second</b><p>Hold for 1–2 sec until it vibrates or shows a banner.</p></div>
-    <div class="htp-step"><span class="htp-num">4</span><b>Tap to open</b><p>Tap the notification to open Tap N Pray.</p></div>
-  </div>
+  <ol class="htp-steps">
+    <li><b>Unlock &amp; wake</b><span>Wake your screen and unlock your phone.</span></li>
+    <li><b>Hold near the tag</b><span>Rest the back of your phone on the tag.</span></li>
+    <li><b>Wait a second</b><span>Hold for 1–2 sec until it vibrates or shows a banner.</span></li>
+    <li><b>Tap to open</b><span>Tap the notification to open Tap N Pray.</span></li>
+  </ol>
 
-  <h2 class="htp-h2">📲 Enable NFC on Your Phone</h2>
-  <div class="htp-platform">
-    <h3>🍎 iPhone (iOS)</h3>
+  <h2 class="htp-h2">Turn on NFC</h2>
+  <details class="htp-acc" data-platform="ios">
+    <summary>iPhone</summary>
+    <div class="htp-acc-body">
     <ol>
       <li><b>iPhone XS / XR and newer:</b> NFC is always on, with no toggle to find. Wake and unlock your phone, then hold the top back edge near the tag.</li>
       <li><b>iPhone 7, 8 and X:</b> these models can't read tags in the background. Open <b>Control Center</b> and tap the <b>NFC Tag Reader</b> button, then hold the phone near the tag. (If you don't see it, add it in Settings → Control Center. Requires iOS 14 or later.)</li>
       <li>Tag reading doesn't work while the Camera is open, during Apple Pay, or in Airplane Mode, so close those first.</li>
       <li>Still nothing? Restart your phone and try again.</li>
     </ol>
-    <div class="htp-note">💡 <b>iPhone 6s and earlier</b> (and the original iPhone SE) can't read tags at all. You can still visit <a href="https://www.tapnpray.com/" target="_blank" rel="noopener" style="color:#F2A65A;">tapnpray.com</a> directly.</div>
-  </div>
-  <div class="htp-platform">
-    <h3>🤖 Android &amp; Samsung</h3>
+    <div class="htp-note"><b>iPhone 6s and earlier</b> (and the original iPhone SE) can't read tags at all. You can still visit <a href="https://www.tapnpray.com/" target="_blank" rel="noopener">tapnpray.com</a> directly.</div>
+  </div></details>
+  <details class="htp-acc" data-platform="android">
+    <summary>Android and Samsung</summary>
+    <div class="htp-acc-body">
     <ol>
       <li><b>Fastest way on any Android:</b> Open Settings and type <b>"NFC"</b> into the search bar at the top — tap the result and toggle it <b>ON</b>.</li>
       <li><b>Samsung Galaxy:</b> Settings → <b>Connections</b> → <b>NFC and contactless payments</b> → toggle ON.</li>
@@ -1579,11 +1583,11 @@ const HELP_CONTENT_HTML = `
       <li>On <b>older Android versions (8 and below)</b>, NFC often lives under Settings → <b>More networks</b> or <b>More connection settings</b> instead.</li>
       <li>Unlock your phone and stay on the home screen (not inside another app) for the link to open right away.</li>
     </ol>
-    <div class="htp-note">💡 <b>Budget or older Android phones (pre-2017)</b> may not have NFC hardware at all. If Settings has no NFC option whatsoever, your device likely doesn't support it — you can still visit <a href="https://www.tapnpray.com/" target="_blank" rel="noopener" style="color:#F2A65A;">tapnpray.com</a> directly instead.</div>
-    <div class="htp-note">💡 The antenna is usually upper-middle on the back — slide the phone slightly if nothing happens.</div>
-  </div>
+    <div class="htp-note"><b>Budget or older Android phones (pre-2017)</b> may not have NFC hardware at all. If Settings has no NFC option whatsoever, your device likely doesn't support it — you can still visit <a href="https://www.tapnpray.com/" target="_blank" rel="noopener">tapnpray.com</a> directly instead.</div>
+    <div class="htp-note">The antenna is usually upper-middle on the back — slide the phone slightly if nothing happens.</div>
+  </div></details>
 
-  <h2 class="htp-h2">🛠️ Troubleshooting</h2>
+  <h2 class="htp-h2">Troubleshooting</h2>
   <details class="htp-acc" open>
     <summary>Nothing happens when I tap the tag</summary>
     <div class="htp-acc-body"><ul>
@@ -1599,13 +1603,13 @@ const HELP_CONTENT_HTML = `
   </details>
   <details class="htp-acc">
     <summary>My phone doesn't have NFC</summary>
-    <div class="htp-acc-body">Nearly every phone since 2016 has it. If yours truly doesn't, just visit <a href="https://www.tapnpray.com/" target="_blank" rel="noopener" style="color:#F2A65A;">tapnpray.com</a> directly.</div>
+    <div class="htp-acc-body">Nearly every phone since 2016 has it. If yours truly doesn't, just visit <a href="https://www.tapnpray.com/" target="_blank" rel="noopener">tapnpray.com</a> directly.</div>
   </details>
 
-  <h2 class="htp-h2">❓ FAQ</h2>
+  <h2 class="htp-h2">Questions</h2>
   <details class="htp-acc">
     <summary>Can it read the verse to me?</summary>
-    <div class="htp-acc-body">Yes. Tap the speaker at the bottom left of the home screen, or the speaker at the bottom right of a Bible page. Hope, a warm narrator voice, reads the daily verses and the Gospels (Matthew, Mark, Luke and John). Other books, and anything read while you're offline, use your device's own voice. Tap ⏸ to stop.</div>
+    <div class="htp-acc-body">Yes. Tap the speaker at the bottom left of the home screen, or the speaker at the bottom right of a Bible page. Hope, a warm narrator voice, reads the daily verses and the Gospels (Matthew, Mark, Luke and John). Other books, and anything read while you're offline, use your device's own voice. Tap it again to stop.</div>
   </details>
   <details class="htp-acc">
     <summary>Do I need an app?</summary>
@@ -1617,16 +1621,16 @@ const HELP_CONTENT_HTML = `
   </details>
   <details class="htp-acc">
     <summary>How do I get my own keytag?</summary>
-    <div class="htp-acc-body">Support the mission below and we'll get one made for you 🙏</div>
+    <div class="htp-acc-body">Support the mission below and we'll get one made for you.</div>
   </details>
 
   <div class="htp-cta">
-    <p>Help fund physical Tap N Pray NFC keytags 🔑</p>
-    <a class="htp-btn" href="https://venmo.com/u/tapnpray" target="_blank" rel="noopener">💛 Support on Venmo</a>
+    <p>Help fund physical Tap N Pray NFC keytags</p>
+    <a class="htp-btn" href="https://venmo.com/u/tapnpray" target="_blank" rel="noopener">Support on Venmo</a>
   </div>
 
   <div class="htp-footer">
-    <a href="https://github.com/tapnpray/tapnpray.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener">View full changelog →</a>
+    <a href="https://github.com/tapnpray/tapnpray.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener">See what's new in each version</a>
   </div>
 `;
 
@@ -1635,38 +1639,32 @@ function openHelp() {
     trackAppEvent('help_opened');
   }
   helpContent.innerHTML = HELP_CONTENT_HTML;
+  // Open the instructions for the phone in hand (both on a computer).
+  const ua = navigator.userAgent;
+  const phone = /iPhone|iPad|iPod/.test(ua) ? "ios" : /Android/.test(ua) ? "android" : "";
+  helpContent.querySelectorAll("[data-platform]").forEach(el => { el.open = !phone || el.dataset.platform === phone; });
+  helpModal.querySelector(".help-card").scrollTop = 0;
   openModal(helpModal);
 }
 function closeHelp() { closeModal(helpModal); }
 
 const ABOUT_CONTENT_HTML = `
   <div class="about-header">
-    <img src="logo.svg" alt="Tap N Pray Logo">
+    <img src="logo-white.svg" alt="Tap N Pray Logo">
     <h2>Tap N Pray</h2>
     <div class="about-version">Version ${APP_VERSION}</div>
   </div>
 
-  <p class="htp-lede" style="text-align:center;margin-top:16px;">One Tap. One Verse. One Step Closer to Christ.</p>
-  <p class="htp-lede" style="text-align:center;">A minimalist, immersive web app designed to bring the Word of God into your daily life with simplicity and focus — built for quiet reflection, meditation, and prayer.</p>
+  <p class="about-motto">One Tap. One Verse.<br>One Step Closer to Christ.</p>
+  <p class="about-text">A minimalist, immersive web app designed to bring the Word of God into your daily life with simplicity and focus, built for quiet reflection, meditation and prayer.</p>
 
-  <div class="htp-cta">
-    <p>📋 See what's new in the latest release</p>
-    <a class="htp-btn" href="https://github.com/tapnpray/tapnpray.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener">View Changelog</a>
+  <div class="about-links">
+    <a href="https://github.com/tapnpray/tapnpray.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a>
+    <a href="https://github.com/tapnpray/tapnpray.github.io/blob/main/README.md" target="_blank" rel="noopener">About the project</a>
+    <a href="https://linktr.ee/tapnpray" target="_blank" rel="noopener">Connect with Tap N Pray</a>
   </div>
 
-  <div class="htp-cta">
-    <p>📖 Read the full project README</p>
-    <a class="htp-btn" href="https://github.com/tapnpray/tapnpray.github.io/blob/main/README.md" target="_blank" rel="noopener">View README</a>
-  </div>
-
-  <div class="htp-cta">
-    <p>🔗 Connect with Tap N Pray</p>
-    <a class="htp-btn" href="https://linktr.ee/tapnpray" target="_blank" rel="noopener">linktr.ee/tapnpray</a>
-  </div>
-
-  <p class="htp-lede" style="text-align:center;font-size:13px;opacity:0.75;">Read-aloud voice: Hope (Kokoro text-to-speech, voice af_heart, Apache 2.0). Scripture: King James Version, public domain.</p>
-
-  <div class="htp-footer" style="margin-top:22px;">Built with 🙏 for the Kingdom.</div>
+  <p class="about-small">Read-aloud voice: Hope (Kokoro text-to-speech, voice af_heart, Apache 2.0). Scripture: King James Version, public domain.</p>
 `;
 
 function openAbout() {

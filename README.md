@@ -4,10 +4,12 @@
 
 Tap N Pray is a minimalist, immersive web app designed to bring the Word of God into your daily life with simplicity and focus. Built for quiet reflection, meditation, and prayer, it delivers a beautifully simple Bible verse experience with a clean, distraction-free design.
 
+<img src="screens.jpg" alt="Tap N Pray in the morning, by day, at dusk and at night">
+
 ## 🚀 Project Status
 For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md).
 <br>
-**Current Version: 1.7.0**
+**Current Version: 1.7.1**
 - **A whole new look** — an open, hand-drawn sky that follows the hour, with nothing in front of you but today's verse
 - **The Bible rises like a page** — tap the verse and its chapter slides up over the hills, with your verse set large
 - **Easy on the eyes at night** — the sky and the Bible page both go dark in the evening
@@ -83,6 +85,10 @@ These custom NFC keytags are designed to:
 - Be shared easily in everyday ministry settings
 - Serve as a simple physical reminder in daily life
 - Help others discover God's Word with a simple tap
+
+<img src="help-hero.jpg" width="480" alt="A Tap N Pray keytag beside a phone showing today's verse">
+
+The real thing:
 
 <img src="TapPray-NFCTag.gif" width="240" alt="NFC Keytag Demo" />
 
