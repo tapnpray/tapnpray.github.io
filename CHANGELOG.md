@@ -2,6 +2,17 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.24.0] - 2027-01-02
+
+### Added
+- **Save in the cloud.** A new switch in Settings, off until you turn it on, keeps a copy of your notes, highlights, favorites, chapters read, Bible plan, circles, streak and settings, so a lost phone doesn't lose them. There's no account or email: you get a private code of six words.
+- **Bring it to another phone.** Tap **I have a code** and scan the square from your first phone, or type the six words, with suggestions as you type. What's on both phones is joined, and they keep in step after that, including things you remove.
+- **Your Bible plan saves itself.** With it on, each step you finish is saved a few seconds later, and again when you leave the app. It catches up by itself after you've been offline.
+- Everything is locked on your phone with your code before it's sent, so the stored copy can't be read without the six words. A lost code can't be recovered. Turning it off lets you keep or delete the copy.
+
+### Changed
+- Help and the privacy notes say what is saved in the cloud and what isn't.
+
 ## [1.23.0] - 2027-01-02
 
 ### Added
