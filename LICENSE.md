@@ -35,7 +35,6 @@ These belong to everyone or to their own makers. We claim no rights in them, and
 - **The typefaces.** Merriweather, EB Garamond and Figtree are used under the SIL Open Font License and are loaded from Google Fonts.
 - **The code reader.** `jsqr.js` is jsQR by Cosmo Wolfe, under the Apache License 2.0.
 - **The code words.** `cloud-words.txt` is based on the BIP-39 English word list, under the MIT License.
-- **The calm background sound** (`sounds/calm.mp3`).
 - Any other third-party material, which stays under its own license.
 
 GitHub's Terms of Service let GitHub users view and fork public repositories on GitHub. Rights you have by law, such as fair use, also still apply.

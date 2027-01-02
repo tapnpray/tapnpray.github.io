@@ -2,6 +2,18 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.25.0] - 2027-01-02
+
+### Added
+- **Eight calm sounds to choose from:** Quiet piano, Gentle guitar, Warm strings, Campfire, Ocean waves, Soft rain, Little stream and Summer night. Tap the leaf on the home screen and a pop-out shows them all; tap one to hear it, or **No sound** to stop. They are in **Settings** too.
+
+### Changed
+- The leaf opens the choices instead of starting a sound straight away.
+- The calm sounds are quieter than Hope's voice on every phone, so they can play under her reading. On an iPhone the old one played at full volume.
+
+### Removed
+- **The old calm sound** (`sounds/calm.mp3`), which came from the internet. The new ones were made for Tap N Pray with Suno, on a paid plan, and prepared with `tools/calm_sounds.py`.
+
 ## [1.24.0] - 2027-01-02
 
 ### Added
