@@ -2,6 +2,11 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.13.2] - 2027-01-01
+
+### Changed
+- **A clear page while it turns.** The buttons at the foot of the Bible fade out as soon as a page starts to turn and come back when it lands, so nothing sits on top of the curling paper.
+
 ## [1.13.1] - 2027-01-01
 
 ### Changed

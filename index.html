@@ -829,6 +829,9 @@ body[data-page="dark"] .plan-ribbon .fold { fill: #612523; }
   transition: transform 0.3s ease, opacity 0.3s ease, visibility 0.3s;
 }
 .page-stage.bare .reader-bar { transform: translateY(40px); opacity: 0; visibility: hidden; }
+/* While a page turns only the paper moves: the buttons step aside and come back when it lands. */
+.page-stage.turning .reader-bar { opacity: 0; transition-duration: 0.12s; }
+.page-stage.turning .reader-bar * { pointer-events: none; }
 .reader-icon-btn {
   width: 62px; height: 52px;
   padding: 0;
@@ -1375,7 +1378,7 @@ body.no-ring #homeRing { display: none; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.13.1"; // the same number as CACHE_VERSION in sw.js
+const APP_VERSION = "1.13.2"; // the same number as CACHE_VERSION in sw.js
 // Raise this when the app icon changes, together with "?app=" and "?v=" in manifest.json and "?v=" on
 // the icon links above. It is how an iPhone that still has the old icon is recognised.
 const ICON_VERSION = 2;
@@ -4626,6 +4629,7 @@ function beginTurn(dir, grabY) {
     samples: []
   };
   readerState.isAnimating = true;
+  pageStageEl.classList.add("turning");
   readerHintEl.style.opacity = "0";
   renderTurn(turn.P);
   return true;
@@ -4677,6 +4681,7 @@ function finishTurn(complete) {
   }
   setPageRoles(pageFlipEl, pageBaseEl);
   turn = null;
+  pageStageEl.classList.remove("turning");
   hideTurnLayers();
   readerState.isAnimating = false;
 }
@@ -4975,6 +4980,7 @@ async function openBibleReader(key, whole) {
   closeTrays(); closePens();
   if (!(history.state && history.state.reader)) history.pushState({ reader: 1 }, "");
   if (turn) { cancelAnimationFrame(turnAnimFrame); turn = null; }
+  pageStageEl.classList.remove("turning");
   hideTurnLayers();
   setPageRoles(pageFlipEl, pageBaseEl);
   readerState.isAnimating = false;
