@@ -520,7 +520,7 @@ body[data-page="dark"] {
 .flap-content .ribbon { display: none; }
 .flap-shade { z-index: 2; }
 .page-content {
-  --pl: max(30px, calc(50vw - 330px)); --pr: max(46px, calc(50vw - 330px));
+  --pl: max(30px, calc(50vw - 330px)); --pr: max(30px, calc(50vw - 330px));
   position: absolute;
   inset: 0;
   overflow-y: auto;
@@ -547,10 +547,10 @@ body[data-page="dark"] {
 .flap-content .chapter-heading { background: none; }
 /* Blue ribbon: the chapter that holds today's verse. Red ribbon: wherever you leave it. */
 .ribbon { position: absolute; top: 0; width: 22px; display: block; }
-.ribbon.today { right: calc(var(--pr) - 2px); height: 64px; fill: #108cd7; }
+.ribbon.today { right: calc(max(2px, var(--pr) - 44px) + 42px); height: 64px; fill: #108cd7; }
 .ribbon.today .fold { fill: #0b6fac; }
 .ribbon.mine {
-  right: calc(var(--pr) - 44px); width: 44px; height: 112px; padding: 0 11px; border: 0; background: none; cursor: pointer;
+  right: max(2px, calc(var(--pr) - 44px)); width: 44px; height: 112px; padding: 0 11px; border: 0; background: none; cursor: pointer;
   fill: #a8433f; transform: translateY(-82px); transition: transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
 }
 .ribbon.mine svg { display: block; width: 22px; height: 112px; }
@@ -770,50 +770,20 @@ body[data-page="dark"] .plan-ribbon .fold { fill: #612523; }
 /* Tap the margins to turn the page */
 .reader-edge { position: absolute; top: 130px; bottom: 0; width: 28px; z-index: 5; cursor: pointer; }
 .reader-edge.left { left: 0; }
-.reader-edge.right { right: 0; width: 40px; }
+.reader-edge.right { right: 0; }
 @media (min-width: 800px) { .reader-edge, .reader-edge.right { width: calc(50vw - 360px); } }
 /* Top strip: tap the title to find a passage, pull down to go back to the sky */
 #pageGrab {
   position: absolute;
   top: 0; left: 0; right: calc(var(--gpr) + 30px);
-  --gpr: max(46px, calc(50vw - 330px));
+  --gpr: max(30px, calc(50vw - 330px));
   height: calc(64px + env(safe-area-inset-top));
   z-index: 6;
   padding: 0; border: 0; background: none;
   touch-action: none;
   cursor: pointer;
 }
-/* Thumb tabs, as on a printed Bible */
-.thumb-tabs {
-  position: absolute; z-index: 5; right: -12px; top: calc(128px + env(safe-area-inset-top)); bottom: calc(128px + env(safe-area-inset-bottom));
-  display: flex; flex-direction: column; gap: 5px; pointer-events: none;
-  transition: transform 0.3s ease;
-}
-.thumb-tabs button {
-  position: relative; flex: 1 1 0; min-height: 0; max-height: 88px; width: 42px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto;
-}
-.thumb-tabs span {
-  /* Pinned to the button's edges: iPhone Safari gets percentage heights wrong here. */
-  position: absolute; top: 0; bottom: 0; right: 0; width: 26px;
-  font: 500 12.5px/1 var(--ui); background: var(--tab); color: var(--tab-ink); border-radius: 9px 0 0 9px; box-shadow: -1px 1px 3px rgba(0,0,0,0.13);
-}
-.thumb-tabs b { position: absolute; left: 50%; top: 50%; font-weight: 500; white-space: nowrap; transform: translate(-50%, -50%) rotate(90deg); }
-.thumb-tabs button[aria-current="true"] span { background: var(--tab-on); color: #fff; }
-.page-stage.marking .thumb-tabs { transform: translateX(44px); }
 .page-stage.marking .reader-edge { display: none; }
-@media (max-height: 640px) { .thumb-tabs { gap: 3px; } .thumb-tabs span { font-size: 10.5px; } }
-@media (max-height: 480px) {
-  .thumb-tabs { top: 8px; bottom: 8px; }
-  .thumb-tabs button { width: 74px; }
-  .thumb-tabs span { width: 64px; font-size: 12.5px; }
-  .thumb-tabs b { transform: translate(-50%, -50%); }
-  .page-content { --pr: max(84px, calc(50vw - 330px)); }
-  #pageGrab { --gpr: max(84px, calc(50vw - 330px)); }
-}
-@media (min-width: 800px) and (min-height: 481px) {
-  .thumb-tabs button { width: 52px; max-height: 110px; }
-  .thumb-tabs span { width: 36px; font-size: 15px; }
-}
 .reader-bar {
   position: absolute;
   left: 0; right: -12px;
@@ -1243,7 +1213,6 @@ body.no-ring #homeRing { display: none; }
       <div class="reader-edge left" id="edgeLeft"></div>
       <div class="reader-edge right" id="edgeRight"></div>
       <button id="pageGrab" type="button" aria-label="Find a passage"></button>
-      <div class="thumb-tabs" id="thumbTabs" role="group" aria-label="Parts of the Bible"></div>
       <div class="reader-hint" id="readerHint">Swipe to turn the page<br>Tap Books to go anywhere in the Bible<br>Tap a verse to keep or share it<br>Hold and draw to highlight</div>
       <div class="reader-bar">
         <button id="readerFindBtn" class="reader-icon-btn" type="button"><svg class="icon"><use href="#i-book"/></svg>Books</button>
@@ -1378,7 +1347,7 @@ body.no-ring #homeRing { display: none; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.13.2"; // the same number as CACHE_VERSION in sw.js
+const APP_VERSION = "1.13.3"; // the same number as CACHE_VERSION in sw.js
 // Raise this when the app icon changes, together with "?app=" and "?v=" in manifest.json and "?v=" on
 // the icon links above. It is how an iPhone that still has the old icon is recognised.
 const ICON_VERSION = 2;
@@ -4283,12 +4252,10 @@ function setSize(step) {
 
 function initMyBible() {
   setSize(sizeStep);
-  $("thumbTabs").innerHTML = SECTIONS.map((s, i) => `<button type="button" data-tab="${i}" aria-label="${s.title}"><span><b>${s.tab}</b></span></button>`).join("");
   const moved = () => performance.now() - strokeEndedAt < 400 || performance.now() - dragState.endedAt < 400;
-  $("thumbTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !moved()) showFind(Number(b.dataset.tab)); });
   // Taps on the page: notes, ribbon, verses, or blank paper (shows or hides the buttons).
   pageStageEl.addEventListener("click", e => {
-    if (moved() || readerState.isAnimating || e.target.closest(".reader-bar, .thumb-tabs, #pageGrab, .reader-edge")) return;
+    if (moved() || readerState.isAnimating || e.target.closest(".reader-bar, #pageGrab, .reader-edge")) return;
     if (e.target.closest(".ribbon.mine")) { toggleRibbon(); return; }
     const partBtn = e.target.closest(".part-end button");
     if (partBtn) { closeTrays(); partAction({ name: partBtn.dataset.part, card: partBtn.closest(".part-end") }); return; }
@@ -4448,7 +4415,6 @@ function updateReaderHeader() {
   const c = readerState.chapters[readerState.currentIndex];
   if (!c) return;
   readerRefEl.textContent = `${c.book} ${c.chapter}`;
-  document.querySelectorAll("#thumbTabs button").forEach((b, i) => b.setAttribute("aria-current", SECTIONS[i].books.includes(c.book) ? "true" : "false"));
 }
 let bookFontReady = false;
 let scrollingByCode = false; // so the buttons don't hide when the page moves by itself

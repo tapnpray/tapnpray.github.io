@@ -2,6 +2,11 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.13.3] - 2027-01-01
+
+### Changed
+- **More room for the words.** The six tabs on the side of the Bible are gone from the page, and the text uses the space. The same six parts are along the top of **Books**, which opens at the part you're reading.
+
 ## [1.13.2] - 2027-01-01
 
 ### Changed
