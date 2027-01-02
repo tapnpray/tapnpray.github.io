@@ -2,6 +2,20 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.10.0] - 2027-01-01
+
+### Added
+- **A little each day.** Pick any book and 3, 5 or 10 minutes, and read it a short part at a time. Each part ends where the story pauses: at the end of a chapter or a paragraph, never in the middle of a sentence. Find it at the top of **My Bible** in the menu.
+- **No dates to keep up with.** Your place waits for as long as you're away. Each book you start keeps its own place, and tapping a chapter in the list moves it.
+- **Your red ribbon follows along**, and hangs further down the list of chapters as you read. If you've placed the ribbon somewhere else yourself, it stays there.
+- **The line under today's verse** becomes "Read on in Mark, 3 minutes" while you're in a book. After that day's part, it goes back to the chapter around the verse.
+- **Listen** reads just that day's part when you open it this way, and carries on into the next chapter when the part does.
+- **Copy to another phone** carries your place in each book.
+- A Help answer about reading a little at a time.
+
+### Fixed
+- While a chapter was being read aloud, the whole page slid up a little at its last verses.
+
 ## [1.9.1] - 2027-01-01
 
 ### Added

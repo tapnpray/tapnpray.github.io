@@ -602,16 +602,16 @@ body[data-sky="night"] .verse-num { color: #5aaede; }
 /* ---- The end of a chapter, and the shelf that fills with gold ---- */
 body { --gold: #eebf57; --gold-ink: #2c2f35; --bar: rgba(120,120,130,0.2); --sp0: #d3dae0; --sp1: #dcd6cc; --sp2: #d9dfd5; --sp3: #d6d5de; --sp4: #e0d6d0; --wood: #c9bfae; }
 body[data-sky="night"] { --gold: #8d6c22; --gold-ink: #f3ead6; --bar: rgba(160,165,175,0.24); --sp0: #2b343d; --sp1: #36332d; --sp2: #2d352e; --sp3: #31313c; --sp4: #38302d; --wood: #4a4238; }
-.ch-end { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--rule); font: 15px/1.45 var(--ui); user-select: none; -webkit-user-select: none; }
-.ch-end h3 { margin: 0; font: 400 27px/1.2 var(--book); }
-.ch-end p { margin: 6px 0 0; opacity: 0.8; }
+.ch-card { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--rule); font: 15px/1.45 var(--ui); user-select: none; -webkit-user-select: none; }
+.ch-card h3 { margin: 0; font: 400 27px/1.2 var(--book); }
+.ch-card p { margin: 6px 0 0; opacity: 0.8; }
 .gold-bar { height: 6px; margin: 14px 0 4px; border-radius: 6px; background: var(--bar); overflow: hidden; }
 .gold-bar i { display: block; height: 100%; min-width: 6px; border-radius: 6px; background: var(--gold); transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .ch-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 14px; }
 .ch-acts button { min-height: 46px; padding: 0; border: 0; background: none; color: var(--link); font: 500 15px var(--ui); cursor: pointer; }
 .ch-acts .main { padding: 0 20px; border-radius: 99px; background: var(--tab-on); color: #fff; }
 .ch-acts .soft { padding: 0 20px; border-radius: 99px; background: rgba(120,120,130,0.16); color: inherit; }
-.ch-end .undo { min-height: 44px; margin-top: 2px; padding: 0; border: 0; background: none; font: 14px var(--ui); opacity: 0.7; cursor: pointer; }
+.ch-card .undo { min-height: 44px; margin-top: 2px; padding: 0; border: 0; background: none; font: 14px var(--ui); opacity: 0.7; cursor: pointer; }
 .shelf-sum { margin: 0 0 14px; font: 15px/1.45 var(--ui); opacity: 0.8; }
 .shelf-row { display: flex; align-items: flex-end; gap: 2px; height: 98px; margin-bottom: 7px; border-bottom: 5px solid var(--wood); }
 .spine { position: relative; flex: 1 1 0; min-width: 0; padding: 0; border: 0; border-radius: 3px 3px 0 0; overflow: hidden; background: var(--sp); cursor: pointer; box-shadow: inset 1px 0 rgba(255,255,255,0.18), inset -1px 0 rgba(0,0,0,0.12); }
@@ -625,6 +625,36 @@ body[data-sky="night"] { --gold: #8d6c22; --gold-ink: #f3ead6; --bar: rgba(160,1
 .shelf-try button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--link); font: 500 15px var(--ui); cursor: pointer; }
 .find-chapters .read { background: var(--gold); color: var(--gold-ink); }
 .find-chapters .read.here { background: #0b76b8; color: #fff; box-shadow: 0 0 0 3px var(--gold); }
+.part-end { margin-bottom: 30px; padding-bottom: 24px; border-bottom: 1px solid var(--rule); }
+.part-start { margin: 6px 0 12px; font: 500 14px var(--ui); color: var(--link); }
+.part-on { margin: 22px 0 0; }
+.page-content.part-last .ch-end, .page-content.part-last .page-footer { display: none; }
+.shelf-plan { display: block; width: 100%; margin: 0 0 18px; padding: 13px 18px; border: 0; border-radius: 18px; background: rgba(120,120,130,0.13); text-align: left; font: 500 16px/1.4 var(--ui); cursor: pointer; }
+.shelf-plan span { display: block; font-weight: 400; font-size: 14.5px; opacity: 0.8; }
+.find-title + p + .shelf-plan { margin-top: 2px; }
+/* ---- A little each day: your ribbon hangs down the list of chapters ---- */
+#planPanel .leaf-x { z-index: 2; }
+#planBody { position: relative; padding: calc(28px + env(safe-area-inset-top)) 28px calc(40px + env(safe-area-inset-bottom)) 74px; }
+#planBody.choose { padding-left: 28px; }
+#planBody h2 { margin: 0 50px 8px 0; font: 400 38px/1.1 var(--book); }
+#planBody.choose h2 { font: italic 400 32px/1.15 var(--book); }
+.plan-say { margin: 0 0 16px; font: 15px/1.5 var(--ui); opacity: 0.82; }
+.plan-go { min-height: 50px; padding: 0 26px; border: 0; border-radius: 99px; background: var(--tab-on); color: #fff; font: 500 16px var(--ui); cursor: pointer; }
+.plan-mins { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin: 22px 0 6px; font: 500 15px var(--ui); }
+.plan-mins .seg { margin: 0; }
+.plan-mins .seg button { width: 52px; flex: none; }
+.plan-ribbon { position: absolute; left: 28px; top: 0; width: 26px; fill: #a8433f; filter: drop-shadow(1px 3px 3px rgba(0,0,0,0.2)); transition: height 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.plan-ribbon .fold { fill: #81302d; }
+body[data-sky="night"] .plan-ribbon { fill: #83332f; }
+body[data-sky="night"] .plan-ribbon .fold { fill: #612523; }
+.plan-list { margin: 14px 0 0; }
+.plan-ch { display: flex; align-items: baseline; gap: 12px; width: 100%; min-height: 46px; padding: 11px 0 9px; border: 0; border-bottom: 1px solid var(--rule); background: none; text-align: left; font: 19px/1.3 var(--book); cursor: pointer; }
+.plan-ch i { flex: none; width: 26px; font: 400 14px var(--ui); color: var(--link); }
+.plan-ch span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.72; }
+.plan-ch.past span, .plan-ch.now span { opacity: 1; }
+.plan-ch.now span { font-weight: 500; }
+.plan-book { display: block; width: 100%; padding: 13px 0 12px; border: 0; border-bottom: 1px solid var(--rule); background: none; text-align: left; font: 22px/1.25 var(--book); cursor: pointer; }
+.plan-book span { display: block; margin-top: 2px; font: 14.5px/1.4 var(--ui); opacity: 0.78; }
 /* Tap the margins to turn the page */
 .reader-edge { position: absolute; top: 130px; bottom: 0; width: 28px; z-index: 5; cursor: pointer; }
 .reader-edge.left { left: 0; }
@@ -1120,6 +1150,11 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
     <div class="leaf-body" id="shelfBody"></div>
   </div>
 
+  <div class="leaf" id="planPanel" role="dialog" aria-modal="true" aria-label="A little each day">
+    <button class="leaf-x" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+    <div class="leaf-body" id="planBody"></div>
+  </div>
+
   <div class="card-wrap" id="noteCard" role="dialog" aria-modal="true" aria-label="Write a note">
     <div class="paper-card">
       <h2 id="noteRef"></h2>
@@ -1144,7 +1179,7 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.9.1"; // the same number as CACHE_VERSION in sw.js
+const APP_VERSION = "1.10.0"; // the same number as CACHE_VERSION in sw.js
 // Raise this when the app icon changes, together with "?app=" and "?v=" in manifest.json and "?v=" on
 // the icon links above. It is how an iPhone that still has the old icon is recognised.
 const ICON_VERSION = 2;
@@ -1581,6 +1616,7 @@ function onNewsTap() {
 function showIconSteps() {
   loadMarks();
   loadReading();
+  loadPlan();
   rememberIconAsk(false);
   hideNews();
   $("moveBody").innerHTML = `<img class="icon-new" src="icon-192.png?v=2" width="64" height="64" alt="The new icon"><h2>Get the new icon</h2><p>An iPhone keeps the old icon until you add Tap N Pray again. Your verses are saved inside this old one, so copy them first.</p><ol class="icon-steps"><li>Copy your verses, notes, reading and streak.<button type="button" id="iconCopy">Copy my things</button></li><li>Open <b>tapnpray.com</b> in Safari. Tap <b>Share</b>, then <b>Add to Home Screen</b>.</li><li>Open the new icon. In the menu choose <b>Verses I have kept</b>, then <b>Add from a link</b>, and paste.</li><li>See your things there? Now you can remove the old icon.</li></ol><div class="card-acts"><button type="button" class="left" id="iconNever">Don’t show again</button><button type="button" data-close>Close</button></div>`;
@@ -2060,6 +2096,15 @@ const HELP_CONTENT_HTML = `
       <li><b>Any order:</b> there's no schedule, so you can't fall behind. The line under today's verse suggests a chapter whenever you'd like a little more.</li>
       <li><b>See it:</b> choose <b>My Bible</b> in the menu. Each book on the shelf fills with gold as you go.</li>
       <li><b>Changed your mind?</b> Tap <b>Not read yet</b> at the end of a chapter.</li>
+    </ul></div>
+  </details>
+  <details class="htp-acc">
+    <summary>How do I read a book a little at a time?</summary>
+    <div class="htp-acc-body"><ul>
+      <li>Open <b>My Bible</b> in the menu, tap <b>A little each day</b>, and pick a book and 3, 5 or 10 minutes.</li>
+      <li>The line under today's verse then takes you to your next reading. Each one ends where the story pauses, and your red ribbon keeps the place.</li>
+      <li>To listen instead, tap <b>Listen</b> at the foot of the page. It reads just that day's part.</li>
+      <li>There are no dates. Miss a day or a month, and your place waits. Tap any chapter in the list to move it.</li>
     </ul></div>
   </details>
   <details class="htp-acc">
@@ -2587,6 +2632,7 @@ function goToPassage(ref) {
   if (readerSpeaking) stopReaderSpeech();
   if (turn) return;
   closePanel(); closeTrays();
+  partSession = null; // going somewhere else
   readerState.currentIndex = idx;
   readerState.highlightVerse = m[3] || null;
   renderChapterInto(pageFlipEl, idx, readerState.highlightVerse);
@@ -2629,6 +2675,7 @@ function packMarks() {
     h: Object.entries(marks.hl).map(([r, h]) => [short(r), t(h.t), h.r.flat()]),
     n: Object.entries(marks.note).map(([r, n]) => [short(r), t(n.t), n.x]),
     r: marks.ribbon,
+    p: [plan.mins, plan.book ? BOOKS.indexOf(plan.book) : -1, ...Object.entries(plan.places).flatMap(([b, [c, v]]) => [BOOKS.indexOf(b), c, v])],
     s: [parseInt(localStorage.getItem("streak"), 10) || 1, localStorage.getItem("lastVisit") || ""],
     c: BOOKS.map((b, i) => [i, Object.keys(reading).map(splitChapter).filter(c => c.book === b).map(c => c.chapter)]).filter(e => e[1].length)
   };
@@ -2649,7 +2696,7 @@ function unpackMarks(packed) {
   try {
     const bin = atob(packed.replace(/-/g, "+").replace(/_/g, "/"));
     const data = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
-    const out = { fav: {}, hl: {}, note: {}, ribbon: null, read: [], streak: streakFromLink(data.s) };
+    const out = { fav: {}, hl: {}, note: {}, ribbon: null, read: [], plan: null, streak: streakFromLink(data.s) };
     const long = s => { const [b, c, v] = String(s).split("."); const ref = `${BOOKS[b]} ${Number(c)}:${Number(v)}`; return verseText(ref) ? ref : null; };
     const at = s => { const n = parseInt(s, 36); return n > 0 && n < 1e11 ? Math.min(n, nowSec()) : nowSec(); };
     const list = x => Array.isArray(x) ? x.slice(0, 5000).filter(Array.isArray) : [];
@@ -2663,17 +2710,24 @@ function unpackMarks(packed) {
     });
     list(data.n).forEach(e => { const r = long(e[0]); if (r && typeof e[2] === "string" && e[2].trim()) out.note[r] = { t: at(e[1]), x: e[2].trim().slice(0, 400) }; });
     list(data.c).forEach(e => { if (Array.isArray(e[1])) e[1].slice(0, 200).forEach(n => { const k = `${BOOKS[e[0]]} ${Number(n)}`; if (isChapter(k)) out.read.push(k); }); });
+    const p = Array.isArray(data.p) && data.p.length > 2 && data.p.length < 220 && data.p.every(Number.isInteger) ? data.p : null;
+    if (p) {
+      const places = {};
+      for (let i = 2; i + 2 < p.length; i += 3) if (verseText(`${BOOKS[p[i]]} ${p[i + 1]}:${p[i + 2]}`)) places[BOOKS[p[i]]] = [p[i + 1], p[i + 2]];
+      if (Object.keys(places).length) out.plan = { mins: PLAN_MINS.includes(p[0]) ? p[0] : 3, book: places[BOOKS[p[1]]] ? BOOKS[p[1]] : null, places };
+    }
     if (typeof data.r === "string" && verseText(data.r + ":1")) out.ribbon = data.r;
     return out;
   } catch (e) { return null; }
 }
 // "4 kept verses and 12 chapters read"
-function movingText(v, c) {
-  return [v ? (v === 1 ? "1 kept verse" : `${v} kept verses`) : "", c ? `${chaptersText(c)} read` : ""].filter(Boolean).join(" and ");
+function movingText(v, c, p) {
+  const list = [v ? (v === 1 ? "1 kept verse" : `${v} kept verses`) : "", c ? `${chaptersText(c)} read` : "", p ? "your place in a book" : ""].filter(Boolean);
+  return list.length > 2 ? `${list[0]}, ${list[1]} and ${list[2]}` : list.join(" and ");
 }
 function showMoveOut() {
   const notes = Object.keys(marks.note).length;
-  $("moveBody").innerHTML = `<h2>Copy to another phone</h2><p>This makes a link with ${movingText(keptRefs().length, Object.keys(reading).length)} inside it. Send it to yourself and open it on the other phone.</p>${notes ? "<p>Your notes are in the link too, so anyone you send it to can read them.</p>" : ""}<div class="card-acts"><button type="button" data-close>Cancel</button><button type="button" class="main" id="moveSend">Send link</button></div>`;
+  $("moveBody").innerHTML = `<h2>Copy to another phone</h2><p>This makes a link with ${movingText(keptRefs().length, Object.keys(reading).length, Object.keys(plan.places).length)} inside it. Send it to yourself and open it on the other phone.</p>${notes ? "<p>Your notes are in the link too, so anyone you send it to can read them.</p>" : ""}<div class="card-acts"><button type="button" data-close>Cancel</button><button type="button" class="main" id="moveSend">Send link</button></div>`;
   openPanel($("moveCard"));
   $("moveSend").onclick = () => { sendLink(`${siteBase()}#kept=${packMarks()}`, "My Tap N Pray verses"); closePanel(); };
 }
@@ -2690,18 +2744,26 @@ async function offerMarks(packed) {
   const got = unpackMarks(packed);
   const n = got ? new Set([...Object.keys(got.fav), ...Object.keys(got.hl), ...Object.keys(got.note)]).size : 0;
   const chapters = got ? new Set(got.read).size : 0;
-  if (!n && !chapters && !(got && got.streak)) { showToast("There is nothing to add in that link."); return; }
-  $("moveBody").innerHTML = `<h2>Add ${movingText(n, chapters) || "your streak"}?</h2><p>${got.streak ? `Your ${got.streak}-day streak comes along too. ` : ""}This joins what is already kept here. Nothing is removed.</p><div class="card-acts"><button type="button" data-close>Not now</button><button type="button" class="main" id="moveAdd">Add</button></div>`;
+  const places = got && got.plan ? Object.keys(got.plan.places).length : 0;
+  if (!n && !chapters && !places && !(got && got.streak)) { showToast("There is nothing to add in that link."); return; }
+  $("moveBody").innerHTML = `<h2>Add ${movingText(n, chapters, places) || "your streak"}?</h2><p>${got.streak ? `Your ${got.streak}-day streak comes along too. ` : ""}This joins what is already kept here. Nothing is removed.</p><div class="card-acts"><button type="button" data-close>Not now</button><button type="button" class="main" id="moveAdd">Add</button></div>`;
   openPanel($("moveCard"), $("moveAdd"));
-  $("moveAdd").onclick = () => {
+  $("moveAdd").onclick = async () => {
+    if (places && !(await readyPlan())) return;
     loadMarks();
     Object.entries(got.fav).forEach(([r, t]) => { marks.fav[r] = Math.max(t, marks.fav[r] || 0); });
     for (const kind of ["hl", "note"]) Object.entries(got[kind]).forEach(([r, e]) => { if (!marks[kind][r] || marks[kind][r].t < e.t) marks[kind][r] = e; });
     if (!marks.ribbon) marks.ribbon = got.ribbon;
     loadReading();
     got.read.forEach(k => { if (!reading[k]) reading[k] = 1; }); // the link doesn't say when
+    if (places) {
+      loadPlan();
+      plan.places = { ...got.plan.places, ...plan.places }; // a place already kept here wins
+      if (!plan.book && got.plan.book) { plan.book = got.plan.book; plan.mins = got.plan.mins; findPart(); }
+      savePlan();
+    }
     if (got.streak) { try { localStorage.setItem("streak", got.streak); } catch (e) {} $("streakNumber").innerText = got.streak; }
-    if (saveMarks() && saveReading()) showToast(`Added ${movingText(n, chapters) || "your streak"}`);
+    if (saveMarks() && saveReading()) showToast(`Added ${movingText(n, chapters, places) || "your streak"}`);
     repaintPage();
     paintReading();
     if (n) showKept(); else showShelf();
@@ -2782,7 +2844,7 @@ function fillChapter(key, how) {
   paintReading(key);
   if (typeof trackAppEvent === "function") trackAppEvent("chapter_read", { how });
   const card = shownEndCard(key);
-  if (how === "heard" && card) card.scrollIntoView({ block: "center", behavior: "smooth" });
+  if (how === "heard" && card) centerOnPage(card);
   else if (!card || card.getBoundingClientRect().top > window.innerHeight - 140) showToast(`${chapterName(key)} is filled in`);
 }
 function emptyChapter(key) {
@@ -2796,6 +2858,7 @@ function paintReading(justFilled) {
   paintPlanLine();
   $("shelfState").textContent = Object.keys(reading).length ? chaptersText(Object.keys(reading).length) : "";
   if (bibleReaderEl.classList.contains("up")) document.querySelectorAll(".paper-page .ch-end").forEach(el => { el.outerHTML = chapterEndHTML(el.dataset.chapter, el.dataset.chapter === justFilled); });
+  decorateParts();
   const bar = justFilled && shownEndCard(justFilled) && shownEndCard(justFilled).querySelector(".gold-bar i");
   if (bar) { void bar.offsetWidth; bar.style.width = bar.dataset.to; } // the gold grows by one chapter
   if (openPanelEl === $("shelfPanel")) renderShelf();
@@ -2805,7 +2868,7 @@ function paintReading(justFilled) {
 const shownEndCard = key => bibleReaderEl.classList.contains("up") ? pageFlipEl.querySelector(`.ch-end[data-chapter="${key}"]`) : null;
 function chapterEndHTML(key, fresh) {
   const { book } = splitChapter(key), total = chapterCount(book), n = readInBook(book), next = chapterAfter(key);
-  const open = `<div class="ch-end" data-chapter="${key}">`;
+  const open = `<div class="ch-card ch-end" data-chapter="${key}">`;
   const onward = next ? `<button type="button" data-act="next">${chapterName(next)}, ${chapterMinutes(next)} min</button>` : "";
   if (!reading[key]) return `${open}<div class="ch-acts" style="margin-top:0"><button type="button" class="soft" data-act="fill">I’ve read this chapter</button>${onward}</div></div>`;
   const pct = k => `${(100 * k / total).toFixed(2)}%`;
@@ -2817,7 +2880,7 @@ function chapterEndHTML(key, fresh) {
 }
 function endCardAction(btn) {
   const key = btn.closest(".ch-end").dataset.chapter, act = btn.dataset.act;
-  if (act === "fill") fillChapter(key, "marked");
+  if (act === "fill") { fillChapter(key, "marked"); partChapterRead(key); }
   else if (act === "empty") emptyChapter(key);
   else if (act === "shelf") showShelf();
   else if (act === "next") tapFlip(1);
@@ -2836,7 +2899,6 @@ function watchPage() {
     watch.key = key; watch.seen = new Set(); watch.secs = 0; watch.total = rows.length;
     watch.need = rows.reduce((n, r) => n + verseText(r.dataset.ref).split(" ").length, 0) / READ_PACE * 60;
   }
-  if (reading[key]) return false;
   const foot = window.innerHeight - 60;
   rows.forEach(r => { if (watch.seen.has(r.dataset.ref)) return; const b = r.getBoundingClientRect(); if (b.top < foot - 20 && b.bottom > 60) watch.seen.add(r.dataset.ref); });
   return true;
@@ -2846,27 +2908,34 @@ function initReadingWatch() {
   setInterval(() => {
     if (!watchPage()) return;
     watch.secs++;
-    if (watch.total && watch.seen.size >= watch.total && watch.secs >= watch.need) fillChapter(watch.key, "read");
+    watchPart();
+    if (!reading[watch.key] && watch.total && watch.seen.size >= watch.total && watch.secs >= watch.need) fillChapter(watch.key, "read");
   }, 1000);
 }
 // Called when read-aloud gets to its own end (not when it is stopped). One verse on its own doesn't count.
 function heardItems(items) {
+  if (partHeard(items)) return;
   const last = parseRef(items[items.length - 1].ref), key = `${last.book} ${last.chapter}`;
   if (items.length === Object.keys(rawBible[translation][last.book][last.chapter]).length) fillChapter(key, "heard");
 }
 
 /* ---- The line on the home screen ----
    First the chapter around the verse. Once that is filled in, the next chapter on from the last one read. */
+const isToday = t => !!t && new Date(t * 1000).toDateString() === new Date().toDateString();
 function planNext() {
   const v = parseRef(currentKey);
   if (!v) return null;
+  const part = plan.book && plan.part, partToday = part && isToday(plan.done);
+  const partLine = sub => ({ part: true, title: `${part.n === 1 && !partStarted() ? "Begin" : "Read on in"} ${bookLabel(plan.book)}`, sub: `${inMinutes(part.min)}${sub}` });
+  if (part && !partToday) return partLine(part.n === 1 && !partStarted() ? ", a little each day" : ", from where you stopped");
   const around = `${v.book} ${v.chapter}`;
   if (!reading[around]) return { key: around, title: `Read all of ${chapterName(around)}`, sub: `${inMinutes(chapterMinutes(around))}, around ${currentKey === dailyKey ? "today’s" : "this"} verse` };
+  if (part) return partLine(" more, if you’d like");
   const last = Object.keys(reading).sort((a, b) => reading[b] - reading[a] || (b === around) - (a === around))[0];
   let next = chapterAfter(last);
   while (next && reading[next]) next = chapterAfter(next);
   if (!next) return { key: null, title: "See my Bible", sub: `${chaptersText(Object.keys(reading).length)} so far` };
-  const today = new Date(reading[last] * 1000).toDateString() === new Date().toDateString();
+  const today = isToday(reading[last]);
   return { key: next, title: `Read on to ${chapterName(next)}`, sub: today ? `${inMinutes(chapterMinutes(next))} more, if you’d like` : `${inMinutes(chapterMinutes(next))}, from where you stopped` };
 }
 function paintPlanLine() {
@@ -2894,6 +2963,7 @@ function renderShelf() {
     const b = shelfBook, total = chapterCount(b), n = readInBook(b);
     const here = bibleReaderEl.classList.contains("up") ? readerState.chapters[readerState.currentIndex] : {};
     body.innerHTML = `<button type="button" class="find-back" data-shelf="all"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>All books</button><div class="find-title">${bookLabel(b)}</div><p>${n} of ${chaptersText(total)} read</p>` +
+      `<button type="button" class="shelf-plan" data-plan="${b}">${plan.book === b ? `Your reading, ${plan.part.n} of ${plan.part.of}` : `Read ${bookLabel(b)} a little each day`}<span>${plan.book === b ? `Next is ${partName()}` : "3, 5 or 10 minutes at a time"}</span></button>` +
       `<div class="gold-bar" style="margin:0 0 18px">${n ? `<i style="width:${100 * n / total}%"></i>` : ""}</div><div class="find-chapters">` +
       Array.from({ length: total }, (_, i) => { const k = `${b} ${i + 1}`; return `<button type="button" data-chapter="${k}" class="${reading[k] ? "read" : ""}${here.book === b && Number(here.chapter) === i + 1 ? " here" : ""}" aria-label="${bookLabel(b)} ${i + 1}, ${reading[k] ? "read" : inMinutes(chapterMinutes(k))}">${i + 1}</button>`; }).join("") + `</div>`;
     return;
@@ -2906,9 +2976,9 @@ function renderShelf() {
   }).join("") + `</div>`).join("");
   const tries = SHORT_BOOKS.filter(b => readInBook(b) < chapterCount(b)).slice(0, 3);
   const bookMinutes = b => [...MINUTES[b]].reduce((n, d) => n + parseInt(d, 36), 0);
-  body.innerHTML = `<p class="shelf-sum">${count ? `${chaptersText(count)} so far.${done ? ` ${done === 1 ? "1 book" : `${done} books`} finished.` : ""}` : "Every chapter you read or hear turns gold, in any order. There’s no schedule, so you can’t fall behind."}</p>${shelves}` +
+  body.innerHTML = `<p class="shelf-sum">${count ? `${chaptersText(count)} so far.${done ? ` ${done === 1 ? "1 book" : `${done} books`} finished.` : ""}` : "Every chapter you read or hear turns gold, in any order. There’s no schedule, so you can’t fall behind."}</p><button type="button" class="shelf-plan" data-plan="">A little each day<span>${plan.book ? `${bookLabel(plan.book)}, reading ${plan.part.n} of ${plan.part.of}` : "Pick a book and read 3, 5 or 10 minutes at a time"}</span></button>${shelves}` +
     (tries.length ? `<div class="shelf-try">Short books to try<div>${tries.map(b => `<button type="button" data-book="${b}">${b}, ${bookMinutes(b)} min</button>`).join("")}</div></div>` : "") +
-    `<div class="kept-foot"><p>Kept on this device, in this browser only.</p><div>${count ? `<button type="button" data-shelf="out">Copy to another phone</button>` : ""}<button type="button" data-shelf="in">Add from a link</button></div></div>`;
+    `<div class="kept-foot"><p>Kept on this device, in this browser only.</p><div>${count || Object.keys(plan.places).length ? `<button type="button" data-shelf="out">Copy to another phone</button>` : ""}<button type="button" data-shelf="in">Add from a link</button></div></div>`;
 }
 // Opens a chapter from its first verse, whether or not the Bible is already open.
 function goToChapter(key) {
@@ -2919,20 +2989,318 @@ function goToChapter(key) {
 function initShelf() {
   $("newsLine").addEventListener("click", onNewsTap);
   $("shelfBtn").addEventListener("click", () => { setMenuOpen(false); showShelf(); });
-  $("planLine").addEventListener("click", () => { const p = planNext(); if (!p) return; if (p.key) goToChapter(p.key); else showShelf(); });
+  $("planLine").addEventListener("click", () => { const p = planNext(); if (!p) return; if (p.part) openPart(); else if (p.key) goToChapter(p.key); else showShelf(); });
   $("shelfBody").addEventListener("click", e => {
     const b = e.target.closest("button");
     if (!b) return;
     const d = b.dataset;
     if (d.chapter) goToChapter(d.chapter);
+    else if (d.plan != null) { if (d.plan && d.plan !== plan.book) choosePlanBook(d.plan); else showPlan(); }
     else if (d.book && chapterCount(d.book) === 1) goToChapter(`${d.book} 1`);
     else if (d.book) { shelfBook = d.book; renderShelf(); $("shelfBody").scrollTop = 0; $("shelfBody").querySelector(".find-back").focus({ preventScroll: true }); }
     else if (d.shelf === "all") { const was = shelfBook; shelfBook = null; renderShelf(); const s = $("shelfBody").querySelector(`.spine[data-book="${was}"]`); if (s) s.focus(); }
     else if (d.shelf === "out") showMoveOut();
     else if (d.shelf === "in") showMoveIn();
   });
+  initPlan();
   initReadingWatch();
   paintReading();
+}
+
+/* =========================
+   A LITTLE EACH DAY: one book, a few minutes at a time
+   Saved in this browser only (localStorage "myPlan"). The book is divided into parts of about
+   3, 5 or 10 minutes that end where the story pauses: at the end of a chapter, or where the
+   King James text starts a new paragraph (BIBLE/KJV/breaks.json). There are no dates; your
+   place simply waits. plan.places remembers the next verse to read in every book you've begun.
+========================= */
+const PLAN_KEY = "myPlan";
+const PLAN_MINS = [3, 5, 10];
+let plan = { book: null, mins: 3, places: {}, part: null, done: 0, count: 0, ribbon: null };
+let partSession = null; // while a part is open: { ends: [parts finished since it was opened] }
+function loadPlan() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PLAN_KEY) || "{}"), places = {};
+    Object.entries(p.places || {}).forEach(([b, at]) => { if (Array.isArray(at) && isChapter(`${b} ${at[0]}`) && at[1] >= 1) places[b] = [Number(at[0]), Number(at[1])]; });
+    const ok = places[p.book] && p.part && Array.isArray(p.part.to) && p.part.n > 0;
+    plan = { book: ok ? p.book : null, mins: PLAN_MINS.includes(p.mins) ? p.mins : 3, places, part: ok ? p.part : null, done: Number(p.done) || 0, count: Number(p.count) || 0, ribbon: p.ribbon || null };
+  } catch (e) { /* unreadable or blocked: keep what is in memory */ }
+}
+function savePlan() {
+  try { localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); }
+  catch (e) { showToast("This browser won't let me save that."); return false; }
+  askToPersist();
+  return true;
+}
+loadPlan();
+window.addEventListener("storage", e => { if (e.key === PLAN_KEY) { loadPlan(); paintReading(); } });
+const partStarted = () => { const at = plan.places[plan.book]; return !!at && (at[0] > 1 || at[1] > 1); };
+
+let breaks = null;
+async function readyPlan() {
+  if (!(await readyBible())) return false;
+  if (!breaks) breaks = await fetch("/BIBLE/KJV/breaks.json").then(r => (r.ok ? r.json() : null)).catch(() => null);
+  return true; // without the list, parts still end at chapters and sentences
+}
+
+/* ---- Dividing a book ---- */
+const partsCache = {};
+function bookVerses(book) {
+  const out = [], data = rawBible[translation][book], marked = (breaks && breaks[book]) || {};
+  Object.keys(data).forEach(c => {
+    const vs = Object.keys(data[c]), starts = new Set(marked[c] || []);
+    vs.forEach((v, i) => {
+      const text = data[c][v];
+      // How good a place this is to stop: 0 the chapter ends, a little worse for a paragraph, worse for a sentence, never mid-sentence.
+      const stop = i === vs.length - 1 ? 0 : starts.has(Number(v) + 1) ? 0.06 : /[.?!][)'"’”]*\s*$/.test(text) ? 0.35 : null;
+      out.push({ c: Number(c), v: Number(v), words: text.split(" ").length, stop });
+    });
+  });
+  return out;
+}
+// Chooses the stops that keep every part near the length asked for.
+function planParts(book, mins) {
+  const id = `${book}|${mins}|${breaks ? 1 : 0}`;
+  if (partsCache[id]) return partsCache[id];
+  const vs = bookVerses(book), n = vs.length, target = mins * 180;
+  const sum = [0]; vs.forEach((x, i) => sum.push(sum[i] + x.words));
+  const best = new Array(n + 1).fill(Infinity), from = new Array(n + 1).fill(0);
+  best[0] = 0;
+  for (let j = 1; j <= n; j++) {
+    if (vs[j - 1].stop == null && j < n) continue;
+    for (let i = j - 1; i >= 0; i--) {
+      const size = (sum[j] - sum[i]) / target;
+      if (size > 3 && i < j - 1) break;
+      if (best[i] === Infinity) continue;
+      const cost = best[i] + (size - 1) ** 2 + (j < n ? vs[j - 1].stop : 0);
+      if (cost < best[j]) { best[j] = cost; from[j] = i; }
+    }
+  }
+  const parts = [];
+  for (let j = n; j > 0; j = from[j]) parts.unshift({ from: [vs[from[j]].c, vs[from[j]].v], to: [vs[j - 1].c, vs[j - 1].v], words: sum[j] - sum[from[j]] });
+  return (partsCache[id] = parts);
+}
+const before = (a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
+const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+function wordsBetween(book, a, b) {
+  return bookVerses(book).reduce((n, x) => n + (before([x.c, x.v], a) || before(b, [x.c, x.v]) ? 0 : x.words), 0);
+}
+// Works out the part that starts at your place. Needs the Bible loaded.
+function findPart() {
+  const at = plan.places[plan.book], parts = planParts(plan.book, plan.mins);
+  let i = parts.findIndex(p => !before(p.to, at));
+  if (i < 0) i = parts.length - 1;
+  let words = wordsBetween(plan.book, at, parts[i].to);
+  if (words < plan.mins * 90 && !same(at, parts[i].from) && parts[i + 1]) { i++; words += parts[i].words; } // only a scrap left: read on
+  plan.part = { to: parts[i].to, n: i + 1, of: parts.length, min: Math.max(1, Math.round(words / 180)) };
+}
+// "Mark 4:21–41", or "Mark 4" for whole chapters
+function partName() {
+  const [c, v] = plan.places[plan.book], [c2, v2] = plan.part.to, b = plan.book;
+  const last = ch => rawBible[translation] ? Object.keys(rawBible[translation][b][ch]).length : 0;
+  const whole = v === 1 && v2 === last(c2);
+  if (c === c2) return whole ? chapterName(`${b} ${c}`) : `${b} ${c}:${v}${v2 > v ? `–${v2}` : ""}`;
+  return whole ? `${bookLabel(b)} ${c}–${c2}` : `${b} ${c}${v > 1 ? `:${v}` : ""} to ${c2}${v2 === last(c2) ? "" : `:${v2}`}`;
+}
+
+/* ---- Moving your place ---- */
+function movePlanRibbon() {
+  // Your red ribbon follows the plan, unless you have put it somewhere else yourself.
+  if (marks.ribbon && marks.ribbon !== plan.ribbon) return;
+  const at = plan.places[plan.book];
+  plan.ribbon = marks.ribbon = at ? `${plan.book} ${at[0]}` : null;
+  saveMarks();
+  const here = readerState.chapters[readerState.currentIndex], btn = pageFlipEl.querySelector(".ribbon.mine");
+  if (btn && here) btn.setAttribute("aria-pressed", marks.ribbon === `${here.book} ${here.chapter}` ? "true" : "false");
+}
+// Everything up to and including [c, v] has been read.
+function readTo(c, v, how) {
+  const book = plan.book, lastVerse = Object.keys(rawBible[translation][book][c]).length, endsPart = same([c, v], plan.part.to);
+  const endsBook = c === chapterCount(book) && v === lastVerse;
+  const done = { book, to: [c, v], n: plan.part.n, of: plan.part.of };
+  if (endsPart) {
+    plan.count = isToday(plan.done) ? plan.count + 1 : 1;
+    plan.done = nowSec();
+    done.count = plan.count;
+    if (partSession) partSession.ends.push(done);
+    if (typeof trackAppEvent === "function") trackAppEvent("plan_part_done", { how, mins: plan.mins });
+  }
+  if (endsBook) { delete plan.places[book]; movePlanRibbon(); plan.book = plan.part = null; }
+  else {
+    plan.places[book] = v === lastVerse ? [c + 1, 1] : [c, v + 1];
+    if (endsPart) findPart();
+    movePlanRibbon();
+  }
+  partWatch.at = "";
+  savePlan();
+  if (v === lastVerse && !reading[`${book} ${c}`]) fillChapter(`${book} ${c}`, how); else paintReading();
+}
+// What is left of the current part on the page being shown: { from, to } verse numbers, or null.
+function partHere() {
+  if (!partSession || !plan.book) return null;
+  const here = readerState.chapters[readerState.currentIndex], [c, v] = plan.places[plan.book];
+  if (!here || here.book !== plan.book || Number(here.chapter) !== c) return null;
+  return { c, from: v, to: plan.part.to[0] === c ? plan.part.to[1] : Object.keys(rawBible[translation][plan.book][c]).length };
+}
+const partWatch = { at: "", secs: 0, need: 0 };
+// Runs every second while a page is showing: moves your place on once this stretch has been read.
+function watchPart() {
+  const p = partHere();
+  if (!p) return;
+  const at = `${plan.book} ${p.c}:${p.from}-${p.to}`;
+  if (partWatch.at !== at) { partWatch.at = at; partWatch.secs = 0; partWatch.need = wordsBetween(plan.book, [p.c, p.from], [p.c, p.to]) / READ_PACE * 60; }
+  partWatch.secs++;
+  if (partWatch.secs < partWatch.need) return;
+  for (let v = p.from; v <= p.to; v++) if (!watch.seen.has(`${plan.book} ${p.c}:${v}`)) return;
+  readTo(p.c, p.to, "read");
+}
+function partChapterRead(key) { // "I've read this chapter", partway through a longer part
+  const p = partHere();
+  if (p && key === `${plan.book} ${p.c}`) readTo(p.c, p.to, "marked");
+}
+// Listening reached the end of this stretch. If the part goes on to another chapter, so does the voice.
+function partHeard(items) {
+  const p = partHere();
+  if (!p || items.length < 2 || Number(items[items.length - 1].verseNum) !== p.to) return false;
+  const more = !same([p.c, p.to], plan.part.to);
+  readTo(p.c, p.to, "heard");
+  if (more) { tapFlip(1); setTimeout(() => { if (partHere() && !readerState.isAnimating && !readerSpeaking) readerReadAloud(); }, 1100); }
+  else { const card = [...pageFlipEl.querySelectorAll(".part-end")].pop(); if (card) centerOnPage(card); }
+  return true;
+}
+
+/* ---- On the page ---- */
+// Adds the "today's reading" line above the first verse, and the resting place after the last.
+function decorateParts(pageEl, idx) {
+  if (!pageEl) { pageEl = pageFlipEl; idx = readerState.currentIndex; }
+  const content = pageEl.querySelector(".page-content"), here = readerState.chapters[idx];
+  content.querySelectorAll(".part-end, .part-start").forEach(el => el.remove());
+  content.classList.remove("part-last");
+  if (!partSession || !here) return;
+  const put = (v, html, where) => { const row = content.querySelector(`.verse-row[data-ref="${here.book} ${here.chapter}:${v}"]`); if (row) row.insertAdjacentHTML(where, html); return row; };
+  const c = Number(here.chapter), cards = partSession.ends.filter(e => e.book === here.book && e.to[0] === c);
+  const mine = plan.book === here.book && plan.part;
+  if (mine && plan.places[plan.book][0] === c) put(plan.places[plan.book][1], `<div class="part-start">${isToday(plan.done) ? "Next reading" : "Today’s reading"}, ${plan.part.min} min</div>`, "beforebegin");
+  const end = content.querySelector(".ch-end");
+  if (mine && end && plan.places[plan.book][0] === c && plan.part.to[0] > c) end.insertAdjacentHTML("beforebegin", `<div class="part-start part-on">This reading goes on to ${plan.book} ${plan.part.to[0]}:${plan.part.to[1]}. Turn the page.</div>`);
+  const all = cards.concat(mine && plan.part.to[0] === c ? [{ ...plan.part, book: plan.book, open: true }] : []);
+  all.forEach((e, i) => {
+    const row = put(e.to[1], partEndHTML(e, i === all.length - 1 || !all[i + 1].open), "afterend");
+    if (row && !content.querySelector(`.verse-row[data-ref="${here.book} ${c}:${e.to[1] + 1}"]`)) { content.classList.add("part-last"); row.nextElementSibling.style.borderBottom = 0; }
+  });
+}
+function partEndHTML(e) {
+  const count = e.open ? (isToday(plan.done) ? plan.count + 1 : 1) : e.count, over = e.n === e.of;
+  const title = over ? `You’ve finished ${bookLabel(e.book)}` : count > 1 ? `That’s ${count} readings today` : "That’s today’s reading";
+  const say = over ? "Every chapter is gold on your shelf. Well done." : `${e.n} of ${e.of} in ${bookLabel(e.book)}. Your ribbon will hold the place.`;
+  const nextMin = e.open ? null : plan.part && plan.part.min;
+  return `<div class="ch-card part-end"><h3>${title}</h3><p>${say}</p><div class="gold-bar"><i style="width:${(100 * (e.open ? e.n - 1 : e.n) / e.of).toFixed(2)}%"></i></div><div class="ch-acts">` +
+    (over ? `<button type="button" class="main" data-part="shelf">See my Bible</button><button type="button" data-part="choose">Choose another book</button>`
+      : `<button type="button" class="main" data-part="done">Done for today</button><button type="button" data-part="more">Keep going${nextMin ? `, ${nextMin} min` : ""}</button>`) + `</div></div>`;
+}
+function partAction(act) {
+  const p = partHere();
+  // A button on a card that hasn't been filled in by reading counts as saying "I've read it".
+  const open = p && same([p.c, p.to], plan.part.to);
+  const card = act.card, cards = [...pageFlipEl.querySelectorAll(".part-end")];
+  if (open && cards.indexOf(card) === cards.length - 1) readTo(p.c, p.to, "marked");
+  if (act.name === "done") closeBibleReader();
+  else if (act.name === "shelf") showShelf();
+  else if (act.name === "choose") showPlan(true);
+  else if (partHere()) scrollToPart(true);
+  else if (plan.book) { const here = readerState.chapters[readerState.currentIndex]; if (chapterAfter(`${here.book} ${here.chapter}`) === `${plan.book} ${plan.places[plan.book][0]}`) tapFlip(1); else openPart(); }
+}
+function scrollToPart(smooth) {
+  const line = pageFlipEl.querySelector(".part-start"), content = pageFlipEl.querySelector(".page-content");
+  if (!line) return;
+  scrollingByCode = true;
+  const first = partHere() && partHere().from === 1;
+  content.scrollTo({ top: first ? 0 : line.offsetTop - content.querySelector(".chapter-heading").offsetHeight - 4, behavior: smooth && !prefersReducedMotion ? "smooth" : "auto" });
+  setTimeout(() => { scrollingByCode = false; }, smooth ? 900 : 120);
+}
+async function openPart() {
+  if (!plan.book || !(await readyPlan())) return;
+  loadPlan();
+  if (!plan.book) return;
+  findPart(); savePlan();
+  closePanel();
+  const ref = `${plan.book} ${plan.places[plan.book][0]}:1`;
+  await openBibleReader(ref, true);
+  partSession = { ends: [] };
+  decorateParts();
+  scrollToPart(false);
+  // Lines move if the typeface arrives late.
+  const content = pageFlipEl.querySelector(".page-content"), put = content.scrollTop;
+  document.fonts.load('400 20px "EB Garamond"').catch(() => {}).then(() => requestAnimationFrame(() => { if (Math.abs(content.scrollTop - put) < 2) scrollToPart(false); }));
+}
+
+/* ---- Choosing a book, and your place in it ---- */
+const PLAN_BOOKS = [["Mark", "The life of Jesus, told quickly"], ["John", "Who Jesus is, and why he came"], ["Philippians", "Joy in hard times"], ["Psalm", "Prayers and songs for every kind of day"], ["Proverbs", "Wisdom for ordinary life"], ["Genesis", "How it all began"], ["Ruth", "A short story of loyalty and kindness"], ["James", "Faith you can see"]];
+const bookWork = b => [...MINUTES[b]].reduce((n, d) => n + parseInt(d, 36), 0);
+async function choosePlanBook(book) {
+  if (!(await readyPlan())) return;
+  plan.book = book;
+  if (!plan.places[book]) plan.places[book] = [1, 1];
+  findPart(); movePlanRibbon(); savePlan(); paintReading();
+  if (typeof trackAppEvent === "function") trackAppEvent("plan_chosen", { book, mins: plan.mins });
+  showPlan();
+}
+async function showPlan(choose) {
+  if (plan.book && !(await readyPlan())) return;
+  if (readerSpeaking) stopReaderSpeech();
+  closeTrays(); if (penOn) closePens();
+  $("toast").classList.remove("show"); // "Opening the Bible..." is done
+  openPanel($("planPanel"));
+  renderPlan(choose || !plan.book);
+  $("planBody").scrollTop = 0;
+}
+function renderPlan(choose) {
+  const body = $("planBody");
+  body.classList.toggle("choose", !!choose);
+  if (choose) {
+    const place = b => plan.places[b] && b !== plan.book ? `You stopped at chapter ${plan.places[b][0]}. ` : "";
+    body.innerHTML = `<h2>A little each day</h2><p class="plan-say">Pick a book and read a few minutes at a time. There are no dates, so you can’t fall behind.</p>` +
+      PLAN_BOOKS.map(([b, say]) => `<button type="button" class="plan-book" data-pick="${b}">${bookLabel(b)}<span>${place(b)}${say}. ${bookWork(b) < 60 ? `${bookWork(b)} minutes` : `About ${Math.round(bookWork(b) / 30) / 2} hours`}.</span></button>`).join("") +
+      `<div class="find-group">Or any other book</div><div class="find-books">${BOOKS.filter(b => !PLAN_BOOKS.some(p => p[0] === b)).map(b => `<button type="button" class="find-book" data-pick="${b}">${bookLabel(b)}</button>`).join("")}</div>`;
+    return;
+  }
+  const b = plan.book, [c] = plan.places[b], { n, of, min } = plan.part, data = rawBible[translation][b];
+  const firstWords = ch => { const w = data[ch]["1"].replace(/^[(\s]+/, "").split(" "); return escapeHtml(w.slice(0, 9).join(" ").replace(/[,;:.]$/, "")) + (w.length > 9 ? "…" : ""); };
+  body.innerHTML = `<svg class="plan-ribbon" aria-hidden="true" preserveAspectRatio="none"><path/><path class="fold"/></svg><h2>${bookLabel(b)}</h2>` +
+    `<p class="plan-say">${n === 1 && !partStarted() ? `${of === 1 ? "One reading" : `${of} readings`}, at your own pace. First is` : `Reading ${n} of ${of}. Next is`} ${partName()}, ${inMinutes(min)}. ${of > 1 ? "Miss a day, and your place waits." : ""}</p>` +
+    `<button type="button" class="plan-go" data-plan="go">${n === 1 && !partStarted() ? "Begin" : isToday(plan.done) ? "Keep going" : "Read on"}</button>` +
+    `<div class="plan-mins"><span id="planMinsLabel">Minutes a day</span><div class="seg" role="group" aria-labelledby="planMinsLabel">${PLAN_MINS.map(m => `<button type="button" data-mins="${m}" aria-pressed="${m === plan.mins}">${m}</button>`).join("")}</div></div>` +
+    `<div class="plan-list">${Object.keys(data).map(ch => `<button type="button" class="plan-ch${ch < c ? " past" : ch == c ? " now" : ""}" data-place="${ch}" aria-label="Chapter ${ch}${ch < c ? ", read" : ch == c ? ", your place" : ""}. Move your place here"><i>${ch}</i><span>${firstWords(ch)}</span></button>`).join("")}</div>` +
+    `<div class="kept-foot"><p>Tap a chapter to move your ribbon there.</p><div><button type="button" data-plan="choose">Choose another book</button><button type="button" data-plan="stop">Stop for now</button></div></div>`;
+  hangRibbon();
+}
+function hangRibbon() {
+  const row = $("planBody").querySelector(".plan-ch.now"), svg = $("planBody").querySelector(".plan-ribbon");
+  if (!row || !svg) return;
+  const h = Math.round(row.offsetTop + row.offsetHeight - 6);
+  svg.setAttribute("viewBox", `0 0 26 ${h}`); svg.style.height = h + "px";
+  svg.firstElementChild.setAttribute("d", `M0 0H26V${h}L13 ${h - 13} 0 ${h}z`);
+  svg.lastElementChild.setAttribute("d", `M0 0H7V${h - 7}L0 ${h}z`);
+}
+function initPlan() {
+  window.addEventListener("resize", () => { if (openPanelEl === $("planPanel")) hangRibbon(); });
+  $("planBody").addEventListener("click", e => {
+    const t = e.target.closest("button");
+    if (!t) return;
+    const d = t.dataset;
+    if (d.pick) choosePlanBook(d.pick);
+    else if (d.mins) {
+      plan.mins = Number(d.mins); findPart(); savePlan(); paintReading(); renderPlan();
+      $("planBody").querySelector(`[data-mins="${d.mins}"]`).focus({ preventScroll: true });
+    } else if (d.place) {
+      const top = $("planBody").scrollTop;
+      plan.places[plan.book] = [Number(d.place), 1]; findPart(); movePlanRibbon(); savePlan(); paintReading(); renderPlan();
+      $("planBody").scrollTop = top;
+      $("planBody").querySelector(".plan-ch.now").focus({ preventScroll: true });
+    } else if (d.plan === "go") openPart();
+    else if (d.plan === "choose") { renderPlan(true); $("planBody").scrollTop = 0; $("planBody").querySelector(".plan-book").focus({ preventScroll: true }); }
+    else if (d.plan === "stop") { plan.book = plan.part = null; savePlan(); paintReading(); closePanel(); showToast("Your place is kept if you come back"); }
+  });
 }
 
 /* ---- Text size ---- */
@@ -2956,6 +3324,8 @@ function initMyBible() {
   pageStageEl.addEventListener("click", e => {
     if (moved() || readerState.isAnimating || e.target.closest(".reader-bar, .thumb-tabs, #pageGrab, .reader-edge")) return;
     if (e.target.closest(".ribbon.mine")) { toggleRibbon(); return; }
+    const partBtn = e.target.closest(".part-end button");
+    if (partBtn) { closeTrays(); partAction({ name: partBtn.dataset.part, card: partBtn.closest(".part-end") }); return; }
     const act = e.target.closest(".ch-end button");
     if (act) { closeTrays(); endCardAction(act); return; }
     const row = e.target.closest(".verse-row");
@@ -3105,6 +3475,7 @@ function renderChapterInto(pageEl, idx, highlightVerse) {
   const content = pageEl.querySelector(".page-content");
   content.innerHTML = buildChapterHTML(idx, highlightVerse);
   content.classList.toggle("has-focus", highlightVerse != null);
+  decorateParts(pageEl, idx);
   content.scrollTop = 0;
 }
 function updateReaderHeader() {
@@ -3446,6 +3817,11 @@ function playHope(url, { start = 0, end = null, onTime, onEnd, onFail } = {}) {
 function hopeChapterRec(book, chapter) {
   return (hopeIndex && hopeIndex.chapters && hopeIndex.chapters[`${book} ${chapter}`]) || null;
 }
+// Where to start and stop in a chapter's recording when only some of its verses are wanted.
+function hopeSpan(rec, items) {
+  const a = Number(items[0].verseNum), b = Number(items[items.length - 1].verseNum);
+  return { start: a > 1 ? rec.verses[a - 1] : 0, end: b < rec.verses.length ? rec.verses[b] - 0.3 : null };
+}
 // A recording of one verse ("John 3:16"): its own daily file, or a slice of its chapter.
 function hopeClipFor(ref) {
   if (!hopeIndex) return null;
@@ -3529,7 +3905,13 @@ function getReaderReadItems(onlyVerse) {
     const v = one;
     return [{ verseNum: v, text: versesObj[v], ref: `${chap.book} ${chap.chapter}:${v}` }];
   }
-  return Object.entries(versesObj).map(([v, text]) => ({ verseNum: v, text, ref: `${chap.book} ${chap.chapter}:${v}` }));
+  const part = partHere(); // a little each day: only today's verses
+  return Object.entries(versesObj).filter(([v]) => !part || (v >= part.from && v <= part.to)).map(([v, text]) => ({ verseNum: v, text, ref: `${chap.book} ${chap.chapter}:${v}` }));
+}
+// Scrolls only the text. (scrollIntoView also nudged the whole page upward near the end of a chapter.)
+function centerOnPage(el) {
+  const page = pageFlipEl.querySelector(".page-content"), a = el.getBoundingClientRect(), b = page.getBoundingClientRect();
+  page.scrollBy({ top: a.top - b.top - (b.height - a.height) / 2, behavior: prefersReducedMotion ? "auto" : "smooth" });
 }
 let readerMarkedVerse = null;
 function markReadingVerse(verseNum) {
@@ -3539,7 +3921,7 @@ function markReadingVerse(verseNum) {
   const activeContent = pageFlipEl.querySelector(".page-content");
   if (!activeContent) return;
   const block = activeContent.querySelector(`.verse-block[data-verse="${verseNum}"]`);
-  if (block) { block.classList.add("reading-now"); block.scrollIntoView({ block: "center", behavior: "smooth" }); pageStageEl.classList.remove("bare"); }
+  if (block) { block.classList.add("reading-now"); centerOnPage(block); pageStageEl.classList.remove("bare"); }
 }
 function readItemsWithBrowser(items) {
   let i = 0;
@@ -3566,7 +3948,7 @@ function readerReadAloud(onlyVerse) {
   const chap = readerState.chapters[readerState.currentIndex];
   const rec = chap && hopeChapterRec(chap.book, chap.chapter);
   const single = items.length === 1;
-  const clip = single ? hopeClipFor(items[0].ref) : (rec ? { url: HOPE_BASE + rec.file, start: 0, end: null } : null);
+  const clip = single ? hopeClipFor(items[0].ref) : (rec ? { url: HOPE_BASE + rec.file, ...hopeSpan(rec, items) } : null);
   if (typeof trackAppEvent === "function") {
     trackAppEvent("reader_read_aloud", { ref: items[0].ref, count: items.length, translation: readerState.translation, voice: clip ? "hope" : "browser" });
   }
@@ -3625,6 +4007,7 @@ async function openBibleReader(key, whole) {
   loadMarks();
   loadReading();
   watch.key = null;
+  partSession = null;
   try { localStorage.setItem("readerOpened", "1"); } catch (e) {}
   closeTrays(); closePens();
   if (!(history.state && history.state.reader)) history.pushState({ reader: 1 }, "");
