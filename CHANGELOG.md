@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 - **Share your note with the verse.** When a verse has a note, the share screen shows **Include my note**. Turn it on and the note goes on the picture in the same handwriting as on your page, and along with **Copy text**. It's off every time you open the screen, so a note is never shared by accident.
+- **An explanation always says it's an explanation.** Saved explanations are marked **Explanation** on the page, in "Verses I have kept" and in copied text, and shared pictures say **Explanation** or **My note** above the handwriting. Ones you already saved get the mark too. The explanation itself opens as "Explanation of Psalm 145:9" and says it isn't Scripture.
 
 ### Fixed
 - The logo on the plain paper picture is now all black. Its white letters couldn't be seen on the paper.
