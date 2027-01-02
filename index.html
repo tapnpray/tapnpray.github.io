@@ -946,6 +946,12 @@ body[data-page="dark"] .plan-ribbon .fold { fill: #612523; }
 .hit { display: block; width: 100%; padding: 14px 0; border-width: 0 0 1px; background: none; text-align: left; font: 19px/1.35 var(--book); cursor: pointer; }
 .hit b, .kept-ref b { font-weight: 500; font-size: 20px; }
 .hit em { font-style: normal; background: var(--hl0); border-radius: 3px; }
+#hopeSave { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 6px 0 20px; padding-top: 16px; border-top: 1px solid var(--rule); font: 15px/1.35 var(--ui); }
+#hopeSave[hidden] { display: none; }
+#hopeSave b { display: block; font-weight: 500; }
+#hopeSave small { display: block; margin-top: 4px; font-size: 13px; opacity: 0.75; }
+#hopeSave button { flex: none; min-width: 84px; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--link); border-radius: 22px; background: none; color: var(--link); font: 500 15px var(--ui); cursor: pointer; }
+#hopeSave button:disabled { opacity: 0.45; cursor: default; }
 .find-count { padding: 10px 0; font: 15px var(--ui); opacity: 0.75; }
 #keptPanel { background: #1b4f78; }
 body[data-page="dark"] #keptPanel { background: #0e2c45; }
@@ -1389,7 +1395,7 @@ body.no-ring #homeRing { display: none; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.22.0"; // the same number as CACHE_VERSION in sw.js
+const APP_VERSION = "1.23.0"; // the same number as CACHE_VERSION in sw.js
 // Raise this when the app icon changes, together with "?app=" and "?v=" in manifest.json and "?v=" on
 // the icon links above. It is how an iPhone that still has the old icon is recognised.
 const ICON_VERSION = 2;
@@ -2306,7 +2312,11 @@ const HELP_CONTENT_HTML = `
   <h2 class="htp-h2">Questions</h2>
   <details class="htp-acc">
     <summary>Can it read the verse to me?</summary>
-    <div class="htp-acc-body">Yes. Tap the speaker at the bottom left of the home screen, or the speaker at the bottom right of a Bible page. To hear one verse, tap it and choose Listen. Hope, a warm narrator voice, reads the daily verses and the Gospels (Matthew, Mark, Luke and John). Other books, and anything read while you're offline, use your device's own voice. Tap it again to stop.</div>
+    <div class="htp-acc-body">Yes. Tap the speaker at the bottom left of the home screen, or the speaker at the bottom right of a Bible page. To hear one verse, tap it and choose Listen. Hope, a warm narrator voice, reads the daily verses and the whole Bible. Tap it again to stop.</div>
+  </details>
+  <details class="htp-acc">
+    <summary>Can Hope read without a connection?</summary>
+    <div class="htp-acc-body">Yes, for the books you save. Open the Bible, tap <b>Books</b>, choose a book, and tap <b>Save</b> under its chapters. Each one shows its size first. On an iPhone, saved books last longer when you open Tap N Pray from its Home Screen icon. Without a connection, anything you haven't saved is read by your device's own voice.</div>
   </details>
   <details class="htp-acc">
     <summary>How do I go to another book of the Bible?</summary>
@@ -2952,7 +2962,9 @@ function showChapters(book) {
   const here = readerState.chapters[readerState.currentIndex];
   const kept = new Set(keptRefs().map(r => r.replace(/:\d+$/, "")));
   $("findBody").innerHTML = `<button type="button" class="find-back"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>All books</button><div class="find-title">${bookLabel(book)}</div><p>Choose a chapter</p><div class="find-chapters">` +
-    Object.keys(rawBible[translation][book]).map(c => `<button type="button" data-chapter="${book} ${c}" class="${here.book === book && here.chapter === c ? "here" : ""}${kept.has(`${book} ${c}`) ? " kept" : ""}${reading[`${book} ${c}`] ? " read" : ""}" aria-label="${bookLabel(book)} ${c}${reading[`${book} ${c}`] ? ", read" : ""}">${c}</button>`).join("") + `</div>`;
+    Object.keys(rawBible[translation][book]).map(c => `<button type="button" data-chapter="${book} ${c}" class="${here.book === book && here.chapter === c ? "here" : ""}${kept.has(`${book} ${c}`) ? " kept" : ""}${reading[`${book} ${c}`] ? " read" : ""}" aria-label="${bookLabel(book)} ${c}${reading[`${book} ${c}`] ? ", read" : ""}">${c}</button>`).join("") + `</div><div id="hopeSave" data-for="${book}" hidden></div>`;
+  paintHopeSave();
+  loadHopeBible().then(paintHopeSave);
   $("findBody").scrollTop = 0;
   const section = SECTIONS.findIndex(s => s.books.includes(book));
   markFindTab(section);
@@ -4100,6 +4112,7 @@ function renderSettings() {
   const seg = (key, name, list, now) => `<div class="set-row"><span id="set-${key}">${name}</span><div class="seg" role="group" aria-labelledby="set-${key}">${list.map(([v, t]) => `<button type="button" data-set="${key}:${v}" aria-pressed="${v === now}">${t}</button>`).join("")}</div></div>`;
   const toggle = (key, name, say, on, off) => `<div class="set-row"><span><span id="set-${key}">${name}</span>${say ? `<small>${say}</small>` : ""}</span><button type="button" class="switch" role="switch" data-set="${key}" aria-checked="${on}" aria-labelledby="set-${key}"${off ? " disabled" : ""}></button></div>`;
   const go = (key, name) => `<button type="button" class="set-row" data-set="${key}">${name}<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>`;
+  const saved = savedBooks(), books = Object.keys(saved);
   const on = reminding(), away = onIphone() && navigator.standalone !== true, cant = !away && !canPush(), denied = !away && !cant && Notification.permission === "denied";
   const time = `${String(Math.floor(settings.at / 60)).padStart(2, "0")}:${String(settings.at % 60).padStart(2, "0")}`;
   const how = away ? `<div class="set-steps"><b>First, add Tap N Pray to your Home Screen</b><ol><li>Copy what you’ve kept, so it comes along.</li><li>In Safari, tap Share, then Add to Home Screen.</li><li>Open the new icon and come back to Settings. Choose Add from a link, then turn this on.</li></ol><button type="button" data-set="copykept">Copy what I’ve kept</button></div>`
@@ -4110,7 +4123,7 @@ function renderSettings() {
     `<div class="set-row"><span>Text size</span><div class="set-size"><button type="button" data-set="size:-1" aria-label="Smaller text"${sizeStep === 0 ? " disabled" : ""}>A</button><span aria-live="polite">${Math.round(SIZES[sizeStep] * 100)}%</span><button type="button" data-set="size:1" aria-label="Larger text"${sizeStep === SIZES.length - 1 ? " disabled" : ""}>A</button></div></div>` +
     seg("page", "Page color", [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]], settings.page) + seg("pace", "Hope’s pace", [["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"]], settings.pace) + toggle("tips", "Tips in the Bible", "", settings.tips) + `</div>` +
     `<h3 class="set-name">Home screen</h3><div class="set-group">${toggle("ring", "Gold circle", "", settings.ring)}</div>` +
-    `<h3 class="set-name">What’s kept on this phone</h3><div class="set-group">${go("out", "Copy to another phone")}${go("in", "Add from a link")}<button type="button" class="set-row warn" data-set="erase">Erase everything</button></div><p class="set-foot">Tap N Pray ${APP_VERSION}</p>`;
+    `<h3 class="set-name">What’s kept on this phone</h3><div class="set-group">${go("out", "Copy to another phone")}${go("in", "Add from a link")}${books.length ? `<button type="button" class="set-row" data-set="unsave"><span>Remove Hope’s saved books<small>${books.length} ${books.length === 1 ? "book" : "books"}, ${megabytes(books.reduce((n, b) => n + saved[b], 0))}</small></span></button>` : ""}<button type="button" class="set-row warn" data-set="erase">Erase everything</button></div><p class="set-foot">Tap N Pray ${APP_VERSION}</p>`;
   if (at) { const el = $("settingsBody").querySelector(`[data-set="${at}"]:not([disabled])`); if (el) el.focus({ preventScroll: true }); }
 }
 function askErase() {
@@ -4119,12 +4132,13 @@ function askErase() {
     openPanel($("moveCard"), $("moveBody").querySelector("[data-close]"));
     $("eraseYes").onclick = next;
   };
-  card("Erase everything?", "This clears your kept verses, notes, highlights, reading, plan, circles, streak and settings from this phone.", "Erase", () =>
+  card("Erase everything?", "This clears your kept verses, notes, highlights, reading, plan, circles, streak, saved books and settings from this phone.", "Erase", () =>
     card("Are you sure?", "This can’t be undone. To keep a copy first, choose “Copy to another phone”.", "Yes, erase it all", eraseAll));
 }
 async function eraseAll() {
   $("eraseYes").disabled = true;
   if (canPush()) await Promise.race([turnOffReminder(), new Promise(r => setTimeout(r, 4000))]);
+  await dropSavedHope().catch(() => {});
   unsavedSecs = 0; // or the last seconds would be saved again on the way out
   try { localStorage.clear(); } catch (e) { showToast("This browser won't let me erase that."); return; }
   location.reload();
@@ -4148,6 +4162,7 @@ function initSettings() {
     if (key === "out") { loadMarks(); loadReading(); showMoveOut(); return; }
     if (key === "in") { showMoveIn(); return; }
     if (key === "erase") { askErase(); return; }
+    if (key === "unsave") { await dropSavedHope(); renderSettings(); showToast("Removed from this phone"); return; }
     if (key === "mins") await setGoal(Number(v));
     else if (key === "size") setSize(sizeStep + Number(v));
     else { settings[key] = key === "ring" || key === "tips" ? !settings[key] : v; if (key === "tips") tipsSeen = false; saveSettings(); useSettings(); paintPlanLine(); }
@@ -4350,7 +4365,7 @@ function playWalk() {
       let v = 0; g.verses.forEach((x, i) => { if (t >= x.at - 0.05) v = i; });
       walk.v = v; showWalkVerse(); paintWalk();
     };
-    playHope(HOPE_BASE + g.rec.file, { start: walk.t, end: g.stop, onTime, onEnd: next, onFail: () => { if (live()) { walk.hope = false; walk.total = plan.part ? plan.part.min * 60 : walk.total; playWalk(); } } });
+    playHope(hopeUrl(walk.book, g.rec), { start: walk.t, end: g.stop, onTime, onEnd: next, onFail: () => { if (live()) { walk.hope = false; walk.total = plan.part ? plan.part.min * 60 : walk.total; playWalk(); } } });
   } else {
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     const say = () => {
@@ -4860,11 +4875,14 @@ function playPageTurnSound() {
 
 /* ---- Hope read-aloud voice ----
    Hope is the Kokoro text-to-speech voice af_heart (Apache 2.0), the same narrator as the
-   Walk with Jesus game. audio/index.json lists the recordings: one MP3 per Gospel chapter
-   with verse start times, plus one short MP3 per curated daily verse. Anything without a
-   recording (or when the audio can't load, e.g. offline) falls back to the browser's voice.
-   tools/hope_tts.py makes the files. */
+   Walk with Jesus game. audio/index.json lists the recordings kept with the site: one MP3 per
+   Gospel chapter with verse start times, plus one short MP3 per curated daily verse.
+   audio/bible.json lists every other chapter; those MP3s are in our own storage (HOPE_FAR),
+   because together they are too big for the site. When the audio can't load, e.g. offline, the
+   browser's voice reads instead. tools/hope_tts.py makes the files. */
 const HOPE_BASE = "/audio/kjv/heart/";
+const HOPE_FAR = "https://tapnpray-audio.tapnpray.workers.dev/kjv/heart/";
+const HOPE_SAVED = "/saved/heart/"; // not real files: sw.js answers these from the books saved on this phone
 let hopeIndex = null;
 let hopeIndexPromise = null;
 function loadHopeIndex() {
@@ -4876,6 +4894,113 @@ function loadHopeIndex() {
   }
   return hopeIndexPromise;
 }
+// The other 62 books, once the Bible is opened. bible.json: { book: [[length, [verse starts]], ...] }, in seconds.
+let hopeBiblePromise = null;
+function loadHopeBible() {
+  if (!hopeBiblePromise) {
+    hopeBiblePromise = Promise.all([loadHopeIndex(), fetch("/audio/bible.json").then(r => (r.ok ? r.json() : null)).catch(() => null)]).then(([near, far]) => {
+      if (!near || !far) { hopeBiblePromise = null; return; } // try again next time
+      for (const book in far) far[book].forEach(([duration, verses], i) => {
+        const key = `${book} ${i + 1}`;
+        if (!near.chapters[key]) near.chapters[key] = { file: `${book.toLowerCase().replace(/ /g, "-")}-${i + 1}.mp3`, verses, duration, far: true };
+      });
+    });
+  }
+  return hopeBiblePromise;
+}
+// Where a chapter's recording plays from. `online` skips the saved copy.
+function hopeUrl(book, rec, online) {
+  if (!online && savedBooks()[book] && canSaveHope()) return HOPE_SAVED + rec.file;
+  return (rec.far ? HOPE_FAR : HOPE_BASE) + rec.file;
+}
+
+/* ---- Hope without a connection: one book at a time, saved on this phone ----
+   The recordings go in a cache named "hope", which sw.js keeps across releases. localStorage
+   "hopeBooks" is { book: bytes } for the books that are saved whole. */
+const canSaveHope = () => "caches" in window && !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+function savedBooks() {
+  try { return JSON.parse(localStorage.getItem("hopeBooks")) || {}; } catch (e) { return {}; }
+}
+function setSaved(book, bytes) {
+  const all = savedBooks();
+  if (bytes) all[book] = bytes; else delete all[book];
+  try { localStorage.setItem("hopeBooks", JSON.stringify(all)); return true; } catch (e) { return false; }
+}
+const hopeRecs = book => Object.keys((rawBible[translation] || {})[book] || {}).map(c => hopeChapterRec(book, c));
+const megabytes = bytes => `${Math.max(1, Math.round(bytes / 1e6))} MB`;
+let hopeSaving = null; // { book, done, of, stop }
+async function saveHopeBook(book) {
+  const recs = hopeRecs(book);
+  if (hopeSaving || !recs.length || recs.some(r => !r)) return;
+  const job = hopeSaving = { book, done: 0, of: recs.length, stop: new AbortController() };
+  paintHopeSave();
+  if (typeof trackAppEvent === "function") trackAppEvent("hope_book_save", { book });
+  let bytes = 0;
+  try {
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); // asks the browser not to clear it
+    const cache = await caches.open("hope"), left = recs.slice();
+    const next = async () => {
+      for (let rec; (rec = left.shift());) {
+        const key = HOPE_SAVED + rec.file;
+        let res = await cache.match(key); // from a save that was stopped part way
+        if (!res) {
+          res = await fetch(hopeUrl(book, rec, true), { signal: job.stop.signal });
+          if (!res.ok) throw new Error(`${rec.file}: ${res.status}`);
+          const body = await res.blob(); // whole, before it is kept
+          job.stop.signal.throwIfAborted();
+          res = new Response(body, { headers: { "content-type": "audio/mpeg", "content-length": String(body.size) } });
+          await cache.put(key, res.clone());
+        }
+        bytes += Number(res.headers.get("content-length"));
+        job.done++;
+        paintHopeSave();
+      }
+    };
+    await Promise.all([next(), next(), next()]);
+    hopeSaving = null;
+    if (!setSaved(book, bytes)) throw new Error("no room for the list");
+    showToast(`${bookLabel(book)} is saved. Hope can read it offline.`);
+  } catch (e) {
+    const stopped = job.stop.signal.aborted;
+    job.stop.abort(); // and the other two
+    hopeSaving = null;
+    if (!stopped) {
+      console.warn("Saving Hope:", e);
+      showToast(e && e.name === "QuotaExceededError" ? "There isn't enough room on this phone." : "Couldn't finish saving. Check your connection and try again.");
+    }
+  }
+  paintHopeSave();
+}
+async function removeHopeBook(book) {
+  if (readerSpeaking) stopReaderSpeech();
+  const recs = hopeRecs(book).filter(Boolean);
+  setSaved(book, 0);
+  paintHopeSave();
+  const cache = await caches.open("hope");
+  await Promise.all(recs.map(r => cache.delete(HOPE_SAVED + r.file)));
+}
+async function dropSavedHope() {
+  if (hopeSaving) hopeSaving.stop.abort();
+  stopHope();
+  try { localStorage.removeItem("hopeBooks"); } catch (e) { /* nothing was saved */ }
+  if ("caches" in window) await caches.delete("hope");
+}
+// The row under a book's chapters.
+function paintHopeSave() {
+  const el = $("hopeSave");
+  if (!el) return;
+  const book = el.dataset.for, recs = hopeRecs(book);
+  if (!canSaveHope() || !recs.length || recs.some(r => !r)) { el.hidden = true; return; }
+  el.hidden = false;
+  const size = savedBooks()[book], mine = hopeSaving && hopeSaving.book === book, focused = el.contains(document.activeElement);
+  const say = mine ? `Saving ${hopeSaving.done} of ${hopeSaving.of}` : size ? `Saved on this phone, ${megabytes(size)}` : `Save to listen offline, ${megabytes(recs.reduce((n, r) => n + r.duration * 6000, 0))}`;
+  const hint = !size && !mine && onIphone() && navigator.standalone !== true ? "<small>Safari may clear it after a week away. It lasts longer from the Home Screen icon.</small>" : "";
+  el.innerHTML = `<span><b>Hope reads ${bookLabel(book)}</b><span role="status">${say}</span>${hint}</span><button type="button" aria-label="${mine ? "Stop saving" : size ? "Remove" : "Save"} ${bookLabel(book)}"${hopeSaving && !mine ? " disabled" : ""}>${mine ? "Stop" : size ? "Remove" : "Save"}</button>`;
+  const b = el.querySelector("button");
+  b.onclick = () => { if (mine) hopeSaving.stop.abort(); else if (size) removeHopeBook(book); else saveHopeBook(book); };
+  if (focused) b.focus({ preventScroll: true });
+}
+
 const hopeAudio = new Audio();
 hopeAudio.preload = "auto";
 hopeAudio.setAttribute("playsinline", "");
@@ -4890,7 +5015,14 @@ function playHope(url, { start = 0, end = null, onTime, onEnd, onFail } = {}) {
   stopHope();
   const my = hopeSession;
   const live = () => my === hopeSession;
-  const fail = () => { if (live()) { stopHope(); if (onFail) onFail(); } };
+  const fail = () => {
+    if (!live()) return;
+    stopHope();
+    const file = url.startsWith(HOPE_SAVED) ? url.slice(HOPE_SAVED.length) : null; // the saved copy is gone: play it from the web
+    const rec = file && Object.values(hopeIndex.chapters).find(r => r.file === file);
+    if (rec) playHope(hopeUrl("", rec, true), { start, end, onTime, onEnd, onFail });
+    else if (onFail) onFail();
+  };
   hopeAudio.onerror = fail;
   hopeAudio.ontimeupdate = () => {
     if (!live()) return;
@@ -4931,7 +5063,7 @@ function hopeClipFor(ref) {
   const v = Number(m[3]);
   if (!rec || rec.verses[v - 1] == null) return null;
   const next = rec.verses[v];
-  return { url: HOPE_BASE + rec.file, start: rec.verses[v - 1], end: next != null ? next - 0.3 : null };
+  return { url: hopeUrl(m[1], rec), start: rec.verses[v - 1], end: next != null ? next - 0.3 : null };
 }
 
 /* ---- Browser voice (fallback) ---- */
@@ -5047,7 +5179,7 @@ function readerReadAloud(onlyVerse) {
   const chap = readerState.chapters[readerState.currentIndex];
   const rec = chap && hopeChapterRec(chap.book, chap.chapter);
   const single = items.length === 1;
-  const clip = single ? hopeClipFor(items[0].ref) : (rec ? { url: HOPE_BASE + rec.file, ...hopeSpan(rec, items) } : null);
+  const clip = single ? hopeClipFor(items[0].ref) : (rec ? { url: hopeUrl(chap.book, rec), ...hopeSpan(rec, items) } : null);
   if (typeof trackAppEvent === "function") {
     trackAppEvent("reader_read_aloud", { ref: items[0].ref, count: items.length, translation: readerState.translation, voice: clip ? "hope" : "browser" });
   }
@@ -5067,6 +5199,7 @@ function readerReadAloud(onlyVerse) {
 
 // Downloads the whole Bible the first time it is needed.
 async function readyBible() {
+  loadHopeBible();
   if (!rawBible[translation]) {
     showToast("Opening the Bible...");
     await loadTranslation(translation);

@@ -2,6 +2,12 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.23.0] - 2027-01-02
+
+### Added
+- **Hope reads the whole Bible.** All 66 books are now read by Hope, with each verse highlighted as she reads. Before, only the daily verses and the four Gospels were. The 1,100 new chapters are about 76 hours of listening together with the Gospels, and they come from our own storage at Cloudflare, because they're too big to keep with the site.
+- **Save a book to listen offline.** In **Books**, choose a book and tap **Save** under its chapters. It shows the size first, can be stopped and picked up again, and stays when the site updates. Settings can remove every saved book at once, and **Erase everything** clears them too.
+
 ## [1.22.0] - 2027-01-02
 
 ### Changed
