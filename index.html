@@ -1024,6 +1024,12 @@ body.no-ring #homeRing { display: none; }
 .share-scenes svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .share-scenes button[aria-pressed="true"] { box-shadow: 0 0 0 3px #14182a, 0 0 0 5px #fff; }
 .share-scenes .plain { background: #f5f3f0; color: #2c2f35; font: 24px var(--book); }
+#shareNoteRow { flex: none; width: 100%; max-width: 320px; margin: -6px 0; display: flex; align-items: center; justify-content: space-between; font: 500 16px var(--ui); }
+#shareNoteRow[hidden] { display: none; }
+@media (orientation: landscape) and (max-height: 500px) {
+  #sharePanel.on { display: grid; grid-template-columns: auto 320px; justify-content: center; align-content: center; align-items: center; gap: 12px 44px; padding-top: 16px; padding-bottom: 16px; }
+  #sharePreview { grid-row: 1 / span 4; height: calc(100vh - 48px); max-height: none; }
+}
 #shareGo { flex: none; width: 100%; max-width: 320px; height: 54px; border: 0; border-radius: 99px; background: #fff; color: #14182a; font: 600 17px var(--ui); cursor: pointer; }
 #shareGo:disabled { opacity: 0.5; }
 .share-more { flex: none; width: 100%; max-width: 330px; display: flex; justify-content: space-between; }
@@ -1354,6 +1360,7 @@ body.no-ring #homeRing { display: none; }
     <button class="leaf-x" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
     <img id="sharePreview" alt="">
     <div class="share-scenes" id="shareScenes"></div>
+    <div id="shareNoteRow" hidden><span id="shareNoteName">Include my note</span><button id="shareNote" type="button" class="switch" role="switch" aria-checked="false" aria-labelledby="shareNoteName"></button></div>
     <button id="shareGo" type="button">Share picture</button>
     <div class="share-more"><button id="shareCopy" type="button">Copy text</button><button id="shareSave" type="button">Save picture</button><button id="shareLink" type="button">Send link</button></div>
   </div>
@@ -1362,7 +1369,7 @@ body.no-ring #homeRing { display: none; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.15.0"; // the same number as CACHE_VERSION in sw.js
+const APP_VERSION = "1.16.0"; // the same number as CACHE_VERSION in sw.js
 // Raise this when the app icon changes, together with "?app=" and "?v=" in manifest.json and "?v=" on
 // the icon links above. It is how an iPhone that still has the old icon is recognised.
 const ICON_VERSION = 2;
@@ -5272,10 +5279,17 @@ function showToast(msg) {
    The picture is ready before you tap Share, so iPhone lets the share sheet open.
 ========================= */
 const SHARE_SCENES = ["dawn", "day", "dusk", "night"];
-const share = { ref: "", scene: "", blob: null, url: "", job: 0 };
+const share = { ref: "", scene: "", blob: null, url: "", job: 0, withNote: false };
+// Their note stays private unless they turn it on, and it is off again the next time.
+const shareNote = () => share.withNote && marks.note[share.ref] ? marks.note[share.ref].x.trim() : "";
+const shareWords = () => `"${verseText(share.ref)}" - ${share.ref} (KJV)${shareNote() ? "\n\n" + shareNote() : ""}`;
 function openShare(ref) {
   if (!ref || !verseText(ref)) return;
   share.ref = ref;
+  share.withNote = false;
+  loadMarks();
+  $("shareNoteRow").hidden = !marks.note[ref];
+  $("shareNote").setAttribute("aria-checked", "false");
   if (!$("shareScenes").firstChild) {
     $("shareScenes").innerHTML = SHARE_SCENES.map(n =>
       `<button type="button" data-scene="${n}" aria-label="${n[0].toUpperCase() + n.slice(1)} sky">${skySvg(n, null, "t" + n)}</button>`).join("") +
@@ -5292,7 +5306,7 @@ async function drawShare(scene) {
   $("shareGo").disabled = $("shareSave").disabled = true;
   document.querySelectorAll("#shareScenes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.scene === scene ? "true" : "false"));
   try {
-    const canvas = await sharePicture(ref, verseText(ref), scene);
+    const canvas = await sharePicture(ref, verseText(ref), scene, shareNote());
     const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
     if (job !== share.job) return; // another scene was picked meanwhile
     if (!blob) throw new Error("no picture");
@@ -5300,18 +5314,18 @@ async function drawShare(scene) {
     if (share.url) URL.revokeObjectURL(share.url);
     share.url = URL.createObjectURL(blob);
     $("sharePreview").src = share.url;
-    $("sharePreview").alt = `${verseText(ref)} ${ref}`;
+    $("sharePreview").alt = `${verseText(ref)} ${ref}${shareNote() ? ". My note: " + shareNote() : ""}`;
     $("shareGo").disabled = $("shareSave").disabled = false;
   } catch (err) {
     console.error(err);
     if (job === share.job) showToast("Couldn't make the picture. You can still copy the text.");
   }
 }
-async function sharePicture(ref, text, scene) {
+async function sharePicture(ref, text, scene, note = "") {
   const W = 1080, H = 1350, paper = scene === "paper";
   const family = paper ? `"EB Garamond", Georgia, serif` : "Merriweather, Georgia, serif";
   const weight = paper ? 400 : 300;
-  await Promise.all([document.fonts.load(`${weight} 60px ${family}`), document.fonts.load(`400 32px ${family}`)]).catch(() => {});
+  await Promise.all([document.fonts.load(`${weight} 60px ${family}`), document.fonts.load(`400 32px ${family}`), document.fonts.load(`400 40px "Reenie Beanie"`)]).catch(() => {});
   const canvas = document.createElement("canvas");
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext("2d");
@@ -5324,12 +5338,30 @@ async function sharePicture(ref, text, scene) {
   ctx.fillStyle = paper ? "#f5f3f0" : SKIES[scene].sky[0];
   ctx.fillRect(0, 0, W, H);
   if (!paper) {
-    const skyImg = await loadImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(skySvg(scene, null, "s", scene === "night" ? [760, 548, 19] : null)));
+    let disc = scene === "night" ? [760, 548, 19] : null;
+    if (note && scene === "night") disc = [780, 96, 16]; // the moon up high, and the sun just set, clear of the handwriting
+    else if (note && scene !== "day") disc = [...discFor(scene, null).slice(0, 2), 0];
+    const skyImg = await loadImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(skySvg(scene, null, "s", disc)));
     const scale = H / 844;
     if (skyImg) ctx.drawImage(skyImg, (W - 2000 * scale) / 2, 0, 2000 * scale, H);
+    if (note) { // the note reaches down over the sun and the hills, so quiet them behind the words
+      const shade = ctx.createLinearGradient(0, 300, 0, 1000);
+      shade.addColorStop(0, "rgba(16, 20, 42, 0)");
+      shade.addColorStop(1, "rgba(16, 20, 42, 0.5)");
+      ctx.fillStyle = shade;
+      ctx.fillRect(0, 0, W, H);
+    }
   }
-  const logo = await loadImage(paper ? "/logo.svg" : "/logo-white.svg");
-  if (logo) { ctx.globalAlpha = 0.9; ctx.drawImage(logo, W / 2 - 50, 70, 100, 100); ctx.globalAlpha = 1; }
+  const logo = await loadImage("/logo-white.svg");
+  if (logo) {
+    const mark = document.createElement("canvas"), m = mark.getContext("2d");
+    mark.width = mark.height = 100;
+    m.drawImage(logo, 0, 0, 100, 100);
+    if (paper) { m.globalCompositeOperation = "source-in"; m.fillStyle = "#000"; m.fillRect(0, 0, 100, 100); } // all black on paper
+    ctx.globalAlpha = paper ? 1 : 0.9;
+    ctx.drawImage(mark, W / 2 - 50, 70);
+    ctx.globalAlpha = 1;
+  }
   const ink = paper ? "#2c2f35" : "#ffffff";
   ctx.textAlign = "center";
   ctx.fillStyle = ink;
@@ -5339,12 +5371,12 @@ async function sharePicture(ref, text, scene) {
   ctx.globalAlpha = 1;
 
   // The verse, as large as fits between the logo and the hills
-  const words = text.split(/\s+/).filter(Boolean);
+  // and, if they asked for it, their own note in the same handwriting as on their page.
   const maxWidth = W - 190;
-  const wrap = width => {
+  const wrap = (str, width) => {
     const out = [];
     let line = "";
-    words.forEach(word => {
+    str.split(/\s+/).filter(Boolean).forEach(word => {
       const test = line ? line + " " + word : word;
       if (line && ctx.measureText(test).width > width) { out.push(line); line = word; }
       else line = test;
@@ -5352,25 +5384,47 @@ async function sharePicture(ref, text, scene) {
     out.push(line);
     return out;
   };
-  const areaTop = 230, areaBottom = paper ? 1200 : 860;
-  let fontSize = paper ? 84 : 70, lines, lineHeight;
-  for (; fontSize >= 24; fontSize -= 2) {
-    ctx.font = `${weight} ${fontSize}px ${family}`;
-    lineHeight = fontSize * (paper ? 1.28 : 1.48);
-    lines = wrap(maxWidth);
-    if (lines.length * lineHeight + 70 <= areaBottom - areaTop) break;
-  }
   // Even out the lines so the last one isn't a single stray word.
-  for (let w = maxWidth - 20; w > 300; w -= 20) {
-    const tighter = wrap(w);
-    if (tighter.length > lines.length) break;
-    lines = tighter;
+  const even = (str, lines) => {
+    for (let w = maxWidth - 20; w > 300; w -= 20) {
+      const tighter = wrap(str, w);
+      if (tighter.length > lines.length) break;
+      lines = tighter;
+    }
+    return lines;
+  };
+  const verseFont = size => `${weight} ${size}px ${family}`, noteFont = size => `400 ${size}px "Reenie Beanie", "Bradley Hand", cursive`;
+  const paragraphs = note.split(/\n+/).filter(p => p.trim());
+  const areaTop = 230, areaBottom = note ? 1230 : paper ? 1200 : 860;
+  let fontSize = paper ? 84 : 70, lines, lineHeight, noteSize = 0, noteLines = [], noteHeight = 0;
+  for (; fontSize >= 24; fontSize -= 2) {
+    lineHeight = fontSize * (paper ? 1.28 : 1.48);
+    ctx.font = verseFont(fontSize);
+    lines = wrap(text, maxWidth);
+    if (note) {
+      noteSize = Math.max(34, Math.min(68, Math.round(fontSize * 0.95)));
+      ctx.font = noteFont(noteSize);
+      noteLines = paragraphs.map(p => wrap(p, maxWidth));
+      noteHeight = 40 + noteLines.flat().length * noteSize * 1.05 + (noteLines.length - 1) * noteSize * 0.4;
+    }
+    if (lines.length * lineHeight + 70 + noteHeight <= areaBottom - areaTop) break;
   }
-  let y = areaTop + (areaBottom - areaTop - lines.length * lineHeight - 70) / 2 + fontSize;
-  if (!paper) { ctx.shadowColor = "rgba(20, 20, 45, 0.35)"; ctx.shadowBlur = 24; }
+  ctx.font = verseFont(fontSize);
+  lines = even(text, lines);
+  let y = areaTop + (areaBottom - areaTop - lines.length * lineHeight - 70 - noteHeight) / 2 + fontSize;
+  if (!paper) { ctx.shadowColor = `rgba(20, 20, 45, ${note ? 0.6 : 0.35})`; ctx.shadowBlur = 24; }
   lines.forEach(l => { ctx.fillText(l, W / 2, y); y += lineHeight; });
   ctx.font = `400 34px ${family}`;
   ctx.fillText(`${ref} (KJV)`, W / 2, y + 24);
+  if (note) {
+    y += 70 + noteSize;
+    ctx.font = noteFont(noteSize);
+    if (paper) ctx.fillStyle = "#2b4a86"; // the same blue ink
+    noteLines.forEach((ls, k) => {
+      even(paragraphs[k], ls).forEach(l => { ctx.fillText(l, W / 2, y); y += noteSize * 1.05; });
+      y += noteSize * 0.4;
+    });
+  }
   return canvas;
 }
 function savePicture() {
@@ -5386,10 +5440,15 @@ function initShare() {
     if (typeof trackAppEvent === "function") trackAppEvent("share_image_generated", { verse_ref: share.ref });
     const file = new File([share.blob], "verse.png", { type: "image/png" });
     if (!(navigator.canShare && navigator.canShare({ files: [file] }))) { savePicture(); showToast("Picture saved"); return; }
-    try { await navigator.share({ files: [file], title: "Tap N Pray", text: `"${verseText(share.ref)}" - ${share.ref} (KJV)` }); }
+    try { await navigator.share({ files: [file], title: "Tap N Pray", text: shareWords() }); }
     catch (err) { if (!err || err.name !== "AbortError") showToast("Couldn't open sharing. Try Save picture."); }
   });
-  $("shareCopy").addEventListener("click", () => copyText(`"${verseText(share.ref)}" - ${share.ref} (KJV)`, "Verse copied"));
+  $("shareCopy").addEventListener("click", () => copyText(shareWords(), shareNote() ? "Verse and note copied" : "Verse copied"));
+  $("shareNote").addEventListener("click", () => {
+    share.withNote = !share.withNote;
+    $("shareNote").setAttribute("aria-checked", String(share.withNote));
+    drawShare(share.scene);
+  });
   $("shareSave").addEventListener("click", () => {
     if (!share.blob) return;
     if (typeof trackAppEvent === "function") trackAppEvent("manual_image_save", { verse_ref: share.ref });
