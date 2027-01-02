@@ -2,6 +2,17 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.11.0] - 2027-01-01
+
+### Added
+- **The path.** Walk through Matthew, Mark, Luke or John with Hope reading to you, 3, 5 or 10 minutes at a time. Each part is a step up the hill, and the last one reaches the cross. Mark is 27 steps of about 3 minutes. Find it under **A little each day** in My Bible.
+- **A listening screen** under the sky, with the verse being read large in the middle, and buttons to pause, go back 15 seconds, or read that step instead.
+- **The path on the home screen hills.** While you're walking, a small path up to the cross fills with light as you go, and the line under the verse becomes "Walk with Mark". It only shows while you're on a path.
+- Places to look forward to along the way, such as "Peace, be still" and "The last supper".
+- Each Gospel keeps its own place, and there are still no dates to keep up with. You can switch between walking and reading at any time.
+- **Copy to another phone** carries the path too.
+- A Help answer about the path.
+
 ## [1.10.0] - 2027-01-01
 
 ### Added
