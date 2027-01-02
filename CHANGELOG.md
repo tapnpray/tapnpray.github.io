@@ -2,6 +2,16 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.12.0] - 2027-01-01
+
+### Added
+- **Today's circle.** A gold circle around the button on the home screen fills as you read or listen, and the line under the verse says how many minutes are left to close it. Finishing the day's reading closes it too.
+- **The moment it closes.** Back on the home screen the circle shines, with a verse about God's word. It never interrupts a chapter.
+- **Your week.** Choose **Today's circle** in the menu, or at the top of Bible plan, to see seven small circles and to pick 3, 5 or 10 minutes a day.
+- Every day brings a new circle, and a missed day takes nothing away.
+- **Copy to another phone** carries your circles.
+- A Help answer about the circle.
+
 ## [1.11.2] - 2027-01-01
 
 ### Changed

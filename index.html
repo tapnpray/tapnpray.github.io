@@ -225,6 +225,14 @@
   #menuFab.open .bar-1 { transform: rotate(45deg); }
   #menuFab.open .bar-2 { transform: rotate(45deg) scaleX(1.54); }
 
+  /* Today's circle: fills with light around the button as you read or listen */
+  #homeRing { position: absolute; left: 50%; top: 50%; width: 90px; height: 90px; margin: -45px 0 0 -45px; overflow: visible; pointer-events: none; transition: opacity 0.3s ease; }
+  #homeRing circle { fill: none; stroke: #f2c260; stroke-width: 4; stroke-opacity: 0.24; }
+  #homeRing .lit, .circle-art .lit { stroke-opacity: 1; stroke-linecap: round; stroke-dasharray: 0 100; transform: rotate(-90deg); transform-origin: center; transition: stroke-dasharray 1.1s cubic-bezier(0.3, 0.7, 0.2, 1); }
+  #homeRing.closed { filter: drop-shadow(0 0 5px rgba(255,214,130,0.55)); }
+  body[data-sky="night"] #homeRing { opacity: 0.8; }
+  body.menu-open #homeRing { opacity: 0; }
+
   /* ---- Menu sheet ---- */
   #expandableMenu {
     position: fixed;
@@ -344,7 +352,7 @@
   #planLine {
     position: fixed;
     left: 0; right: 0;
-    bottom: calc(100px + env(safe-area-inset-bottom));
+    bottom: calc(114px + env(safe-area-inset-bottom));
     width: fit-content;
     margin: 0 auto;
     min-height: 48px;
@@ -368,7 +376,7 @@
   #newsLine {
     position: fixed;
     left: 0; right: 0;
-    bottom: calc(102px + env(safe-area-inset-bottom));
+    bottom: calc(116px + env(safe-area-inset-bottom));
     width: fit-content;
     margin: 0 auto;
     min-height: 46px;
@@ -655,6 +663,47 @@ body.on-path #planLine { transform: translateX(-84px); }
 #pathArt svg { width: 100%; height: 100%; overflow: visible; display: block; }
 #pathArt text { font: 400 16px var(--book); fill: #fff; opacity: 0.86; }
 #pathArt .here { animation: breathe 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+/* ---- Today's circle ---- */
+#circleSky, #circleSky svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#circleSky::after { content: ""; position: absolute; inset: 0; background: rgba(22,24,46,0.62); }
+#circleSky .sun, #circleSky .moon { display: none; }
+#circleBody { position: absolute; z-index: 1; inset: 0; box-sizing: border-box; padding: calc(84px + env(safe-area-inset-top)) 28px calc(30px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 14px; text-align: center; overflow-y: auto; }
+#circleBody p { margin: 0; }
+#circleBody .big { font: 400 30px/1.25 var(--book); }
+#circleBody .soft { font-size: 15px; line-height: 1.45; opacity: 0.84; margin-top: 5px; }
+.circle-art { flex: none; width: min(250px, 31vh); height: min(250px, 31vh); overflow: visible; }
+.circle-art circle { fill: none; stroke: #f2c260; stroke-width: 15; stroke-opacity: 0.2; }
+.circle-week { display: grid; grid-template-columns: repeat(7, 1fr); width: min(100%, 318px); }
+.circle-week div { font-size: 13px; opacity: 0.72; }
+.circle-week .today { opacity: 1; font-weight: 600; }
+.circle-week svg { display: block; width: 36px; height: 36px; margin: 0 auto 6px; overflow: visible; }
+.circle-week circle { fill: none; stroke: #f2c260; stroke-width: 4; stroke-opacity: 0.25; }
+.circle-week .arc { stroke-opacity: 1; stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; }
+.circle-goal { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 15px; white-space: nowrap; }
+.circle-goal .seg { margin: 0; }
+.circle-goal .seg button { width: 48px; flex: none; }
+.skyleaf .seg { background: rgba(0,0,0,0.25); }
+.skyleaf .seg button[aria-pressed="true"] { background: rgba(255,255,255,0.24); box-shadow: none; }
+#circleBody.closing { justify-content: center; gap: 46px; padding-top: calc(40px + env(safe-area-inset-top)); }
+#circleBody.closing .big { font-size: 32px; }
+#circleBody.closing .word { max-width: 330px; margin: 12px auto 0; font: 400 19px/1.45 var(--book); opacity: 0.92; text-wrap: balance; }
+.circle-art .rays { stroke: #ffe2a6; stroke-width: 2; stroke-linecap: round; opacity: 0; animation: raysIn 1.4s 0.9s ease forwards; }
+.circle-art .shine { fill: url(#circleGlow); stroke: none; stroke-opacity: 1; opacity: 0; animation: raysIn 1.6s 0.7s ease forwards; }
+@keyframes raysIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 0.75; transform: none; } }
+.circle-art .rays, .circle-art .shine { transform-origin: center; }
+@media (max-height: 640px) { #circleBody { padding-top: calc(70px + env(safe-area-inset-top)); padding-bottom: 16px; gap: 10px; } #circleBody .big { font-size: 25px; } #circleBody.closing { gap: 34px; } }
+@media (max-height: 480px) { /* a phone held sideways */
+  #circleBody { display: grid; grid-template-columns: 1fr 1fr; align-content: center; justify-items: center; gap: 8px 20px; padding-top: 56px; }
+  .circle-art { grid-row: 1 / span 6; align-self: center; width: 54vh; height: 54vh; }
+  #circleBody .circle-week svg { width: 26px; height: 26px; margin-bottom: 2px; }
+  #circleBody .week-say { display: none; }
+  #circleBody.closing { display: grid; align-content: center; padding-top: 16px; gap: 10px 20px; }
+  #circleBody.closing .circle-art { grid-row: 1 / span 2; }
+}
+@media (prefers-reduced-motion: reduce) { #homeRing .lit, .circle-art .lit { transition: none; } .circle-art .rays, .circle-art .shine { animation-duration: 0.01s; animation-delay: 0s; } }
+.plan-way .mini-ring { width: 30px; height: 30px; overflow: visible; }
+.mini-ring circle { fill: none; stroke: #d99c2b; stroke-width: 4.5; stroke-opacity: 0.25; }
+.mini-ring .arc { stroke-opacity: 1; stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; }
 .path-foot { position: absolute; z-index: 2; left: 24px; right: 24px; bottom: calc(18px + env(safe-area-inset-bottom)); text-align: center; }
 .path-foot b { display: block; font-weight: 600; font-size: 17px; }
 .path-foot p { margin: 4px auto 12px; max-width: 320px; font-size: 15px; line-height: 1.4; opacity: 0.84; text-wrap: balance; }
@@ -1079,6 +1128,7 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
     </div>
     <button id="openReaderBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-book"/></svg>Open the Bible</button>
     <button id="keptBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-heart"/></svg>Verses I have kept</button>
+    <button id="circleBtn" class="menu-row" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Today’s circle<span class="state" id="circleState"></span></button>
     <button id="shelfBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-shelf"/></svg>Bible plan<span class="state" id="shelfState"></span></button>
     <button id="menuListenBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-listen"/></svg>Hear it read by Hope</button>
     <button id="menuSoundBtn" class="menu-row" type="button" aria-pressed="false"><svg class="icon"><use href="#i-leaf"/></svg>Calm sound<span class="state" id="soundState">Off</span></button>
@@ -1098,6 +1148,7 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
   <div id="fabWrapper" class="home-bar">
     <button id="verseListenBtn" class="bar-btn" type="button" aria-label="Read this verse aloud" aria-pressed="false" title="Read aloud"><svg class="icon"><use href="#i-listen"/></svg></button>
     <button id="menuFab" type="button" aria-label="Menu" aria-expanded="false" aria-controls="expandableMenu">
+      <svg id="homeRing" viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="37"/><circle class="lit" cx="45" cy="45" r="37" pathLength="100"/></svg>
       <span class="bar bar-1"></span>
       <span class="bar bar-2"></span>
     </button>
@@ -1231,6 +1282,13 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
     <div class="path-foot" id="pathFoot"></div>
   </div>
 
+  <div class="leaf skyleaf" id="circlePanel" role="dialog" aria-modal="true" aria-label="Today's circle">
+    <div id="circleSky" aria-hidden="true"></div>
+    <button class="leaf-x" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+    <h2 id="circleTitle">Today’s circle</h2>
+    <div id="circleBody"></div>
+  </div>
+
   <div class="leaf skyleaf" id="walkPanel" role="dialog" aria-modal="true" aria-label="Listen to this step">
     <div id="walkSky" aria-hidden="true"></div>
     <button class="leaf-x" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
@@ -1268,7 +1326,7 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.11.2"; // the same number as CACHE_VERSION in sw.js
+const APP_VERSION = "1.12.0"; // the same number as CACHE_VERSION in sw.js
 // Raise this when the app icon changes, together with "?app=" and "?v=" in manifest.json and "?v=" on
 // the icon links above. It is how an iPhone that still has the old icon is recognised.
 const ICON_VERSION = 2;
@@ -2198,6 +2256,14 @@ const HELP_CONTENT_HTML = `
     </ul></div>
   </details>
   <details class="htp-acc">
+    <summary>What is the gold circle?</summary>
+    <div class="htp-acc-body"><ul>
+      <li>It fills with the minutes you <b>read or listen</b> each day. Finishing that day's reading closes it too.</li>
+      <li>Choose <b>Today's circle</b> in the menu to see your week, or to pick 3, 5 or 10 minutes a day.</li>
+      <li>Every day brings a new circle. If you miss one, nothing is taken away.</li>
+    </ul></div>
+  </details>
+  <details class="htp-acc">
     <summary>What is the path?</summary>
     <div class="htp-acc-body"><ul>
       <li>It's a way to <b>listen</b> through Matthew, Mark, Luke or John. Hope reads a few minutes at a time, and each one is a step up the hill to the cross.</li>
@@ -2779,6 +2845,7 @@ function packMarks() {
     p: [plan.path ? -plan.mins : plan.mins, // below zero: walking the path
        plan.book ? BOOKS.indexOf(plan.book) : -1, ...Object.entries(plan.places).flatMap(([b, [c, v]]) => [BOOKS.indexOf(b), c, v])],
     q: Object.keys(plan.places).filter(b => plan.since[b]).map(b => BOOKS.indexOf(b)), // books being read again
+    o: Object.keys(circle).sort().slice(-31).map(k => [k, Math.round(circle[k][0]), circle[k][1] ? 1 : 0]), // circles
     s: [parseInt(localStorage.getItem("streak"), 10) || 1, localStorage.getItem("lastVisit") || ""],
     c: BOOKS.map((b, i) => [i, Object.keys(reading).map(splitChapter).filter(c => c.book === b).map(c => c.chapter)]).filter(e => e[1].length)
   };
@@ -2799,7 +2866,7 @@ function unpackMarks(packed) {
   try {
     const bin = atob(packed.replace(/-/g, "+").replace(/_/g, "/"));
     const data = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
-    const out = { fav: {}, hl: {}, note: {}, ribbon: null, read: [], plan: null, streak: streakFromLink(data.s) };
+    const out = { fav: {}, hl: {}, note: {}, ribbon: null, read: [], plan: null, circle: {}, streak: streakFromLink(data.s) };
     const long = s => { const [b, c, v] = String(s).split("."); const ref = `${BOOKS[b]} ${Number(c)}:${Number(v)}`; return verseText(ref) ? ref : null; };
     const at = s => { const n = parseInt(s, 36); return n > 0 && n < 1e11 ? Math.min(n, nowSec()) : nowSec(); };
     const list = x => Array.isArray(x) ? x.slice(0, 5000).filter(Array.isArray) : [];
@@ -2819,6 +2886,7 @@ function unpackMarks(packed) {
       for (let i = 2; i + 2 < p.length; i += 3) if (verseText(`${BOOKS[p[i]]} ${p[i + 1]}:${p[i + 2]}`)) places[BOOKS[p[i]]] = [p[i + 1], p[i + 2]];
       if (Object.keys(places).length) out.plan = { path: p[0] < 0, mins: PLAN_MINS.includes(Math.abs(p[0])) ? Math.abs(p[0]) : 3, book: places[BOOKS[p[1]]] ? BOOKS[p[1]] : null, places, again: Array.isArray(data.q) ? data.q.map(i => BOOKS[i]).filter(b => places[b]) : [] };
     }
+    list(data.o).slice(-31).forEach(e => { if (/^\d{4}-\d\d-\d\d$/.test(e[0]) && e[0] <= dayKey() && Number.isInteger(e[1]) && e[1] >= 0 && e[1] <= 86400) out.circle[e[0]] = [e[1], e[2] ? 2 : 0]; });
     if (typeof data.r === "string" && verseText(data.r + ":1")) out.ribbon = data.r;
     return out;
   } catch (e) { return null; }
@@ -2870,6 +2938,9 @@ async function offerMarks(packed) {
       if (!plan.book && got.plan.book) { plan.book = got.plan.book; plan.mins = got.plan.mins; plan.path = !!(got.plan.path && PATHS[plan.book]); }
     }
     if (Object.keys(plan.places).length && (places || (await readyPlan()))) { settlePlans(); if (plan.book) { findPart(); movePlanRibbon(); } savePlan(); }
+    loadCircle();
+    Object.entries(got.circle).forEach(([k, d]) => { const mine = circle[k] || [0, 0]; circle[k] = [Math.max(mine[0], d[0]), Math.max(mine[1], d[1])]; });
+    saveCircle();
     if (got.streak) { try { localStorage.setItem("streak", got.streak); } catch (e) {} $("streakNumber").innerText = got.streak; }
     if (saveMarks() && saveReading()) showToast(`Added ${movingText(n, chapters, places) || "your streak"}`);
     repaintPage();
@@ -2961,6 +3032,7 @@ function emptyChapter(key) {
   delete reading[key];
   saveReading();
   plansStepBack(key);
+  uncreditChapter(key);
   watch.key = null; // start over, so it doesn't fill straight back in
   paintReading();
 }
@@ -2990,7 +3062,7 @@ function chapterEndHTML(key, fresh) {
 }
 function endCardAction(btn) {
   const key = btn.closest(".ch-end").dataset.chapter, act = btn.dataset.act;
-  if (act === "fill") { partChapterRead(key); fillChapter(key, "marked"); }
+  if (act === "fill") { const had = reading[key]; partChapterRead(key); fillChapter(key, "marked"); if (!had) creditChapter(key); }
   else if (act === "empty") emptyChapter(key);
   else if (act === "shelf") showShelf();
   else if (act === "next") tapFlip(1);
@@ -3055,6 +3127,8 @@ function planNext() {
 }
 function paintPlanLine() {
   const p = planNext();
+  if (p && (p.part || p.key) && !circleClosed()) p.sub = `${circleLeft()} min to close today’s circle`;
+  paintCircle();
   $("planLine").innerHTML = p ? `${p.title}<span>${p.sub}</span>` : "";
   drawHomePath(!!(p && p.part && plan.path));
 }
@@ -3074,11 +3148,13 @@ function renderPlans() {
   const count = Object.keys(reading).length, reads = plan.book && !plan.path, walks = plan.book && plan.path;
   const way = (id, icon, name, say, on) => `<button type="button" class="plan-way${on ? " on" : ""}" data-way="${id}"><svg class="icon" aria-hidden="true"><use href="#i-${icon}"/></svg><div><b>${name}</b><span>${say}</span>${on ? `<i class="gold-bar" aria-hidden="true"><i style="width:${Math.max(2, 100 * (plan.part.n - 1) / plan.part.of)}%"></i></i>` : ""}</div></button>`;
   $("plansBody").innerHTML = `<p class="plans-say">Read or listen, at your own pace. There are no dates to keep up with.</p>` +
+    `<button type="button" class="plan-way" data-way="circle"><svg class="mini-ring" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12"/>${ringArc(15, 12, circlePart(dayKey()))}</svg><div><b>Today’s circle</b><span>${circleClosed() ? "Closed. See your week." : `${circleLeft()} min to go. Reading and listening both count.`}</span></div></button>` +
     way("read", "book", "A little each day", reads ? `You’re in ${bookLabel(plan.book)}, reading ${plan.part.n} of ${plan.part.of}. Tap to carry on.` : "Pick any book and read 3, 5 or 10 minutes at a time.", reads) +
     way("walk", "listen", "The path to the cross", walks ? `You’re in ${plan.book}, step ${plan.part.n} of ${plan.part.of}. Tap to carry on.` : "Listen to a Gospel with Hope, one short step at a time.", walks) +
     way("shelf", "shelf", "My Bible", count ? `${chaptersText(count)} gold so far. Read any chapter you like.` : "Read any chapter you like, and watch your shelf turn gold.");
 }
 async function takePlan(way) {
+  if (way === "circle") { showCircle(); return; }
   if (way === "shelf") { showShelf(); return; }
   if (way === "read") { showPlan(!plan.book || plan.path); return; }
   if (plan.book && plan.path) { showPath(); return; }
@@ -3127,11 +3203,19 @@ function goToChapter(key) {
   closePanel();
   openBibleReader(`${key}:1`, true);
 }
+// Whatever the line under the verse is offering.
+function readNext() {
+  const p = planNext();
+  if (!p) return;
+  if (p.part) { if (plan.path) openWalk(); else openPart(); }
+  else if (p.key) goToChapter(p.key);
+  else showShelf();
+}
 function initShelf() {
   $("newsLine").addEventListener("click", onNewsTap);
   $("shelfBtn").addEventListener("click", () => { setMenuOpen(false); showPlans(); });
   $("plansBody").addEventListener("click", e => { const b = e.target.closest("[data-way]"); if (b) takePlan(b.dataset.way); });
-  $("planLine").addEventListener("click", () => { const p = planNext(); if (!p) return; if (p.part) { if (plan.path) openWalk(); else openPart(); } else if (p.key) goToChapter(p.key); else showShelf(); });
+  $("planLine").addEventListener("click", readNext);
   $("shelfBody").addEventListener("click", e => {
     const b = e.target.closest("button");
     if (!b) return;
@@ -3232,7 +3316,7 @@ function plansCatchUp(key) {
   const was = JSON.stringify(plan), book = plan.book, to = plan.part && plan.part.to;
   if (!settlePlans()) return;
   const at = plan.places[book];
-  if (book && (!at || before(to, at))) { plan.count = isToday(plan.done) ? plan.count + 1 : 1; plan.done = nowSec(); } // that was today's reading too
+  if (book && (!at || before(to, at))) { plan.count = isToday(plan.done) ? plan.count + 1 : 1; plan.done = nowSec(); closeCircle(); } // that was today's reading too
   savePlan();
   caughtUp = { key, was, now: JSON.stringify(plan) };
   if (!breaks && plan.book) readyPlan().then(ok => { if (ok && plan.book) { const same = caughtUp && caughtUp.now === JSON.stringify(plan); findPart(); savePlan(); if (same) caughtUp.now = JSON.stringify(plan); paintPlanLine(); } });
@@ -3331,6 +3415,7 @@ function readTo(c, v, how) {
   if (endsPart) {
     plan.count = isToday(plan.done) ? plan.count + 1 : 1;
     plan.done = nowSec();
+    closeCircle();
     done.count = plan.count;
     if (partSession) partSession.ends.push(done);
     if (typeof trackAppEvent === "function") trackAppEvent("plan_part_done", { how, mins: plan.mins });
@@ -3520,11 +3605,171 @@ function initPlan() {
     else if (d.plan === "stop") { stopPlan(); }
   });
   initPath();
+  initCircle();
 }
 function stopPlan() {
   plan.book = plan.part = null; plan.path = false;
   savePlan(); paintReading(); closePanel();
   showToast("Your place is kept if you come back");
+}
+
+/* =========================
+   TODAY'S CIRCLE
+   One gold circle around the menu button that fills with the minutes read and heard today. The goal
+   is the plan's own 3, 5 or 10 minutes, and finishing the day's reading closes it however long that took.
+   Saved in this browser only (localStorage "myCircle"): { "2027-01-01": [seconds, closed] }, where
+   closed is 0, 1 (closed, not celebrated yet) or 2. A day that's missed takes nothing away.
+========================= */
+const CIRCLE_KEY = "myCircle";
+const CIRCLE_WORDS = [["Psalm 119:105", "Thy word is a lamp unto my feet, and a light unto my path."], ["Isaiah 40:8", "The grass withereth, the flower fadeth: but the word of our God shall stand for ever."], ["Psalm 119:103", "How sweet are thy words unto my taste! yea, sweeter than honey to my mouth!"], ["Psalm 119:130", "The entrance of thy words giveth light; it giveth understanding unto the simple."], ["Luke 11:28", "But he said, Yea rather, blessed are they that hear the word of God, and keep it."], ["Psalm 119:162", "I rejoice at thy word, as one that findeth great spoil."], ["Psalm 119:11", "Thy word have I hid in mine heart, that I might not sin against thee."]];
+let circle = {}, unsavedSecs = 0, credit = null, lastTouch = 0, lastPage = -1, heardAt = 0;
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function loadCircle() {
+  try {
+    const got = JSON.parse(localStorage.getItem(CIRCLE_KEY) || "{}"), out = {};
+    Object.entries(got).forEach(([k, d]) => { if (/^\d{4}-\d\d-\d\d$/.test(k) && Array.isArray(d) && d[0] >= 0) out[k] = [Number(d[0]), Number(d[1]) || 0]; });
+    circle = out;
+  } catch (e) { /* unreadable or blocked: keep what is in memory */ }
+}
+function saveCircle() {
+  Object.keys(circle).sort().slice(0, -400).forEach(k => delete circle[k]);
+  try { localStorage.setItem(CIRCLE_KEY, JSON.stringify(circle)); } catch (e) { /* it still counts until the page closes */ }
+}
+const circleSecs = () => (circle[dayKey()] || [0])[0] + unsavedSecs;
+const circleClosed = (k = dayKey()) => !!(circle[k] && circle[k][1]);
+const circlePart = k => circleClosed(k) ? 1 : Math.min(0.97, (k === dayKey() ? circleSecs() : (circle[k] || [0])[0]) / (plan.mins * 60));
+function circleLeft() {
+  const left = Math.max(1, Math.ceil((plan.mins * 60 - circleSecs()) / 60));
+  return plan.book && plan.part && !isToday(plan.done) ? Math.min(left, plan.part.min) : left; // the day's reading closes it too
+}
+function addTime(secs, now) {
+  unsavedSecs += secs;
+  if (unsavedSecs < 5 && !now) return;
+  const k = dayKey();
+  loadCircle(); // another tab may have added some
+  circle[k] = [Math.round(((circle[k] || [0])[0] + unsavedSecs) * 10) / 10, (circle[k] || [0, 0])[1]];
+  unsavedSecs = 0;
+  saveCircle();
+  if (!circle[k][1] && circle[k][0] >= plan.mins * 60) { closeCircle(); paintPlanLine(); return; }
+  if ($("planLine").classList.contains("show")) paintPlanLine(); else paintCircle();
+}
+function closeCircle() {
+  const k = dayKey();
+  loadCircle();
+  if (circleClosed(k)) return;
+  circle[k] = [(circle[k] || [0])[0], 1];
+  saveCircle();
+  paintCircle();
+  if (bibleReaderEl.classList.contains("up") || openPanelEl === $("walkPanel")) showToast("Today’s circle is closed");
+  if (typeof trackAppEvent === "function") trackAppEvent("circle_closed", { mins: plan.mins });
+}
+// "I've read this chapter" counts its minutes, less the time already spent on the page.
+function creditChapter(key) {
+  addTime(0, true);
+  const k = dayKey(), secs = Math.max(0, chapterMinutes(key) * 60 - (watch.key === key ? watch.secs : 0)), was = circle[k] ? [...circle[k]] : [0, 0];
+  addTime(secs, true);
+  credit = { key, k, secs, was: was[1] };
+}
+function uncreditChapter(key) {
+  if (!credit || credit.key !== key) return;
+  loadCircle();
+  const d = circle[credit.k];
+  if (d) { d[0] = Math.max(0, d[0] - credit.secs); d[1] = credit.was; saveCircle(); }
+  credit = null;
+}
+function ringArc(c, rad, p, cls = "arc") {
+  const L = 2 * Math.PI * rad;
+  return p > 0 ? `<circle class="${cls}" cx="${c}" cy="${c}" r="${rad}" stroke-dasharray="${(L * p).toFixed(1)} ${p === 1 ? 0 : L.toFixed(1)}"/>` : "";
+}
+function paintCircle() {
+  const p = circlePart(dayKey()), ring = $("homeRing");
+  ring.querySelector(".lit").style.strokeDasharray = p === 1 ? "100 0" : `${(100 * p).toFixed(1)} 100`;
+  ring.querySelector(".lit").style.opacity = p ? 1 : 0;
+  ring.classList.toggle("closed", p === 1);
+  $("circleState").textContent = p === 1 ? "Closed" : `${circleLeft()} min to go`;
+  if (openPanelEl === $("circlePanel") && !$("circleBody").classList.contains("closing")) renderCircle();
+}
+function weekDays() {
+  const now = new Date(), from = now.getDate() - now.getDay();
+  return [0, 1, 2, 3, 4, 5, 6].map(i => dayKey(new Date(now.getFullYear(), now.getMonth(), from + i)));
+}
+function renderCircle() {
+  const k = dayKey(), closed = circleClosed(k), mins = Math.floor(circleSecs() / 60), week = weekDays(), n = week.filter(d => circleClosed(d)).length;
+  const names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], p = circlePart(k);
+  const focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.goal : null;
+  $("circleBody").innerHTML = `<svg class="circle-art" viewBox="0 0 250 250" aria-hidden="true"><circle cx="125" cy="125" r="108"/><circle class="lit" cx="125" cy="125" r="108" pathLength="100" style="stroke-dasharray:${p === 1 ? "100 0" : `${(100 * p).toFixed(1)} 100`};opacity:${p ? 1 : 0}"/><g fill="#fff"><rect x="121.500" y="83" width="7" height="84" rx="1"/><rect x="99" y="105" width="52" height="7" rx="1"/></g></svg>` +
+    `<div><p class="big">${closed ? "Closed for today" : `${mins} of ${plan.mins} minutes`}</p><p class="soft">${closed ? (mins ? `${inMinutes(mins)} in the Word today.` : "Well done.") : "Reading and listening both count."}</p></div>` +
+    `<div class="circle-week" role="list">${week.map((d, i) => `<div role="listitem" class="${d === k ? "today" : ""}" aria-label="${names[i]}, ${circleClosed(d) ? "closed" : d > k ? "to come" : "open"}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/>${ringArc(18, 14, d > k ? 0 : circlePart(d))}</svg>${names[i][0]}</div>`).join("")}</div>` +
+    `<p class="soft week-say" style="margin:0">${n === 7 ? "Every circle this week is closed" : n ? `${n === 1 ? "1 circle" : `${n} circles`} closed this week` : "Each day brings a new one"}</p>` +
+    `<div class="circle-goal"><span id="goalLabel">Minutes a day</span><div class="seg" role="group" aria-labelledby="goalLabel">${PLAN_MINS.map(m => `<button type="button" data-goal="${m}" aria-pressed="${m === plan.mins}">${m}</button>`).join("")}</div></div>` +
+    `<button type="button" class="sky-go" data-circle="read">${closed ? "Read a little more" : `Close today’s circle, ${circleLeft()} min`}</button>`;
+  if (focus) { const b = $("circleBody").querySelector(`[data-goal="${focus}"]`); if (b) b.focus({ preventScroll: true }); }
+}
+function openCircle(closing) {
+  $("circleSky").innerHTML = skySvg(currentSky, new Date(), "c").replace(/<g fill="[^"]*"><rect x="1109".*?<\/g>/, ""); // no cross or sun behind the words
+  $("circleBody").classList.toggle("closing", !!closing);
+  $("circleTitle").style.visibility = closing ? "hidden" : "";
+  openPanel($("circlePanel"), closing ? $("circleBody").querySelector(".sky-go") : null);
+  $("circleBody").scrollTop = 0;
+}
+function showCircle() {
+  if (readerSpeaking) stopReaderSpeech();
+  closeTrays(); if (penOn) closePens();
+  addTime(0, true);
+  const d = circle[dayKey()];
+  if (d && d[1] === 1) { celebrateCircle(); return; }
+  renderCircle();
+  openCircle(false);
+}
+// The moment it closes. Waits until the reader is back on the home screen, so nothing interrupts the Word.
+function celebrateCircle() {
+  const k = dayKey(), n = Object.values(circle).filter(d => d[1]).length, [ref, words] = CIRCLE_WORDS[(n - 1) % CIRCLE_WORDS.length], whole = weekDays().every(d => circleClosed(d));
+  circle[k][1] = 2;
+  saveCircle();
+  const rays = Array.from({ length: 48 }, (_, i) => { const a = i / 24 * Math.PI, x = Math.cos(a), y = Math.sin(a), far = i % 2 ? 150 : 160; return `M${(125 + x * 130).toFixed(1)} ${(125 + y * 130).toFixed(1)}L${(125 + x * far).toFixed(1)} ${(125 + y * far).toFixed(1)}`; }).join("");
+  $("circleBody").innerHTML = `<svg class="circle-art" viewBox="0 0 250 250" aria-hidden="true"><radialGradient id="circleGlow"><stop stop-color="#ffe2a6" stop-opacity=".7"/><stop offset="1" stop-color="#ffe2a6" stop-opacity="0"/></radialGradient><circle class="shine" cx="125" cy="125" r="190"/><path class="rays" d="${rays}"/><circle cx="125" cy="125" r="108"/><circle class="lit" cx="125" cy="125" r="108" pathLength="100" style="stroke-dasharray:55 100"/><g fill="#fff"><rect x="121.500" y="83" width="7" height="84" rx="1"/><rect x="99" y="105" width="52" height="7" rx="1"/></g></svg>` +
+    `<div><p class="big">${whole ? "A whole week of circles" : "Your circle is closed"}</p><p class="word">“${words}”</p><p class="soft">${ref}</p></div><button type="button" class="sky-go" data-circle="amen">Amen</button>`;
+  openCircle(true);
+  const lit = $("circleBody").querySelector(".lit");
+  void lit.getBoundingClientRect();
+  lit.style.strokeDasharray = "100 0";
+}
+function circleTick() {
+  const up = bibleReaderEl.classList.contains("up"), page = up ? readerState.currentIndex : -1;
+  if (page !== lastPage) { lastPage = page; lastTouch = Date.now(); }
+  const voice = readerSpeaking || homeSpeaking || (walk && walk.playing);
+  if (hopeAudio.paused) {
+    if (voice && window.speechSynthesis && window.speechSynthesis.speaking) addTime(1);
+    else if (up && !document.hidden && !openPanelEl && !turn && Date.now() - lastTouch < 90000) addTime(1); // a page left open stops counting
+  }
+  const d = circle[dayKey()];
+  if (d && d[1] === 1 && !document.hidden && !up && !openPanelEl && !voice && !document.body.classList.contains("menu-open") && !bibleReaderEl.classList.contains("open") && ![streakModal, helpModal, aboutModal].some(m => m.style.display === "flex")) celebrateCircle();
+}
+function initCircle() {
+  loadCircle();
+  if (isToday(plan.done) && !circleClosed()) { circle[dayKey()] = [(circle[dayKey()] || [0])[0], 2]; saveCircle(); } // today's reading was done before there were circles
+  ["scroll", "pointerdown", "touchmove", "wheel", "keydown"].forEach(e => document.addEventListener(e, () => { lastTouch = Date.now(); }, { capture: true, passive: true }));
+  // Minutes heard are counted from the recording itself, so they add up with the screen off too.
+  const mark = () => { heardAt = hopeAudio.currentTime; };
+  ["play", "seeking", "seeked", "loadedmetadata"].forEach(e => hopeAudio.addEventListener(e, mark));
+  hopeAudio.addEventListener("timeupdate", () => { const d = hopeAudio.currentTime - heardAt; if (!hopeAudio.seeking && d > 0 && d < 300) addTime(d); mark(); });
+  setInterval(circleTick, 1000);
+  const settle = () => { if (unsavedSecs) addTime(0, true); };
+  window.addEventListener("pagehide", settle);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) settle(); else { loadCircle(); paintPlanLine(); } });
+  window.addEventListener("storage", e => { if (e.key === CIRCLE_KEY) { loadCircle(); paintPlanLine(); } });
+  $("circleBtn").addEventListener("click", () => { setMenuOpen(false); showCircle(); });
+  $("circleBody").addEventListener("click", async e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.circle === "amen") { closePanel(); paintCircle(); }
+    else if (b.dataset.circle === "read") { const p = planNext(); if (p && !p.part && p.key) { closePanel(); goToChapter(p.key); } else readNext(); }
+    else if (b.dataset.goal) {
+      plan.mins = Number(b.dataset.goal);
+      if (plan.book && (await readyPlan()) && plan.book) findPart();
+      savePlan(); addTime(0, true); paintReading(); renderCircle();
+    }
+  });
 }
 
 /* =========================
