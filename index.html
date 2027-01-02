@@ -632,6 +632,55 @@ body[data-sky="night"] { --gold: #8d6c22; --gold-ink: #f3ead6; --bar: rgba(160,1
 .shelf-plan { display: block; width: 100%; margin: 0 0 18px; padding: 13px 18px; border: 0; border-radius: 18px; background: rgba(120,120,130,0.13); text-align: left; font: 500 16px/1.4 var(--ui); cursor: pointer; }
 .shelf-plan span { display: block; font-weight: 400; font-size: 14.5px; opacity: 0.8; }
 .find-title + p + .shelf-plan { margin-top: 2px; }
+/* ---- The path: a Gospel read by Hope, one step at a time, up to the cross ---- */
+#homePath { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
+#homePath svg { width: 100%; height: 100%; display: block; }
+#homePath.show { opacity: 1; }
+body[data-sky="night"] #homePath.show { opacity: 0.72; }
+body.on-path #planLine { transform: translateX(-84px); }
+@media (max-width: 360px) { body.on-path #planLine { transform: translateX(-70px); } }
+@media (max-height: 480px) { #homePath { display: none; } }
+.leaf.skyleaf, .skyleaf button:not(.sky-go):not(#walkPlay) { color: #fff; }
+.leaf.skyleaf { font-family: var(--ui); overflow: hidden; background: var(--ground, #1f2338); }
+.skyleaf .leaf-x { z-index: 3; }
+.skyleaf h2 { position: absolute; z-index: 2; left: 64px; right: 64px; top: calc(25px + env(safe-area-inset-top)); margin: 0; text-align: center; font: 400 24px/1.25 var(--book); text-shadow: 0 1px 10px rgba(20,20,45,0.35); }
+#pathArt { position: absolute; inset: 0; }
+#pathArt svg { width: 100%; height: 100%; overflow: visible; display: block; }
+#pathArt text { font: 400 16px var(--book); fill: #fff; opacity: 0.86; }
+#pathArt .here { animation: breathe 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.path-foot { position: absolute; z-index: 2; left: 24px; right: 24px; bottom: calc(18px + env(safe-area-inset-bottom)); text-align: center; }
+.path-foot b { display: block; font-weight: 600; font-size: 17px; }
+.path-foot p { margin: 4px auto 12px; max-width: 320px; font-size: 15px; line-height: 1.4; opacity: 0.84; text-wrap: balance; }
+.sky-go { min-height: 50px; padding: 0 28px; border: 0; border-radius: 99px; background: #fff; color: #1d1c34; font: 600 16px var(--ui); cursor: pointer; }
+.sky-links { display: flex; justify-content: center; gap: 26px; margin-top: 4px; }
+.sky-links button { min-height: 44px; padding: 0; border: 0; background: none; font: 500 15px var(--ui); opacity: 0.88; cursor: pointer; }
+#walkSky { position: absolute; inset: 0; }
+#walkSky svg { width: 100%; height: 100%; display: block; }
+#walkSky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(24,26,48,0.3), rgba(24,26,48,0.12) 36%, rgba(24,26,48,0.72) 72%, rgba(24,26,48,0.9)); }
+#walkWords { position: absolute; z-index: 1; left: 0; right: 0; top: calc(78px + env(safe-area-inset-top)); bottom: calc(216px + env(safe-area-inset-bottom)); max-width: 620px; margin: 0 auto; box-sizing: border-box; padding: 0 30px; display: flex; flex-direction: column; justify-content: center; gap: 22px; text-align: center; font-family: var(--serif); font-weight: 300; text-shadow: 0 1px 12px rgba(20,20,45,0.35); overflow: hidden; }
+#walkWords p { margin: 0; text-wrap: balance; }
+#walkWords .aside { flex: none; font-size: 15.5px; line-height: 1.5; opacity: 0.6; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#walkWords .now { line-height: 1.45; opacity: 0.94; }
+#walkWords .small { font: 400 16px/1.5 var(--ui); opacity: 0.86; }
+.walk-foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(18px + env(safe-area-inset-bottom)); max-width: 420px; margin: 0 auto; box-sizing: border-box; padding: 0 30px; text-align: center; }
+.walk-bar { height: 3px; border-radius: 3px; background: rgba(255,255,255,0.28); overflow: hidden; }
+.walk-bar i { display: block; height: 100%; width: 0; background: #ffe2a6; }
+.walk-time { display: flex; justify-content: space-between; margin-top: 7px; font-size: 13px; opacity: 0.84; font-variant-numeric: tabular-nums; }
+.walk-acts { display: grid; grid-template-columns: 1fr 66px 1fr; align-items: center; margin: 8px 0 10px; }
+.walk-acts button { min-height: 48px; padding: 0; border: 0; background: none; font: 500 15px var(--ui); cursor: pointer; }
+#walkPlay { width: 66px; height: 66px; border-radius: 50%; background: #fff; color: #1d1c34; display: grid; place-items: center; }
+#walkPlay svg { width: 26px; height: 26px; }
+.walk-who { font-size: 14px; opacity: 0.84; }
+@media (max-width: 360px) { .skyleaf h2 { font-size: 20px; left: 56px; right: 56px; } }
+@media (max-height: 640px) { #pathArt { bottom: 62px; } .path-foot p { display: none; } .path-foot b { margin-bottom: 10px; } }
+@media (max-height: 480px) { /* a phone held sideways */
+  #pathArt { bottom: 0; right: 210px; }
+  .path-foot { left: auto; right: calc(20px + env(safe-area-inset-right)); width: 210px; bottom: calc(50% - 76px); }
+  .walk-time, .walk-who { display: none; }
+  #walkWords { top: calc(60px + env(safe-area-inset-top)); bottom: calc(106px + env(safe-area-inset-bottom)); }
+  .walk-acts { margin: 8px 0 0; }
+}
+
 /* ---- A little each day: your ribbon hangs down the list of chapters ---- */
 #planPanel .leaf-x { z-index: 2; }
 #planBody { position: relative; padding: calc(28px + env(safe-area-inset-top)) 28px calc(40px + env(safe-area-inset-bottom)) 74px; }
@@ -872,6 +921,9 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
 .icon-steps { margin: 14px 0 0; padding-left: 24px; font-size: 18px; line-height: 1.4; }
 .icon-steps li { margin: 0 0 12px; padding-left: 4px; }
 .icon-steps button { display: block; min-height: 44px; margin-top: 8px; padding: 0 18px; border: 0; border-radius: 99px; background: var(--tab-on); color: #fff; font: 500 16px var(--ui); cursor: pointer; }
+.path-pick .plan-mins { margin: 12px 0 0; display: block; }
+.path-pick .plan-mins .seg { margin-top: 6px; }
+.path-pick .plan-mins .seg button { width: auto; flex: 1; }
 .card-acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
 .card-acts button { min-height: 46px; padding: 0 20px; border: 0; border-radius: 99px; background: rgba(120,120,130,0.16); font: 500 16px var(--ui); cursor: pointer; }
 .card-acts .main { background: var(--tab-on); color: #fff; }
@@ -979,6 +1031,7 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-listen" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/></symbol>
     <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 9 11 5 20 4.500 20 14 15.500 19 8 18M5 20c1-5 4-8 9-10"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.500C9.500 4.800 6.500 4.500 3.500 5v13.500c3-.5 6-.2 8.500 1.500 2.500-1.700 5.500-2 8.500-1.500V5c-3-.5-6-.2-8.500 1.500zM12 6.500V20"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v8h14v-8"/></symbol>
@@ -994,6 +1047,7 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
 
   <div id="sky" class="sky" aria-hidden="true"></div>
 
+  <div id="homePath" aria-hidden="true"></div>
   <img id="topLogo" src="logo-white.svg" alt="Tap N Pray Logo">
   <div id="tapHintBubble" class="hint-line">Tap the verse to open the Bible</div>
   <div id="streakHintBubble" class="hint-line"><span id="hintStreakNumber">1</span> day streak</div>
@@ -1155,6 +1209,26 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
     <div class="leaf-body" id="planBody"></div>
   </div>
 
+  <div class="leaf skyleaf" id="pathPanel" role="dialog" aria-modal="true" aria-label="The path">
+    <div id="pathArt"></div>
+    <button class="leaf-x" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+    <h2 id="pathTitle"></h2>
+    <div class="path-foot" id="pathFoot"></div>
+  </div>
+
+  <div class="leaf skyleaf" id="walkPanel" role="dialog" aria-modal="true" aria-label="Listen to this step">
+    <div id="walkSky" aria-hidden="true"></div>
+    <button class="leaf-x" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+    <h2 id="walkTitle"></h2>
+    <div id="walkWords"></div>
+    <div class="walk-foot">
+      <div class="walk-bar"><i id="walkBar"></i></div>
+      <div class="walk-time"><span id="walkAt">0:00</span><span id="walkLen"></span></div>
+      <div class="walk-acts"><button id="walkBack" type="button">Back 15 sec</button><button id="walkPlay" type="button" aria-label="Play"><svg class="icon" viewBox="0 0 24 24"><use href="#i-play"/></svg></button><button id="walkRead" type="button">Read it</button></div>
+      <div class="walk-who" id="walkWho"></div>
+    </div>
+  </div>
+
   <div class="card-wrap" id="noteCard" role="dialog" aria-modal="true" aria-label="Write a note">
     <div class="paper-card">
       <h2 id="noteRef"></h2>
@@ -1179,7 +1253,7 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.10.0"; // the same number as CACHE_VERSION in sw.js
+const APP_VERSION = "1.11.0"; // the same number as CACHE_VERSION in sw.js
 // Raise this when the app icon changes, together with "?app=" and "?v=" in manifest.json and "?v=" on
 // the icon links above. It is how an iPhone that still has the old icon is recognised.
 const ICON_VERSION = 2;
@@ -2108,6 +2182,15 @@ const HELP_CONTENT_HTML = `
     </ul></div>
   </details>
   <details class="htp-acc">
+    <summary>What is the path?</summary>
+    <div class="htp-acc-body"><ul>
+      <li>It's a way to <b>listen</b> through Matthew, Mark, Luke or John. Hope reads a few minutes at a time, and each one is a step up the hill to the cross.</li>
+      <li>Open <b>My Bible</b> in the menu, tap <b>A little each day</b>, then <b>Walk the path with Hope</b>.</li>
+      <li>The path on the hills of the home screen fills with light as you go. Tap the line beside it to take the next step.</li>
+      <li>Would you rather read that step? Tap <b>Read it</b>.</li>
+    </ul></div>
+  </details>
+  <details class="htp-acc">
     <summary>Will my verses and progress be on my other phone?</summary>
     <div class="htp-acc-body">Not by themselves. There are no accounts, so they stay in this browser on this device. To bring them along, open "Verses I have kept" or "My Bible", choose "Copy to another phone", and open that link on the other phone. Do the same if you add Tap N Pray to an iPhone's Home Screen: copy the link, then use "Add from a link" there. Clearing your browser's data erases them, and Safari may clear them if you don't visit for a while, so keep a copy of the link if they matter to you.</div>
   </details>
@@ -2517,6 +2600,7 @@ function pickPen(p) {
 /* ---- Panels (one at a time, over the reader or the home screen) ---- */
 let openPanelEl = null, panelReturnFocus = null;
 function openPanel(el, focusEl) {
+  pauseWalk(); // the listening screen falls quiet when something covers it
   if (openPanelEl) openPanelEl.classList.remove("on"); else panelReturnFocus = document.activeElement;
   openPanelEl = el;
   el.classList.add("on");
@@ -2524,6 +2608,7 @@ function openPanel(el, focusEl) {
 }
 function closePanel() {
   if (!openPanelEl) return false;
+  pauseWalk();
   openPanelEl.classList.remove("on");
   openPanelEl = null;
   if (panelReturnFocus && panelReturnFocus.isConnected) panelReturnFocus.focus({ preventScroll: true });
@@ -2675,7 +2760,8 @@ function packMarks() {
     h: Object.entries(marks.hl).map(([r, h]) => [short(r), t(h.t), h.r.flat()]),
     n: Object.entries(marks.note).map(([r, n]) => [short(r), t(n.t), n.x]),
     r: marks.ribbon,
-    p: [plan.mins, plan.book ? BOOKS.indexOf(plan.book) : -1, ...Object.entries(plan.places).flatMap(([b, [c, v]]) => [BOOKS.indexOf(b), c, v])],
+    p: [plan.path ? -plan.mins : plan.mins, // below zero: walking the path
+       plan.book ? BOOKS.indexOf(plan.book) : -1, ...Object.entries(plan.places).flatMap(([b, [c, v]]) => [BOOKS.indexOf(b), c, v])],
     s: [parseInt(localStorage.getItem("streak"), 10) || 1, localStorage.getItem("lastVisit") || ""],
     c: BOOKS.map((b, i) => [i, Object.keys(reading).map(splitChapter).filter(c => c.book === b).map(c => c.chapter)]).filter(e => e[1].length)
   };
@@ -2714,7 +2800,7 @@ function unpackMarks(packed) {
     if (p) {
       const places = {};
       for (let i = 2; i + 2 < p.length; i += 3) if (verseText(`${BOOKS[p[i]]} ${p[i + 1]}:${p[i + 2]}`)) places[BOOKS[p[i]]] = [p[i + 1], p[i + 2]];
-      if (Object.keys(places).length) out.plan = { mins: PLAN_MINS.includes(p[0]) ? p[0] : 3, book: places[BOOKS[p[1]]] ? BOOKS[p[1]] : null, places };
+      if (Object.keys(places).length) out.plan = { path: p[0] < 0, mins: PLAN_MINS.includes(Math.abs(p[0])) ? Math.abs(p[0]) : 3, book: places[BOOKS[p[1]]] ? BOOKS[p[1]] : null, places };
     }
     if (typeof data.r === "string" && verseText(data.r + ":1")) out.ribbon = data.r;
     return out;
@@ -2759,7 +2845,7 @@ async function offerMarks(packed) {
     if (places) {
       loadPlan();
       plan.places = { ...got.plan.places, ...plan.places }; // a place already kept here wins
-      if (!plan.book && got.plan.book) { plan.book = got.plan.book; plan.mins = got.plan.mins; findPart(); }
+      if (!plan.book && got.plan.book) { plan.book = got.plan.book; plan.mins = got.plan.mins; plan.path = !!(got.plan.path && PATHS[plan.book]); findPart(); }
       savePlan();
     }
     if (got.streak) { try { localStorage.setItem("streak", got.streak); } catch (e) {} $("streakNumber").innerText = got.streak; }
@@ -2926,10 +3012,15 @@ function planNext() {
   const v = parseRef(currentKey);
   if (!v) return null;
   const part = plan.book && plan.part, partToday = part && isToday(plan.done);
+  if (part && plan.path) {
+    const step = `Step ${part.n} of ${part.of}, ${part.min} min`;
+    if (!partToday) return { part: true, title: `Walk with ${plan.book}`, sub: step };
+  }
   const partLine = sub => ({ part: true, title: `${part.n === 1 && !partStarted() ? "Begin" : "Read on in"} ${bookLabel(plan.book)}`, sub: `${inMinutes(part.min)}${sub}` });
   if (part && !partToday) return partLine(part.n === 1 && !partStarted() ? ", a little each day" : ", from where you stopped");
   const around = `${v.book} ${v.chapter}`;
   if (!reading[around]) return { key: around, title: `Read all of ${chapterName(around)}`, sub: `${inMinutes(chapterMinutes(around))}, around ${currentKey === dailyKey ? "today’s" : "this"} verse` };
+  if (part && plan.path) return { part: true, title: `Walk on with ${plan.book}`, sub: `${part.min} min more, if you’d like` };
   if (part) return partLine(" more, if you’d like");
   const last = Object.keys(reading).sort((a, b) => reading[b] - reading[a] || (b === around) - (a === around))[0];
   let next = chapterAfter(last);
@@ -2941,8 +3032,9 @@ function planNext() {
 function paintPlanLine() {
   const p = planNext();
   $("planLine").innerHTML = p ? `${p.title}<span>${p.sub}</span>` : "";
+  drawHomePath(!!(p && p.part && plan.path));
 }
-function showPlanLine() { paintPlanLine(); $("planLine").classList.add("show"); newsReady = true; showNews(); }
+function showPlanLine() { paintPlanLine(); $("planLine").classList.add("show"); $("homePath").classList.add("show"); newsReady = true; showNews(); }
 
 /* ---- The shelf ---- */
 const SHORT_NAMES = { "Song Of Solomon": "Song of Sol.", "1 Thessalonians": "1 Thess.", "2 Thessalonians": "2 Thess." };
@@ -2976,7 +3068,7 @@ function renderShelf() {
   }).join("") + `</div>`).join("");
   const tries = SHORT_BOOKS.filter(b => readInBook(b) < chapterCount(b)).slice(0, 3);
   const bookMinutes = b => [...MINUTES[b]].reduce((n, d) => n + parseInt(d, 36), 0);
-  body.innerHTML = `<p class="shelf-sum">${count ? `${chaptersText(count)} so far.${done ? ` ${done === 1 ? "1 book" : `${done} books`} finished.` : ""}` : "Every chapter you read or hear turns gold, in any order. There’s no schedule, so you can’t fall behind."}</p><button type="button" class="shelf-plan" data-plan="">A little each day<span>${plan.book ? `${bookLabel(plan.book)}, reading ${plan.part.n} of ${plan.part.of}` : "Pick a book and read 3, 5 or 10 minutes at a time"}</span></button>${shelves}` +
+  body.innerHTML = `<p class="shelf-sum">${count ? `${chaptersText(count)} so far.${done ? ` ${done === 1 ? "1 book" : `${done} books`} finished.` : ""}` : "Every chapter you read or hear turns gold, in any order. There’s no schedule, so you can’t fall behind."}</p><button type="button" class="shelf-plan" data-plan="">A little each day<span>${plan.book ? (plan.path ? `The path through ${plan.book}, step ${plan.part.n} of ${plan.part.of}` : `${bookLabel(plan.book)}, reading ${plan.part.n} of ${plan.part.of}`) : "Pick a book and read 3, 5 or 10 minutes at a time"}</span></button>${shelves}` +
     (tries.length ? `<div class="shelf-try">Short books to try<div>${tries.map(b => `<button type="button" data-book="${b}">${b}, ${bookMinutes(b)} min</button>`).join("")}</div></div>` : "") +
     `<div class="kept-foot"><p>Kept on this device, in this browser only.</p><div>${count || Object.keys(plan.places).length ? `<button type="button" data-shelf="out">Copy to another phone</button>` : ""}<button type="button" data-shelf="in">Add from a link</button></div></div>`;
 }
@@ -2989,7 +3081,7 @@ function goToChapter(key) {
 function initShelf() {
   $("newsLine").addEventListener("click", onNewsTap);
   $("shelfBtn").addEventListener("click", () => { setMenuOpen(false); showShelf(); });
-  $("planLine").addEventListener("click", () => { const p = planNext(); if (!p) return; if (p.part) openPart(); else if (p.key) goToChapter(p.key); else showShelf(); });
+  $("planLine").addEventListener("click", () => { const p = planNext(); if (!p) return; if (p.part) { if (plan.path) openWalk(); else openPart(); } else if (p.key) goToChapter(p.key); else showShelf(); });
   $("shelfBody").addEventListener("click", e => {
     const b = e.target.closest("button");
     if (!b) return;
@@ -3014,16 +3106,23 @@ function initShelf() {
    King James text starts a new paragraph (BIBLE/KJV/breaks.json). There are no dates; your
    place simply waits. plan.places remembers the next verse to read in every book you've begun.
 ========================= */
+// The four Gospels can be walked as a path. Each has a few places worth looking forward to: [verse, words].
+const PATHS = {
+  Matthew: [["5:3", "The sermon on the mount"], ["6:9", "The Lord’s prayer"], ["14:29", "Walking on the water"], ["21:9", "Into Jerusalem"], ["26:26", "The last supper"]],
+  Mark: [["4:39", "Peace, be still"], ["6:41", "Five thousand fed"], ["8:29", "Whom say ye that I am?"], ["11:9", "Into Jerusalem"], ["14:22", "The last supper"]],
+  Luke: [["2:11", "Born in Bethlehem"], ["10:33", "The good Samaritan"], ["15:20", "The lost son"], ["19:38", "Into Jerusalem"], ["22:19", "The last supper"]],
+  John: [["2:11", "Water into wine"], ["3:16", "For God so loved the world"], ["8:12", "The light of the world"], ["11:35", "Jesus wept"], ["13:5", "He washes their feet"]]
+};
 const PLAN_KEY = "myPlan";
 const PLAN_MINS = [3, 5, 10];
-let plan = { book: null, mins: 3, places: {}, part: null, done: 0, count: 0, ribbon: null };
+let plan = { book: null, mins: 3, places: {}, part: null, done: 0, count: 0, ribbon: null, path: false }; // path: walking it with Hope
 let partSession = null; // while a part is open: { ends: [parts finished since it was opened] }
 function loadPlan() {
   try {
     const p = JSON.parse(localStorage.getItem(PLAN_KEY) || "{}"), places = {};
     Object.entries(p.places || {}).forEach(([b, at]) => { if (Array.isArray(at) && isChapter(`${b} ${at[0]}`) && at[1] >= 1) places[b] = [Number(at[0]), Number(at[1])]; });
     const ok = places[p.book] && p.part && Array.isArray(p.part.to) && p.part.n > 0;
-    plan = { book: ok ? p.book : null, mins: PLAN_MINS.includes(p.mins) ? p.mins : 3, places, part: ok ? p.part : null, done: Number(p.done) || 0, count: Number(p.count) || 0, ribbon: p.ribbon || null };
+    plan = { book: ok ? p.book : null, mins: PLAN_MINS.includes(p.mins) ? p.mins : 3, places, part: ok ? p.part : null, done: Number(p.done) || 0, count: Number(p.count) || 0, ribbon: p.ribbon || null, path: !!(ok && p.path && PATHS[p.book]) };
   } catch (e) { /* unreadable or blocked: keep what is in memory */ }
 }
 function savePlan() {
@@ -3125,7 +3224,7 @@ function readTo(c, v, how) {
     if (partSession) partSession.ends.push(done);
     if (typeof trackAppEvent === "function") trackAppEvent("plan_part_done", { how, mins: plan.mins });
   }
-  if (endsBook) { delete plan.places[book]; movePlanRibbon(); plan.book = plan.part = null; }
+  if (endsBook) { delete plan.places[book]; movePlanRibbon(); plan.book = plan.part = null; plan.path = false; }
   else {
     plan.places[book] = v === lastVerse ? [c + 1, 1] : [c, v + 1];
     if (endsPart) findPart();
@@ -3237,16 +3336,18 @@ async function openPart() {
 /* ---- Choosing a book, and your place in it ---- */
 const PLAN_BOOKS = [["Mark", "The life of Jesus, told quickly"], ["John", "Who Jesus is, and why he came"], ["Philippians", "Joy in hard times"], ["Psalm", "Prayers and songs for every kind of day"], ["Proverbs", "Wisdom for ordinary life"], ["Genesis", "How it all began"], ["Ruth", "A short story of loyalty and kindness"], ["James", "Faith you can see"]];
 const bookWork = b => [...MINUTES[b]].reduce((n, d) => n + parseInt(d, 36), 0);
-async function choosePlanBook(book) {
+async function choosePlanBook(book, path) {
   if (!(await readyPlan())) return;
   plan.book = book;
+  plan.path = !!path;
   if (!plan.places[book]) plan.places[book] = [1, 1];
   findPart(); movePlanRibbon(); savePlan(); paintReading();
-  if (typeof trackAppEvent === "function") trackAppEvent("plan_chosen", { book, mins: plan.mins });
-  showPlan();
+  if (typeof trackAppEvent === "function") trackAppEvent("plan_chosen", { book, mins: plan.mins, path: plan.path });
+  if (path) showPath(); else showPlan();
 }
 async function showPlan(choose) {
   if (plan.book && !(await readyPlan())) return;
+  if (plan.book && plan.path && !choose) { showPath(); return; }
   if (readerSpeaking) stopReaderSpeech();
   closeTrays(); if (penOn) closePens();
   $("toast").classList.remove("show"); // "Opening the Bible..." is done
@@ -3260,6 +3361,7 @@ function renderPlan(choose) {
   if (choose) {
     const place = b => plan.places[b] && b !== plan.book ? `You stopped at chapter ${plan.places[b][0]}. ` : "";
     body.innerHTML = `<h2>A little each day</h2><p class="plan-say">Pick a book and read a few minutes at a time. There are no dates, so you can’t fall behind.</p>` +
+      `<button type="button" class="shelf-plan" data-pick="Mark" data-walk="1">Walk the path with Hope<span>Listen to a Gospel, one short step at a time, up to the cross.</span></button>` +
       PLAN_BOOKS.map(([b, say]) => `<button type="button" class="plan-book" data-pick="${b}">${bookLabel(b)}<span>${place(b)}${say}. ${bookWork(b) < 60 ? `${bookWork(b)} minutes` : `About ${Math.round(bookWork(b) / 30) / 2} hours`}.</span></button>`).join("") +
       `<div class="find-group">Or any other book</div><div class="find-books">${BOOKS.filter(b => !PLAN_BOOKS.some(p => p[0] === b)).map(b => `<button type="button" class="find-book" data-pick="${b}">${bookLabel(b)}</button>`).join("")}</div>`;
     return;
@@ -3271,7 +3373,7 @@ function renderPlan(choose) {
     `<button type="button" class="plan-go" data-plan="go">${n === 1 && !partStarted() ? "Begin" : isToday(plan.done) ? "Keep going" : "Read on"}</button>` +
     `<div class="plan-mins"><span id="planMinsLabel">Minutes a day</span><div class="seg" role="group" aria-labelledby="planMinsLabel">${PLAN_MINS.map(m => `<button type="button" data-mins="${m}" aria-pressed="${m === plan.mins}">${m}</button>`).join("")}</div></div>` +
     `<div class="plan-list">${Object.keys(data).map(ch => `<button type="button" class="plan-ch${ch < c ? " past" : ch == c ? " now" : ""}" data-place="${ch}" aria-label="Chapter ${ch}${ch < c ? ", read" : ch == c ? ", your place" : ""}. Move your place here"><i>${ch}</i><span>${firstWords(ch)}</span></button>`).join("")}</div>` +
-    `<div class="kept-foot"><p>Tap a chapter to move your ribbon there.</p><div><button type="button" data-plan="choose">Choose another book</button><button type="button" data-plan="stop">Stop for now</button></div></div>`;
+    `<div class="kept-foot"><p>Tap a chapter to move your ribbon there.</p><div>${PATHS[b] ? `<button type="button" data-plan="path">Walk it with Hope</button>` : ""}<button type="button" data-plan="choose">Choose another book</button><button type="button" data-plan="stop">Stop for now</button></div></div>`;
   hangRibbon();
 }
 function hangRibbon() {
@@ -3288,7 +3390,7 @@ function initPlan() {
     const t = e.target.closest("button");
     if (!t) return;
     const d = t.dataset;
-    if (d.pick) choosePlanBook(d.pick);
+    if (d.pick) choosePlanBook(d.pick, !!d.walk);
     else if (d.mins) {
       plan.mins = Number(d.mins); findPart(); savePlan(); paintReading(); renderPlan();
       $("planBody").querySelector(`[data-mins="${d.mins}"]`).focus({ preventScroll: true });
@@ -3299,7 +3401,253 @@ function initPlan() {
       $("planBody").querySelector(".plan-ch.now").focus({ preventScroll: true });
     } else if (d.plan === "go") openPart();
     else if (d.plan === "choose") { renderPlan(true); $("planBody").scrollTop = 0; $("planBody").querySelector(".plan-book").focus({ preventScroll: true }); }
-    else if (d.plan === "stop") { plan.book = plan.part = null; savePlan(); paintReading(); closePanel(); showToast("Your place is kept if you come back"); }
+    else if (d.plan === "path") choosePlanBook(plan.book, true);
+    else if (d.plan === "stop") { stopPlan(); }
+  });
+  initPath();
+}
+function stopPlan() {
+  plan.book = plan.part = null; plan.path = false;
+  savePlan(); paintReading(); closePanel();
+  showToast("Your place is kept if you come back");
+}
+
+/* =========================
+   THE PATH
+   The same plan, walked instead of read: Hope reads a Gospel one part at a time, and each part is
+   a step up the hill to the cross. Steps, place and progress are the plan's own.
+========================= */
+const GOLD = "#ffe2a6";
+// A smooth line through the points, as [x, y] samples.
+function pathLine(P, n) {
+  const out = [];
+  for (let i = 0; i <= n; i++) {
+    const u = i / n * (P.length - 1), k = Math.min(P.length - 2, Math.floor(u)), t = u - k;
+    const [a, b, c, d] = [-1, 0, 1, 2].map(j => P[Math.max(0, Math.min(P.length - 1, k + j))]);
+    out.push([0, 1].map(x => 0.5 * (2 * b[x] + (c[x] - a[x]) * t + (2 * a[x] - 5 * b[x] + 4 * c[x] - d[x]) * t * t + (3 * b[x] - a[x] - 3 * c[x] + d[x]) * t * t * t)));
+  }
+  return out;
+}
+// The line as a ribbon of road, `w0` wide at its start and `w1` at its end.
+function pathBand(P, w0, w1) {
+  const L = [], R = [];
+  P.forEach((p, i) => {
+    const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = (w0 + (w1 - w0) * i / (P.length - 1 || 1)) / 2;
+    L.push([p[0] - (b[1] - a[1]) / l * w, p[1] + (b[0] - a[0]) / l * w]);
+    R.unshift([p[0] + (b[1] - a[1]) / l * w, p[1] - (b[0] - a[0]) / l * w]);
+  });
+  return "M" + L.concat(R).map(q => q.map(v => v.toFixed(1))).join("L") + "z";
+}
+/* ---- On the hills of the home screen, in the sky's own 2000 x 844 drawing ---- */
+const HOME_PATH = pathLine([[1033, 782], [1087, 742], [1143, 724], [1127, 706], [1089, 695], [1096, 680], [1114, 662]], 120);
+function drawHomePath(on) {
+  document.body.classList.toggle("on-path", on);
+  if (!on) { $("homePath").innerHTML = ""; return; }
+  const P = HOME_PATH, first = 30; // the start is hidden behind the nearest hill
+  const k = Math.round(first + (P.length - 1 - first) * (plan.part.n - 1) / plan.part.of), [x, y] = P[k];
+  const near = ridgePath(RIDGES[3]).replace(/V844H0z$/, "V0H0z"); // everything above the nearest hill
+  $("homePath").innerHTML = `<svg viewBox="0 0 2000 844" preserveAspectRatio="xMidYMax slice"><clipPath id="hpc"><path d="${near}"/></clipPath><g clip-path="url(#hpc)">` +
+    `<path d="${pathBand(P, 11, 2)}" fill="#fff" opacity=".26"/>${k > 1 ? `<path d="${pathBand(P.slice(0, k + 1), 11, 11 - 9 * k / 120)}" fill="${GOLD}"/>` : ""}` +
+    `<circle cx="${x}" cy="${y}" r="13" fill="${GOLD}" opacity=".3"/><circle cx="${x}" cy="${y}" r="5.5" fill="#fff6dd"/></g></svg>`;
+}
+
+/* ---- The whole path ---- */
+const PATH_LINE = pathLine([[195, 706], [262, 650], [318, 596], [236, 552], [118, 516], [84, 472], [150, 436], [248, 408], [290, 374], [238, 344], [160, 322], [132, 296], [168, 274], [204, 256], [195, 232]], 700);
+const PATH_LENGTHS = (() => { const L = [0]; for (let i = 1; i < PATH_LINE.length; i++) L.push(L[i - 1] + Math.hypot(PATH_LINE[i][0] - PATH_LINE[i - 1][0], PATH_LINE[i][1] - PATH_LINE[i - 1][1]) / (1 - 0.64 * i / 700)); return L; })();
+// Step k of n, as an index into PATH_LINE: spaced evenly to the eye, closer together far away.
+const stepAt = (k, n) => { const want = PATH_LENGTHS[700] * (0.07 + 0.93 * (k - 0.5) / n); return PATH_LENGTHS.findIndex(v => v >= want); };
+function pathArt(book, now, parts) {
+  const S = SKIES[currentSky], n = parts.length, P = PATH_LINE, night = currentSky === "night", to = now > n ? 700 : stepAt(now, n);
+  const gap = PATH_LENGTHS[700] * 0.93 / n, size = i => Math.min(9, gap * 0.3) * (1 - 0.64 * i / 700);
+  let stones = "";
+  for (let k = 1; k <= n; k++) {
+    const i = stepAt(k, n), [x, y] = P[i], r = size(i);
+    stones += k === now ? `<g class="here"><circle cx="${x}" cy="${y}" r="${Math.max(13, r * 2.3)}" fill="${GOLD}" opacity=".32"/><circle cx="${x}" cy="${y}" r="${Math.max(6, r * 1.2)}" fill="#fff6dd"/></g>`
+      : `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${r.toFixed(1)}" ry="${(r * 0.74).toFixed(1)}" fill="${k < now ? "#ffd98e" : "#fff"}" opacity="${k < now ? 1 : 0.46}"/>`;
+  }
+  // Names go beside their step, on whichever side of the road has room.
+  const used = [];
+  const names = PATHS[book].map(([ref, words]) => {
+    const v = ref.split(":").map(Number), k = parts.findIndex(p => !before(p.to, v)) + 1, y0 = P[stepAt(k, n)][1], wide = words.length * 7.2 + 8;
+    for (const dy of [0, 8, -8, 16, -16, 24, -24, 32, -32, 40, 48, 56]) {
+      const y = y0 + dy, xs = P.filter(q => Math.abs(q[1] - y) < 13).map(q => q[0]), pad = 12 + 14 * (y - 232) / 470;
+      if (!xs.length || used.some(u => Math.abs(u - y) < 24) || y > 668 || y < 262) continue;
+      const left = Math.min(...xs) - pad, right = Math.max(...xs) + pad, goRight = 384 - right > left - 6;
+      if ((goRight ? 384 - right : left - 6) < wide) continue;
+      used.push(y);
+      return `<text x="${(goRight ? right : left).toFixed(0)}" y="${(y + 5).toFixed(0)}" text-anchor="${goRight ? "start" : "end"}">${words}</text>`;
+    }
+    return "";
+  }).join("");
+  return `<svg viewBox="0 0 390 844" aria-hidden="true"><defs><linearGradient id="pws" x2="0" y2="1">${S.sky.map((c, i) => `<stop offset="${[0, 0.13, 0.24, 0.33][i]}" stop-color="${c}"/>`).join("")}</linearGradient>` +
+    `<linearGradient id="pwh" x2="0" y2="1"><stop stop-color="${S.hills[1]}"/><stop offset=".4" stop-color="${S.hills[2]}"/><stop offset="1" stop-color="${S.hills[3]}"/></linearGradient>` +
+    `<radialGradient id="pwg"><stop stop-color="${S.glow}" stop-opacity=".8"/><stop offset=".4" stop-color="${S.glow}" stop-opacity=".25"/><stop offset="1" stop-color="${S.glow}" stop-opacity="0"/></radialGradient>` +
+    `<linearGradient id="pwf" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="650" y2="704"><stop stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="pwm" maskUnits="userSpaceOnUse" x="0" y="0" width="390" height="844"><rect width="390" height="844" fill="url(#pwf)"/></mask></defs>` +
+    `<rect x="-2000" y="-600" width="4390" height="2044" fill="${S.sky[0]}"/><rect x="-2000" width="4390" height="844" fill="url(#pws)"/>` +
+    `<circle cx="195" cy="206" r="${night ? 120 : 170}" fill="url(#pwg)"/><circle cx="195" cy="208" r="${night ? 26 : 34}" fill="${S.disc}"/>` +
+    `<path d="M-2000 300C-1200 240 -500 290 -120 268S120 252 195 256S380 290 510 268S1500 240 2390 300V1444H-2000z" fill="${S.hills[0]}"/>` +
+    `<path d="M-2000 560C-900 430 -260 380 -40 330S130 230 195 230S250 280 430 330S1290 430 2390 560V1444H-2000z" fill="url(#pwh)"/>` +
+    `<g fill="${S.hills[3]}"><rect x="191.500" y="158" width="7" height="76"/><rect x="175" y="177" width="40" height="7"/></g>` +
+    `<g mask="url(#pwm)"><path d="${pathBand(P, 30, 5)}" fill="#fff" opacity=".14"/><path d="${pathBand(P.slice(0, to + 1), 30, 30 - 25 * to / 700)}" fill="${GOLD}" opacity=".42"/></g>${stones}${names}</svg>`;
+}
+const PATH_ENDS = { // what each Gospel says at the end of its road
+  Matthew: "He is not here: for he is risen, as he said.", Mark: "He is risen; he is not here.",
+  Luke: "He is not here, but is risen.", John: "That believing ye might have life through his name."
+};
+let pathWalked = null; // the Gospel just finished, so its path can be shown fully lit
+async function showPath(finished) {
+  if (!(await readyPlan()) || !(finished || plan.book)) return;
+  if (readerSpeaking) stopReaderSpeech();
+  closeTrays(); if (penOn) closePens();
+  pathWalked = finished || null;
+  $("toast").classList.remove("show");
+  openPanel($("pathPanel"));
+  renderPath();
+}
+function renderPath() {
+  const book = pathWalked || plan.book, parts = planParts(book, plan.mins), n = pathWalked ? parts.length + 1 : plan.part.n;
+  $("pathTitle").textContent = `The road through ${book}`;
+  $("pathArt").innerHTML = pathArt(book, n, parts);
+  if (pathWalked) {
+    const others = Object.keys(PATHS).filter(b => b !== book && readInBook(b) < chapterCount(b));
+    $("pathFoot").innerHTML = `<b>You walked all the way to the cross</b><p>“${PATH_ENDS[book]}” ${parts.length} steps, and every chapter of ${book} is gold on your shelf.</p><button type="button" class="sky-go" data-path="shelf">See my Bible</button>` +
+      (others.length ? `<div class="sky-links">${others.map(b => `<button type="button" data-book="${b}">${b}</button>`).join("")}</div>` : "");
+    return;
+  }
+  const walked = n - 1, left = parts.length - walked, steps = k => k === 1 ? "1 step" : `${k} steps`;
+  $("pathFoot").innerHTML = `<b>${walked ? `${steps(walked)} walked, ${left} to go` : `${steps(left)} to the cross`}</b>` +
+    `<p>${walked ? "The path waits right where you stopped." : "Hope reads to you, a few minutes at a time. Miss a day, and the path waits."}</p>` +
+    `<button type="button" class="sky-go" data-path="walk">${walked ? "Walk on" : "Begin"}, ${plan.part.min} min</button><div class="sky-links"><button type="button" data-path="change">Change</button><button type="button" data-path="stop">Stop for now</button></div>`;
+}
+function renderPathChange() {
+  const seg = (label, list, on, key) => `<div class="plan-mins"><span>${label}</span><div class="seg" role="group" aria-label="${label}">${list.map(x => `<button type="button" data-${key}="${x}" aria-pressed="${x === on}">${x}</button>`).join("")}</div></div>`;
+  $("moveBody").innerHTML = `<h2>Change the path</h2><div class="path-pick">${seg("Gospel", Object.keys(PATHS), plan.book, "book")}${seg("Minutes a step", PLAN_MINS, plan.mins, "mins")}</div><p style="margin-top:12px">Each Gospel keeps its own place.</p><div class="card-acts"><button type="button" class="left" id="pathBook" style="color:var(--link)">Read it as a book</button><button type="button" class="main" id="pathDone">Done</button></div>`;
+  openPanel($("moveCard"), $("pathDone"));
+  $("pathDone").onclick = () => showPath();
+  $("pathBook").onclick = () => { plan.path = false; savePlan(); paintReading(); showPlan(); };
+  $("moveBody").querySelector(".path-pick").onclick = e => {
+    const d = (e.target.closest("button") || { dataset: {} }).dataset;
+    if (d.mins) plan.mins = Number(d.mins); else if (d.book) { plan.book = d.book; if (!plan.places[d.book]) plan.places[d.book] = [1, 1]; } else return;
+    findPart(); movePlanRibbon(); savePlan(); paintReading(); renderPathChange();
+  };
+}
+
+/* ---- Listening to a step ---- */
+// segs: the step chapter by chapter, { c, verses: [{ v, text, at }], rec, start, end }. Times are seconds in the chapter's recording.
+let walk = null;
+async function openWalk() {
+  if (!plan.book || !(await readyPlan())) return;
+  await loadHopeIndex();
+  loadPlan();
+  if (!plan.book) return;
+  findPart(); savePlan();
+  stopHomeSpeech();
+  const at = plan.places[plan.book], to = plan.part.to, data = rawBible[translation][plan.book], segs = [];
+  for (let c = at[0]; c <= to[0]; c++) {
+    const rec = hopeChapterRec(plan.book, c), last = Object.keys(data[c]).length, a = c === at[0] ? at[1] : 1, b = c === to[0] ? to[1] : last;
+    const verses = [];
+    for (let v = a; v <= b; v++) verses.push({ verseNum: v, text: data[c][v], at: rec ? rec.verses[v - 1] : 0 });
+    const seg = { c, verses, rec };
+    if (rec) { const span = hopeSpan(rec, verses); seg.start = span.start; seg.stop = span.end; seg.end = span.end != null ? span.end : rec.duration; }
+    segs.push(seg);
+  }
+  const hope = segs.every(g => g.rec && g.end > g.start);
+  walk = { book: plan.book, n: plan.part.n, of: plan.part.of, name: partName(), segs, i: 0, t: segs[0].start || 0, v: 0, hope, playing: false, run: 0, total: hope ? segs.reduce((n, g) => n + g.end - g.start, 0) : plan.part.min * 60 };
+  $("walkSky").innerHTML = skySvg(currentSky, new Date(), "w");
+  $("toast").classList.remove("show");
+  openPanel($("walkPanel"), $("walkPlay"));
+  $("walkTitle").textContent = `Step ${walk.n} of ${walk.of}`;
+  $("walkWords").innerHTML = `<p class="now" style="font-size:30px">${walk.name}</p><p class="small">${inMinutes(plan.part.min)}${hope ? ", read by Hope" : ", in your device’s voice"}</p>`;
+  paintWalk();
+}
+const clock = s => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, "0")}`;
+function walkElapsed() {
+  const done = walk.segs.slice(0, walk.i);
+  if (walk.hope) return done.reduce((n, g) => n + g.end - g.start, 0) + walk.t - walk.segs[walk.i].start;
+  const words = list => list.reduce((n, x) => n + x.text.split(" ").length, 0), all = words(walk.segs.flatMap(g => g.verses));
+  return walk.total * (words(done.flatMap(g => g.verses)) + words(walk.segs[walk.i].verses.slice(0, walk.v))) / all;
+}
+function paintWalk() {
+  const e = Math.min(walk.total, walkElapsed());
+  $("walkBar").style.width = `${100 * e / walk.total}%`;
+  $("walkAt").textContent = clock(e);
+  $("walkLen").textContent = clock(walk.total);
+  $("walkPlay").setAttribute("aria-label", walk.playing ? "Pause" : "Play");
+  setIcon($("walkPlay"), walk.playing ? "pause" : "play");
+  $("walkWho").textContent = `${walk.hope ? "Hope" : "Your device’s voice"} ${walk.playing ? "is reading" : "reads"} ${walk.name}`;
+}
+function showWalkVerse() {
+  const g = walk.segs[walk.i], id = `${g.c}:${walk.v}`;
+  if (walk.shown === id) return;
+  walk.shown = id;
+  const all = walk.segs.flatMap(x => x.verses), k = all.indexOf(g.verses[walk.v]), now = all[k].text;
+  const size = now.length < 90 ? 28 : now.length < 150 ? 24 : now.length < 230 ? 21 : now.length < 320 ? 18.5 : 16.5;
+  const aside = x => x && now.length < 320 && window.innerHeight > 600 ? `<p class="aside">${escapeHtml(x.text)}</p>` : "";
+  $("walkWords").innerHTML = `${aside(all[k - 1])}<p class="now" style="font-size:${size}px">${escapeHtml(now)}</p>${aside(all[k + 1])}`;
+}
+function playWalk() {
+  const g = walk.segs[walk.i], run = ++walk.run, live = () => walk && walk.run === run && walk.playing;
+  walk.playing = true;
+  showWalkVerse(); paintWalk();
+  const next = () => {
+    if (!live()) return;
+    const last = walk.i === walk.segs.length - 1, book = walk.book;
+    if (plan.book === book && plan.places[book][0] === g.c) readTo(g.c, g.verses[g.verses.length - 1].verseNum, "heard");
+    if (last) { finishWalk(); return; }
+    walk.i++; walk.v = 0; walk.t = walk.segs[walk.i].start || 0;
+    playWalk();
+  };
+  if (walk.hope) {
+    const onTime = t => {
+      if (!live()) return;
+      if (t < walk.t - 20) return; // still moving to the right place
+      walk.t = Math.min(t, g.end);
+      let v = 0; g.verses.forEach((x, i) => { if (t >= x.at - 0.05) v = i; });
+      walk.v = v; showWalkVerse(); paintWalk();
+    };
+    playHope(HOPE_BASE + g.rec.file, { start: walk.t, end: g.stop, onTime, onEnd: next, onFail: () => { if (live()) { walk.hope = false; walk.total = plan.part ? plan.part.min * 60 : walk.total; playWalk(); } } });
+  } else {
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    const say = () => {
+      if (!live()) return;
+      if (walk.v >= g.verses.length) { next(); return; }
+      showWalkVerse(); paintWalk();
+      speakWithBrowser(g.verses[walk.v].text, () => { if (live()) { walk.v++; say(); } }, () => { if (live()) { pauseWalk(); showToast("This device can’t read aloud just now."); } });
+    };
+    say();
+  }
+}
+function pauseWalk() {
+  if (!walk || !walk.playing) return;
+  walk.playing = false; walk.run++;
+  if (walk.hope) stopHope(); else if (window.speechSynthesis) window.speechSynthesis.cancel();
+  paintWalk();
+}
+function walkBack() {
+  const g = walk.segs[walk.i], was = walk.playing;
+  pauseWalk();
+  if (walk.hope) { walk.t = Math.max(g.start, walk.t - 15); walk.v = 0; g.verses.forEach((x, i) => { if (walk.t >= x.at - 0.05) walk.v = i; }); }
+  else walk.v = Math.max(0, walk.v - 1);
+  if (was) playWalk(); else { showWalkVerse(); paintWalk(); }
+}
+function finishWalk() {
+  const done = walk;
+  walk.playing = false; walk = null;
+  if (!plan.book) showPath(done.book); // the whole Gospel
+  else showPath();
+}
+function initPath() {
+  $("walkPlay").addEventListener("click", () => { if (!walk) return; if (walk.playing) pauseWalk(); else playWalk(); });
+  $("walkBack").addEventListener("click", () => { if (walk) walkBack(); });
+  $("walkRead").addEventListener("click", () => openPart());
+  $("pathFoot").addEventListener("click", e => {
+    const t = e.target.closest("button"); if (!t) return;
+    const d = t.dataset;
+    if (d.book) choosePlanBook(d.book, true);
+    else if (d.path === "walk") openWalk();
+    else if (d.path === "change") renderPathChange();
+    else if (d.path === "stop") stopPlan();
+    else if (d.path === "shelf") showShelf();
   });
 }
 
