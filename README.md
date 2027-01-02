@@ -9,7 +9,8 @@ Tap N Pray is a minimalist, immersive web app designed to bring the Word of God 
 ## 🚀 Project Status
 For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md).
 <br>
-**Current Version: 1.9.0**
+**Current Version: 1.10.0**
+- **A little each day** — pick a book and 3, 5 or 10 minutes, and your ribbon keeps the place for as long as you need
 - **My Bible** — every chapter you read or hear turns gold on your shelf, in any order, with no schedule to fall behind on
 - **Your own Bible, full screen** — highlight, write notes, keep favorites and leave a ribbon, and it looks more like yours the more you use it
 - **Find anything** — every book and chapter on one page, or search the whole Bible for any words
@@ -33,6 +34,7 @@ For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md)
 ### 🌟 My Bible *(New!)*
 - **A Little More, If You Like** One quiet line under today's verse offers the rest of its chapter and how many minutes it takes.
 - **A Shelf That Fills With Gold** Read a chapter to its end, or listen to it right through, and it turns gold. Each of the 66 books fills as you go.
+- **A Little Each Day** Choose a book and 3, 5 or 10 minutes. Each part ends where the story pauses, and the line under the verse takes you to the next one.
 - **No Schedule** Read in any order and at any pace. You can't fall behind.
 
 ---
