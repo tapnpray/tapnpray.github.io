@@ -2,6 +2,11 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.20.0] - 2027-01-02
+
+### Added
+- **The words of Jesus in red.** In the Bible, everything Jesus says is now printed in red, as in a red-letter Bible: 2,035 verses in the Gospels, Acts, 1 and 2 Corinthians and Revelation. Where a verse also has the storyteller or someone else speaking, only His words are red. The red is softer on dark pages.
+
 ## [1.19.0] - 2027-01-02
 
 ### Added
