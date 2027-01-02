@@ -2,6 +2,15 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.13.1] - 2027-01-01
+
+### Changed
+- **A simpler menu.** Four rows in place of eight: Open the Bible, Bible plan, Verses I have kept and Share this verse, with Settings, Help and Donate at the foot.
+- **The verse stays in view** above the open menu on most phones.
+- **Bible plan** shows today's circle and the minutes left right in the menu. Inside it are Today's circle, your week and your day streak.
+- **About** and the copyright line are at the foot of Help.
+- Hope and the calm sound are where they already were, on either side of the menu button.
+
 ## [1.13.0] - 2027-01-01
 
 ### Added

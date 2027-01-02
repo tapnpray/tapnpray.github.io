@@ -9,7 +9,7 @@ Tap N Pray is a minimalist, immersive web app designed to bring the Word of God 
 ## 🚀 Project Status
 For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md).
 <br>
-**Current Version: 1.13.0**
+**Current Version: 1.13.1**
 - **Today's circle** — a gold circle on the home screen fills as you read or listen, and shines when it closes
 - **Settings and an evening reminder** — one gentle nudge a day, only if the circle is still open, and off until you turn it on
 - **Everything counts everywhere** — a chapter you read or hear on your own moves your plans along too
