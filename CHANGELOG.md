@@ -2,6 +2,11 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.19.0] - 2027-01-02
+
+### Added
+- **The whole Gospel of Matthew, explained.** With its 1,071 verses, every verse of all four Gospels now has **Explain this verse**, in simple words and with the old King James words explained. They load the first time you open Matthew and then work offline.
+
 ## [1.18.0] - 2027-01-02
 
 ### Added

@@ -9,7 +9,7 @@ Tap N Pray is a minimalist, immersive web app designed to bring the Word of God 
 ## 🚀 Project Status
 For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md).
 <br>
-**Current Version: 1.18.0**
+**Current Version: 1.19.0**
 - **Today's circle** — a gold circle on the home screen fills as you read or listen, and shines when it closes
 - **Settings and an evening reminder** — one gentle nudge a day, only if the circle is still open, and off until you turn it on
 - **Everything counts everywhere** — a chapter you read or hear on your own moves your plans along too
@@ -47,7 +47,7 @@ For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md)
 ### 📖 Your Own Bible
 - **Tap the Verse to Open the Bible** Tapping the verse on the home screen — or using **Open the Bible** in the menu — fills the screen with that verse's chapter, with your verse set large. Tap the arrow, pull the page down, or use your phone's Back button to return.
 - **Flip Through the Whole Bible** Grab the page and its corner curls up and follows your finger, just like a real paper book, or tap the margin for a quick page turn.
-- **Tap Any Verse** Favorite it, highlight it, write a note, share it or hear it read. The daily verses and the whole Gospels of Mark, Luke and John also have **Explain this verse**, a short explanation in simple words that can be saved as a note.
+- **Tap Any Verse** Favorite it, highlight it, write a note, share it or hear it read. The daily verses and all four Gospels also have **Explain this verse**, a short explanation in simple words that can be saved as a note.
 - **Highlight by Hand** Hold on a word and draw your finger across the text. There are four colors, a pen and an eraser.
 - **Two Ribbons** The blue ribbon marks today's verse. Tap the red one to keep your place.
 - **Verses I Have Kept** Your favorites, highlights and notes in one list, in the menu or at the foot of the page.
