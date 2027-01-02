@@ -632,6 +632,13 @@ body[data-sky="night"] { --gold: #8d6c22; --gold-ink: #f3ead6; --bar: rgba(160,1
 .shelf-plan { display: block; width: 100%; margin: 0 0 18px; padding: 13px 18px; border: 0; border-radius: 18px; background: rgba(120,120,130,0.13); text-align: left; font: 500 16px/1.4 var(--ui); cursor: pointer; }
 .shelf-plan span { display: block; font-weight: 400; font-size: 14.5px; opacity: 0.8; }
 .find-title + p + .shelf-plan { margin-top: 2px; }
+.plans-say { margin: 0 0 20px; font: 400 16px/1.5 var(--ui); opacity: 0.8; }
+.plan-way { display: grid; grid-template-columns: 30px 1fr; column-gap: 16px; align-items: center; width: 100%; min-height: 104px; margin: 0 0 14px; padding: 18px 20px; border: 0; border-radius: 22px; background: rgba(120,120,130,0.13); text-align: left; cursor: pointer; }
+.plan-way .icon { width: 28px; height: 28px; }
+.plan-way b { display: block; font: 400 23px/1.25 var(--book); }
+.plan-way span { display: block; margin-top: 4px; font: 400 15px/1.45 var(--ui); opacity: 0.8; }
+.plan-way.on { box-shadow: inset 0 0 0 2px var(--gold); }
+.plan-way .gold-bar { display: block; margin-top: 11px; opacity: 1; }
 /* ---- The path: a Gospel read by Hope, one step at a time, up to the cross ---- */
 #homePath { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
 #homePath svg { width: 100%; height: 100%; display: block; }
@@ -1072,7 +1079,7 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
     </div>
     <button id="openReaderBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-book"/></svg>Open the Bible</button>
     <button id="keptBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-heart"/></svg>Verses I have kept</button>
-    <button id="shelfBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-shelf"/></svg>My Bible<span class="state" id="shelfState"></span></button>
+    <button id="shelfBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-shelf"/></svg>Bible plan<span class="state" id="shelfState"></span></button>
     <button id="menuListenBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-listen"/></svg>Hear it read by Hope</button>
     <button id="menuSoundBtn" class="menu-row" type="button" aria-pressed="false"><svg class="icon"><use href="#i-leaf"/></svg>Calm sound<span class="state" id="soundState">Off</span></button>
     <button id="streak" class="menu-row" type="button"><svg class="icon"><use href="#i-flame"/></svg><span><span id="streakNumber">1</span> day streak</span></button>
@@ -1196,6 +1203,14 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
     </div>
   </div>
 
+  <div class="leaf" id="plansPanel" role="dialog" aria-modal="true" aria-label="Bible plan">
+    <div class="leaf-top">
+      <button class="leaf-x" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+      <h2>Bible plan</h2>
+    </div>
+    <div class="leaf-body" id="plansBody"></div>
+  </div>
+
   <div class="leaf" id="shelfPanel" role="dialog" aria-modal="true" aria-label="My Bible">
     <div class="leaf-top">
       <button class="leaf-x" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
@@ -1253,7 +1268,7 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.11.0"; // the same number as CACHE_VERSION in sw.js
+const APP_VERSION = "1.11.1"; // the same number as CACHE_VERSION in sw.js
 // Raise this when the app icon changes, together with "?app=" and "?v=" in manifest.json and "?v=" on
 // the icon links above. It is how an iPhone that still has the old icon is recognised.
 const ICON_VERSION = 2;
@@ -2168,14 +2183,14 @@ const HELP_CONTENT_HTML = `
     <div class="htp-acc-body"><ul>
       <li><b>Read or listen:</b> a chapter fills in when you read down to its end, or listen to it right through. You can also tap <b>I've read this chapter</b> at the foot of the page.</li>
       <li><b>Any order:</b> there's no schedule, so you can't fall behind. The line under today's verse suggests a chapter whenever you'd like a little more.</li>
-      <li><b>See it:</b> choose <b>My Bible</b> in the menu. Each book on the shelf fills with gold as you go.</li>
+      <li><b>See it:</b> choose <b>Bible plan</b> in the menu, then <b>My Bible</b>. Each book on the shelf fills with gold as you go.</li>
       <li><b>Changed your mind?</b> Tap <b>Not read yet</b> at the end of a chapter.</li>
     </ul></div>
   </details>
   <details class="htp-acc">
     <summary>How do I read a book a little at a time?</summary>
     <div class="htp-acc-body"><ul>
-      <li>Open <b>My Bible</b> in the menu, tap <b>A little each day</b>, and pick a book and 3, 5 or 10 minutes.</li>
+      <li>Choose <b>Bible plan</b> in the menu, tap <b>A little each day</b>, and pick a book and 3, 5 or 10 minutes.</li>
       <li>The line under today's verse then takes you to your next reading. Each one ends where the story pauses, and your red ribbon keeps the place.</li>
       <li>To listen instead, tap <b>Listen</b> at the foot of the page. It reads just that day's part.</li>
       <li>There are no dates. Miss a day or a month, and your place waits. Tap any chapter in the list to move it.</li>
@@ -2185,7 +2200,7 @@ const HELP_CONTENT_HTML = `
     <summary>What is the path?</summary>
     <div class="htp-acc-body"><ul>
       <li>It's a way to <b>listen</b> through Matthew, Mark, Luke or John. Hope reads a few minutes at a time, and each one is a step up the hill to the cross.</li>
-      <li>Open <b>My Bible</b> in the menu, tap <b>A little each day</b>, then <b>Walk the path with Hope</b>.</li>
+      <li>Choose <b>Bible plan</b> in the menu, then <b>The path to the cross</b>.</li>
       <li>The path on the hills of the home screen fills with light as you go. Tap the line beside it to take the next step.</li>
       <li>Would you rather read that step? Tap <b>Read it</b>.</li>
     </ul></div>
@@ -3037,6 +3052,31 @@ function paintPlanLine() {
 function showPlanLine() { paintPlanLine(); $("planLine").classList.add("show"); $("homePath").classList.add("show"); newsReady = true; showNews(); }
 
 /* ---- The shelf ---- */
+// The way in: the three ways to read, on one screen. The one in use is marked and carries on from its place.
+function showPlans() {
+  if (readerSpeaking) stopReaderSpeech();
+  closeTrays(); if (penOn) closePens();
+  loadReading(); loadPlan();
+  renderPlans();
+  openPanel($("plansPanel"));
+  $("plansBody").scrollTop = 0;
+}
+function renderPlans() {
+  const count = Object.keys(reading).length, reads = plan.book && !plan.path, walks = plan.book && plan.path;
+  const way = (id, icon, name, say, on) => `<button type="button" class="plan-way${on ? " on" : ""}" data-way="${id}"><svg class="icon" aria-hidden="true"><use href="#i-${icon}"/></svg><div><b>${name}</b><span>${say}</span>${on ? `<i class="gold-bar" aria-hidden="true"><i style="width:${Math.max(2, 100 * (plan.part.n - 1) / plan.part.of)}%"></i></i>` : ""}</div></button>`;
+  $("plansBody").innerHTML = `<p class="plans-say">Read or listen, at your own pace. There are no dates to keep up with.</p>` +
+    way("read", "book", "A little each day", reads ? `You’re in ${bookLabel(plan.book)}, reading ${plan.part.n} of ${plan.part.of}. Tap to carry on.` : "Pick any book and read 3, 5 or 10 minutes at a time.", reads) +
+    way("walk", "listen", "The path to the cross", walks ? `You’re in ${plan.book}, step ${plan.part.n} of ${plan.part.of}. Tap to carry on.` : "Listen to a Gospel with Hope, one short step at a time.", walks) +
+    way("shelf", "shelf", "My Bible", count ? `${chaptersText(count)} gold so far. Read any chapter you like.` : "Read any chapter you like, and watch your shelf turn gold.");
+}
+async function takePlan(way) {
+  if (way === "shelf") { showShelf(); return; }
+  if (way === "read") { showPlan(!plan.book || plan.path); return; }
+  if (plan.book && plan.path) { showPath(); return; }
+  const was = plan.book, book = PATHS[was] ? was : Object.keys(PATHS).find(b => plan.places[b]) || "Mark";
+  await choosePlanBook(book, true);
+  if (was && was !== book && plan.path) showToast(`Your place in ${bookLabel(was)} is kept`);
+}
 const SHORT_NAMES = { "Song Of Solomon": "Song of Sol.", "1 Thessalonians": "1 Thess.", "2 Thessalonians": "2 Thess." };
 const SHORT_BOOKS = ["Jonah", "Philippians", "Ruth", "James", "Philemon", "1 John", "Jude", "Colossians"];
 let shelfBook = null;
@@ -3068,7 +3108,7 @@ function renderShelf() {
   }).join("") + `</div>`).join("");
   const tries = SHORT_BOOKS.filter(b => readInBook(b) < chapterCount(b)).slice(0, 3);
   const bookMinutes = b => [...MINUTES[b]].reduce((n, d) => n + parseInt(d, 36), 0);
-  body.innerHTML = `<p class="shelf-sum">${count ? `${chaptersText(count)} so far.${done ? ` ${done === 1 ? "1 book" : `${done} books`} finished.` : ""}` : "Every chapter you read or hear turns gold, in any order. There’s no schedule, so you can’t fall behind."}</p><button type="button" class="shelf-plan" data-plan="">A little each day<span>${plan.book ? (plan.path ? `The path through ${plan.book}, step ${plan.part.n} of ${plan.part.of}` : `${bookLabel(plan.book)}, reading ${plan.part.n} of ${plan.part.of}`) : "Pick a book and read 3, 5 or 10 minutes at a time"}</span></button>${shelves}` +
+  body.innerHTML = `<button type="button" class="find-back" data-shelf="plans"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>Bible plan</button><p class="shelf-sum">${count ? `${chaptersText(count)} so far.${done ? ` ${done === 1 ? "1 book" : `${done} books`} finished.` : ""}` : "Every chapter you read or hear turns gold, in any order. There’s no schedule, so you can’t fall behind."}</p>${shelves}` +
     (tries.length ? `<div class="shelf-try">Short books to try<div>${tries.map(b => `<button type="button" data-book="${b}">${b}, ${bookMinutes(b)} min</button>`).join("")}</div></div>` : "") +
     `<div class="kept-foot"><p>Kept on this device, in this browser only.</p><div>${count || Object.keys(plan.places).length ? `<button type="button" data-shelf="out">Copy to another phone</button>` : ""}<button type="button" data-shelf="in">Add from a link</button></div></div>`;
 }
@@ -3080,7 +3120,8 @@ function goToChapter(key) {
 }
 function initShelf() {
   $("newsLine").addEventListener("click", onNewsTap);
-  $("shelfBtn").addEventListener("click", () => { setMenuOpen(false); showShelf(); });
+  $("shelfBtn").addEventListener("click", () => { setMenuOpen(false); showPlans(); });
+  $("plansBody").addEventListener("click", e => { const b = e.target.closest("[data-way]"); if (b) takePlan(b.dataset.way); });
   $("planLine").addEventListener("click", () => { const p = planNext(); if (!p) return; if (p.part) { if (plan.path) openWalk(); else openPart(); } else if (p.key) goToChapter(p.key); else showShelf(); });
   $("shelfBody").addEventListener("click", e => {
     const b = e.target.closest("button");
@@ -3091,6 +3132,7 @@ function initShelf() {
     else if (d.book && chapterCount(d.book) === 1) goToChapter(`${d.book} 1`);
     else if (d.book) { shelfBook = d.book; renderShelf(); $("shelfBody").scrollTop = 0; $("shelfBody").querySelector(".find-back").focus({ preventScroll: true }); }
     else if (d.shelf === "all") { const was = shelfBook; shelfBook = null; renderShelf(); const s = $("shelfBody").querySelector(`.spine[data-book="${was}"]`); if (s) s.focus(); }
+    else if (d.shelf === "plans") showPlans();
     else if (d.shelf === "out") showMoveOut();
     else if (d.shelf === "in") showMoveIn();
   });
@@ -3360,8 +3402,7 @@ function renderPlan(choose) {
   body.classList.toggle("choose", !!choose);
   if (choose) {
     const place = b => plan.places[b] && b !== plan.book ? `You stopped at chapter ${plan.places[b][0]}. ` : "";
-    body.innerHTML = `<h2>A little each day</h2><p class="plan-say">Pick a book and read a few minutes at a time. There are no dates, so you can’t fall behind.</p>` +
-      `<button type="button" class="shelf-plan" data-pick="Mark" data-walk="1">Walk the path with Hope<span>Listen to a Gospel, one short step at a time, up to the cross.</span></button>` +
+    body.innerHTML = `<button type="button" class="find-back" data-plan="plans"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>Bible plan</button><h2>A little each day</h2><p class="plan-say">Pick a book and read a few minutes at a time. There are no dates, so you can’t fall behind.</p>` +
       PLAN_BOOKS.map(([b, say]) => `<button type="button" class="plan-book" data-pick="${b}">${bookLabel(b)}<span>${place(b)}${say}. ${bookWork(b) < 60 ? `${bookWork(b)} minutes` : `About ${Math.round(bookWork(b) / 30) / 2} hours`}.</span></button>`).join("") +
       `<div class="find-group">Or any other book</div><div class="find-books">${BOOKS.filter(b => !PLAN_BOOKS.some(p => p[0] === b)).map(b => `<button type="button" class="find-book" data-pick="${b}">${bookLabel(b)}</button>`).join("")}</div>`;
     return;
@@ -3390,7 +3431,7 @@ function initPlan() {
     const t = e.target.closest("button");
     if (!t) return;
     const d = t.dataset;
-    if (d.pick) choosePlanBook(d.pick, !!d.walk);
+    if (d.pick) choosePlanBook(d.pick);
     else if (d.mins) {
       plan.mins = Number(d.mins); findPart(); savePlan(); paintReading(); renderPlan();
       $("planBody").querySelector(`[data-mins="${d.mins}"]`).focus({ preventScroll: true });
@@ -3401,6 +3442,7 @@ function initPlan() {
       $("planBody").querySelector(".plan-ch.now").focus({ preventScroll: true });
     } else if (d.plan === "go") openPart();
     else if (d.plan === "choose") { renderPlan(true); $("planBody").scrollTop = 0; $("planBody").querySelector(".plan-book").focus({ preventScroll: true }); }
+    else if (d.plan === "plans") showPlans();
     else if (d.plan === "path") choosePlanBook(plan.book, true);
     else if (d.plan === "stop") { stopPlan(); }
   });

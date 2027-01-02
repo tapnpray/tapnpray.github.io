@@ -2,7 +2,7 @@
 // © 2026–2027 Tap N Pray, https://tapnpray.com. Terms: LICENSE.md
 // Bump CACHE_VERSION with every release so visitors get the new files. Keep it the same as
 // APP_VERSION in index.html: an app left open compares the two to know that it is out of date.
-const CACHE_VERSION = "tnp-v1.11.0";
+const CACHE_VERSION = "tnp-v1.11.1";
 const CORE_CACHE = `${CACHE_VERSION}-core`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
