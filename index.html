@@ -203,9 +203,36 @@
     cursor: pointer;
     transition: opacity 0.25s ease, visibility 0.25s, background 0.25s ease;
   }
-  .bar-btn[aria-pressed="true"] { opacity: 1; background: rgba(255,255,255,0.16); }
+  .bar-btn[aria-pressed="true"], #ambientToggle.active { opacity: 1; background: rgba(255,255,255,0.16); }
   #ambientToggle.active .icon { animation: breathe 2.8s ease-in-out infinite; }
   body.menu-open .bar-btn { opacity: 0; visibility: hidden; }
+  #calmPick {
+    position: fixed;
+    left: 50%;
+    bottom: calc(114px + env(safe-area-inset-bottom));
+    width: min(calc(100% - 28px), 372px);
+    max-height: calc(100% - 128px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    border-radius: 30px;
+    background: var(--sheet);
+    font: 16px var(--ui);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 16px);
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s ease, visibility 0.25s;
+    z-index: 999;
+  }
+  #calmPick button { min-height: 46px; padding: 0 6px; border: 0; border-radius: 99px; background: rgba(255,255,255,0.08); cursor: pointer; }
+  #calmPick button[aria-pressed="true"] { background: rgba(255,255,255,0.9); color: #1d2438; }
+  #calmPick .off { grid-column: 1 / -1; }
+  body.calm-open #calmPick { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+  body.calm-open #planLine, body.calm-open #newsLine, body.calm-open .hint-line { opacity: 0; visibility: hidden; transition: none; }
+  @media (max-height: 480px) { #calmPick { bottom: 84px; max-height: calc(100% - 96px); grid-template-columns: repeat(4, 1fr); width: min(calc(100% - 28px), 620px); } }
   @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
 
   #menuFab {
@@ -256,10 +283,10 @@
     transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s ease, visibility 0.25s;
   }
   #expandableMenu.open { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
-  body.menu-open .center { transform: translateY(calc(-1 * var(--lift, 9vh))); }
+  body.menu-open .center, body.calm-open .center { transform: translateY(calc(-1 * var(--lift, 9vh))); }
   body { --safe-top: env(safe-area-inset-top, 0px); }
   body.verse-high #topLogo { opacity: 0; }
-  body.menu-open #date, body.menu-open #title { visibility: hidden; }
+  body.menu-open #date, body.menu-open #title, body.calm-open #date, body.calm-open #title { visibility: hidden; }
   .mode-buttons { display: flex; padding: 4px; margin-bottom: 8px; border-radius: 99px; background: rgba(255,255,255,0.08); }
   .mode-buttons button {
     flex: 1; min-height: 44px; border: 0; border-radius: 99px;
@@ -1020,6 +1047,10 @@ body[data-page="dark"] #keptPanel { background: #0e2c45; }
 .set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 52px; box-sizing: border-box; padding: 4px 0; border: 0; background: none; text-align: left; font: inherit; }
 .set-group > * + * { border-top: 1px solid rgba(120,120,130,0.22); }
 button.set-row { cursor: pointer; }
+.set-calm { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px 0 4px; }
+.set-calm button { min-height: 46px; padding: 0 6px; border: 0; border-radius: 99px; background: rgba(120,120,130,0.14); font: 15.500px var(--ui); cursor: pointer; }
+.set-calm button[aria-pressed="true"] { background: var(--page-ink); color: var(--paper); }
+.set-group > .set-say { margin: 0; padding: 6px 4px 14px; border: 0; font-size: 13.500px; line-height: 1.35; opacity: 0.75; }
 .set-row:has(small) { min-height: 66px; }
 .set-row small { display: block; margin-top: 2px; font-size: 13.500px; line-height: 1.35; opacity: 0.75; }
 .set-row .icon { width: 18px; height: 18px; opacity: 0.6; transform: rotate(-90deg); }
@@ -1218,6 +1249,8 @@ body.no-ring #homeRing { display: none; }
   <button id="planLine" type="button"></button>
   <button id="newsLine" type="button"></button>
 
+  <div id="calmPick" role="group" aria-label="Calm sound"></div>
+
   <div id="fabWrapper" class="home-bar">
     <button id="verseListenBtn" class="bar-btn" type="button" aria-label="Read this verse aloud" aria-pressed="false" title="Read aloud"><svg class="icon"><use href="#i-listen"/></svg></button>
     <button id="menuFab" type="button" aria-label="Menu" aria-expanded="false" aria-controls="expandableMenu">
@@ -1225,7 +1258,7 @@ body.no-ring #homeRing { display: none; }
       <span class="bar bar-1"></span>
       <span class="bar bar-2"></span>
     </button>
-    <button id="ambientToggle" class="bar-btn" type="button" aria-label="Calm sound" aria-pressed="false" title="Calm sound"><svg class="icon"><use href="#i-leaf"/></svg></button>
+    <button id="ambientToggle" class="bar-btn" type="button" aria-label="Calm sound" aria-expanded="false" aria-controls="calmPick" title="Calm sound"><svg class="icon"><use href="#i-leaf"/></svg></button>
   </div>
 
   <div id="streakModal" role="dialog" aria-modal="true" aria-label="Your streak">
@@ -1251,7 +1284,7 @@ body.no-ring #homeRing { display: none; }
     </div>
   </div>
 
-  <audio id="ambientAudio" loop preload="none" src="/sounds/calm.mp3"></audio>
+  <audio id="ambientAudio" loop preload="none"></audio>
   <div id="toast" role="status" aria-live="polite"></div>
 
   <!-- Interactive Bible Reader -->
@@ -1417,7 +1450,7 @@ body.no-ring #homeRing { display: none; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.24.0"; // the same number as CACHE_VERSION in sw.js
+const APP_VERSION = "1.25.0"; // the same number as CACHE_VERSION in sw.js
 // Raise this when the app icon changes, together with "?app=" and "?v=" in manifest.json and "?v=" on
 // the icon links above. It is how an iPhone that still has the old icon is recognised.
 const ICON_VERSION = 2;
@@ -1696,7 +1729,8 @@ async function initApp() {
   });
   document.getElementById("streakCloseBtn").addEventListener("click", closeStreak);
   shareBtn.addEventListener("click", () => { setMenuOpen(false); openShare(currentKey); });
-  ambientToggle.addEventListener("click", toggleAmbient);
+  initCalm();
+
   helpIcon.addEventListener("click", openHelp);
 document.getElementById("helpCloseBtn").addEventListener("click", closeHelp);
 document.getElementById("aboutCloseBtn").addEventListener("click", closeAbout);
@@ -1713,6 +1747,7 @@ document.getElementById("aboutCloseBtn").addEventListener("click", closeAbout);
     if (bibleReaderEl.classList.contains("open")) return;
     const open = [helpModal, aboutModal, streakModal].find(m => m.style.display === "flex");
     if (open) { closeModal(open); return; }
+    if (calmOpen()) { setCalmOpen(false); ambientToggle.focus(); return; }
     if (expandableMenuEl.classList.contains("open")) setMenuOpen(false);
   });
   donateIcon.addEventListener("click", goDonate);
@@ -1747,18 +1782,19 @@ document.getElementById("aboutCloseBtn").addEventListener("click", closeAbout);
   setAutoRefreshAtMidnight();
 }
 
-// The menu covers the lower half, so the verse moves up just enough to stay in view above it.
-function liftVerse() {
+// The menu (or the calm sounds) covers the lower half, so the verse moves up just enough to stay in view above it.
+function liftVerse(sheet = expandableMenuEl) {
   const r = verseEl.getBoundingClientRect(), foot = document.getElementById("ref").getBoundingClientRect().bottom;
   const safe = parseFloat(getComputedStyle(document.body).getPropertyValue("--safe-top")) || 0; // the notch
-  const room = window.innerHeight - parseFloat(getComputedStyle(expandableMenuEl).bottom) - expandableMenuEl.offsetHeight - 16;
+  const room = window.innerHeight - parseFloat(getComputedStyle(sheet).bottom) - sheet.offsetHeight - 16;
   const lift = Math.max(0, Math.min(r.top - 14 - safe, foot - room));
   document.body.style.setProperty("--lift", `${lift.toFixed(0)}px`);
   document.body.classList.toggle("verse-high", r.top - lift < document.getElementById("topLogo").getBoundingClientRect().bottom + 8);
 }
 function setMenuOpen(open) {
+  if (open) setCalmOpen(false);
   if (open && !document.body.classList.contains("menu-open")) liftVerse();
-  if (!open) document.body.classList.remove("verse-high");
+  if (!open && !calmOpen()) document.body.classList.remove("verse-high");
   menuFabEl.classList.toggle("open", open);
   expandableMenuEl.classList.toggle("open", open);
   document.body.classList.toggle("menu-open", open);
@@ -2037,11 +2073,12 @@ function cloudDo(what, arg) { readyCloud().then(c => c[what](arg), () => showToa
    Saved in this browser only (localStorage "mySettings"). The screen itself is under SETTINGS. */
 const SETTINGS_KEY = "mySettings";
 const PACES = { slow: 0.85, normal: 1, fast: 1.2 };
-let settings = { page: "auto", pace: "normal", ring: true, tips: true, at: 1200, remind: false, told: "" };
+const CALMS = { piano: "Quiet piano", guitar: "Gentle guitar", strings: "Warm strings", campfire: "Campfire", waves: "Ocean waves", rain: "Soft rain", stream: "Little stream", night: "Summer night" }; // sounds/<name>.mp3
+let settings = { page: "auto", pace: "normal", calm: "piano", ring: true, tips: true, at: 1200, remind: false, told: "" };
 function loadSettings() {
   try {
     const got = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
-    settings = { page: ["light", "dark"].includes(got.page) ? got.page : "auto", pace: PACES[got.pace] ? got.pace : "normal", ring: got.ring !== false, tips: got.tips !== false,
+    settings = { page: ["light", "dark"].includes(got.page) ? got.page : "auto", pace: PACES[got.pace] ? got.pace : "normal", calm: Object.hasOwn(CALMS, got.calm) ? got.calm : "piano", ring: got.ring !== false, tips: got.tips !== false,
       at: Number.isInteger(got.at) && got.at >= 0 && got.at < 1440 ? got.at : 1200, remind: got.remind === true, told: typeof got.told === "string" ? got.told : "" };
   } catch (e) { /* unreadable or blocked: the usual settings */ }
 }
@@ -2473,7 +2510,7 @@ const HELP_CONTENT_HTML = `
   </details>
   <details class="htp-acc">
     <summary>What isn't ours</summary>
-    <div class="htp-acc-body">Scripture belongs to everyone: the King James Version is in the public domain in the United States, so copy and share the verses freely. The narrator voice, the typefaces and the calm sound aren't ours either, and we claim no rights in them.</div>
+    <div class="htp-acc-body">Scripture belongs to everyone: the King James Version is in the public domain in the United States, so copy and share the verses freely. The narrator voice and the typefaces aren't ours either, and we claim no rights in them.</div>
   </details>
   <p class="htp-note">Tap N Pray is provided as it is, without warranties. Read the <a href="https://github.com/tapnpray/tapnpray.github.io/blob/main/LICENSE.md" target="_blank" rel="noopener">full terms</a>, or <a href="https://linktr.ee/tapnpray" target="_blank" rel="noopener">ask us</a> about anything else.</p>
 
@@ -3121,7 +3158,7 @@ function packMarks() {
        plan.book ? BOOKS.indexOf(plan.book) : -1, ...Object.entries(plan.places).flatMap(([b, [c, v]]) => [BOOKS.indexOf(b), c, v])],
     q: Object.keys(plan.places).filter(b => plan.since[b]).map(b => BOOKS.indexOf(b)), // books being read again
     o: Object.keys(circle).sort().slice(-31).map(k => [k, Math.round(circle[k][0]), circle[k][1] ? 1 : 0]), // circles
-    e: [sizeStep, settings.page, settings.pace, settings.ring ? 1 : 0, settings.at, settings.tips ? 1 : 0], // settings
+    e: [sizeStep, settings.page, settings.pace, settings.ring ? 1 : 0, settings.at, settings.tips ? 1 : 0, settings.calm], // settings
     s: [parseInt(localStorage.getItem("streak"), 10) || 1, localStorage.getItem("lastVisit") || ""],
     c: BOOKS.map((b, i) => [i, Object.keys(reading).map(splitChapter).filter(c => c.book === b).map(c => c.chapter)]).filter(e => e[1].length)
   };
@@ -4140,10 +4177,11 @@ async function turnOffReminder() {
 
 function setPace() { hopeAudio.defaultPlaybackRate = hopeAudio.playbackRate = PACES[settings.pace]; }
 // Settings from another phone, where this one still has the usual ones. The reminder itself is turned on by hand.
-function takeSettings([size, page, pace, ring, at, tips]) {
+function takeSettings([size, page, pace, ring, at, tips, calm]) {
   if (sizeStep === 1 && Number.isInteger(size) && SIZES[size]) setSize(size);
   if (settings.page === "auto" && ["light", "dark"].includes(page)) settings.page = page;
   if (settings.pace === "normal" && typeof pace === "string" && Object.hasOwn(PACES, pace)) settings.pace = pace;
+  if (settings.calm === "piano" && typeof calm === "string" && Object.hasOwn(CALMS, calm)) settings.calm = calm;
   if (ring === 0) settings.ring = false;
   if (tips === 0) settings.tips = false;
   if (settings.at === 1200 && Number.isInteger(at) && at >= 0 && at < 1440) settings.at = at;
@@ -4176,6 +4214,7 @@ function renderSettings() {
     `<h3 class="set-name">Reading and listening</h3><div class="set-group">${seg("mins", "Minutes a day", PLAN_MINS.map(m => [m, m]), plan.mins)}` +
     `<div class="set-row"><span>Text size</span><div class="set-size"><button type="button" data-set="size:-1" aria-label="Smaller text"${sizeStep === 0 ? " disabled" : ""}>A</button><span aria-live="polite">${Math.round(SIZES[sizeStep] * 100)}%</span><button type="button" data-set="size:1" aria-label="Larger text"${sizeStep === SIZES.length - 1 ? " disabled" : ""}>A</button></div></div>` +
     seg("page", "Page color", [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]], settings.page) + seg("pace", "Hope’s pace", [["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"]], settings.pace) + toggle("tips", "Tips in the Bible", "", settings.tips) + `</div>` +
+    `<h3 class="set-name">Calm sound</h3><div class="set-group"><div class="set-calm" role="group" aria-label="Calm sound">${Object.entries(CALMS).map(([k, t]) => `<button type="button" data-set="calm:${k}" aria-pressed="${ambientOn && k === settings.calm}">${t}</button>`).join("")}</div><p class="set-say">${ambientOn ? "Playing. Tap it again to stop." : "Tap one to hear it. The leaf on the home screen has them too."}</p></div>` +
     `<h3 class="set-name">Home screen</h3><div class="set-group">${toggle("ring", "Gold circle", "", settings.ring)}</div>` +
     `<h3 class="set-name">Keep it safe</h3><div class="set-group">${toggle("cloud", "Save in the cloud", cloudOn() ? (typeof CloudSave !== "undefined" ? CloudSave.saying() : "Saves by itself") : "Safe even if you lose this phone", cloudOn())}${cloudOn() ? go("cloudsee", "See my code") : go("cloudscan", "I have a code")}</div>` +
     `<h3 class="set-name">What’s kept on this phone</h3><div class="set-group">${go("out", "Copy to another phone")}${go("in", "Add from a link")}${books.length ? `<button type="button" class="set-row" data-set="unsave"><span>Remove Hope’s saved books<small>${books.length} ${books.length === 1 ? "book" : "books"}, ${megabytes(books.reduce((n, b) => n + saved[b], 0))}</small></span></button>` : ""}<button type="button" class="set-row warn" data-set="erase">Erase everything</button></div><p class="set-foot">Tap N Pray ${APP_VERSION}</p>`;
@@ -4222,6 +4261,7 @@ function initSettings() {
     if (key === "cloudscan") { cloudDo("scan"); return; }
     if (key === "erase") { askErase(); return; }
     if (key === "unsave") { await dropSavedHope(); renderSettings(); showToast("Removed from this phone"); return; }
+    if (key === "calm") { if (ambientOn && v === settings.calm) stopCalm(); else chooseCalm(v); return; }
     if (key === "mins") await setGoal(Number(v));
     else if (key === "size") setSize(sizeStep + Number(v));
     else { settings[key] = key === "ring" || key === "tips" ? !settings[key] : v; if (key === "tips") tipsSeen = false; saveSettings(); useSettings(); paintPlanLine(); }
@@ -5473,52 +5513,46 @@ if (typeof window !== "undefined" && window.speechSynthesis) {
   }
 }
 
-let ambientOn = false;
-let ambientFadeTimer = null;
-const AMBIENT_VOLUME = 0.3;
+// The sounds are made by tools/calm_sounds.py, already quiet enough to sit under Hope's voice, because an
+// iPhone ignores the volume a page asks for (there the sound simply starts and stops).
+let ambientOn = false, ambientFadeTimer = null;
 
 function showAmbientState() {
-  const on = ambientOn ? "true" : "false";
   ambientToggle.classList.toggle("active", ambientOn);
-  ambientToggle.setAttribute("aria-pressed", on);
+  ambientToggle.setAttribute("aria-label", ambientOn ? `Calm sound: ${CALMS[settings.calm]}` : "Calm sound");
+  paintCalmPick();
+  if (openPanelEl === $("settingsPanel")) renderSettings();
 }
-
-function toggleAmbient() {
-  if (typeof trackAppEvent === 'function') {
-    trackAppEvent('ambient_toggle', { 'is_on': !ambientOn });
-  }
-  ambientOn = !ambientOn;
-  showAmbientState();
-  if (ambientOn) {
-    fadeIn(ambientAudio);
-  } else {
-    fadeOut(ambientAudio);
-  }
-}
-
-// One fade at a time: starting a new fade cancels the old one, so quickly
-// toggling never leaves an old fade-out pausing audio that should be playing.
-// (iOS ignores volume changes, so there the sound simply starts/stops.)
-function fadeIn(a) {
+function playCalm() {
+  const a = ambientAudio, src = `/sounds/${settings.calm}.mp3`;
   clearInterval(ambientFadeTimer);
+  if (a.getAttribute("src") !== src) { a.src = src; a.volume = 0; }
+  ambientOn = true;
+  showAmbientState();
   let v = a.paused ? 0 : a.volume;
   a.volume = v;
-  a.play().catch(() => {
+  a.play().catch(e => {
+    if (e.name === "AbortError" || a.getAttribute("src") !== src) return; // another sound, or off, was chosen meanwhile
+    clearInterval(ambientFadeTimer);
     ambientOn = false;
     showAmbientState();
+    showToast("Couldn’t play it. Check your connection.");
   });
   ambientFadeTimer = setInterval(() => {
-    v = Math.min(AMBIENT_VOLUME, v + 0.05);
+    v = Math.min(1, v + 0.1);
     a.volume = v;
-    if (v >= AMBIENT_VOLUME) clearInterval(ambientFadeTimer);
+    if (v >= 1) clearInterval(ambientFadeTimer);
   }, 100);
 }
-
-function fadeOut(a) {
+// One fade at a time: starting the sound again cancels this, so quick taps never pause what should be playing.
+function stopCalm() {
+  const a = ambientAudio;
   clearInterval(ambientFadeTimer);
+  ambientOn = false;
+  showAmbientState();
   let v = a.volume;
   ambientFadeTimer = setInterval(() => {
-    v = Math.max(0, v - 0.05);
+    v = Math.max(0, v - 0.15);
     a.volume = v;
     if (v <= 0) {
       clearInterval(ambientFadeTimer);
@@ -5526,6 +5560,34 @@ function fadeOut(a) {
       a.currentTime = 0;
     }
   }, 100);
+}
+function chooseCalm(name) {
+  loadSettings(); settings.calm = name; saveSettings();
+  trackAppEvent("ambient_choose", { sound: name });
+  playCalm();
+}
+// The pop-out above the leaf: every sound, and no sound. It stays open so a few can be tried.
+function paintCalmPick() {
+  const now = ambientOn ? settings.calm : "";
+  if (!$("calmPick").firstChild) $("calmPick").innerHTML = [...Object.entries(CALMS), ["", "No sound"]].map(([k, t]) => `<button type="button" data-calm="${k}"${k ? "" : ` class="off"`}>${t}</button>`).join("");
+  $("calmPick").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.calm === now)));
+}
+const calmOpen = () => document.body.classList.contains("calm-open");
+function setCalmOpen(open) {
+  if (open === calmOpen()) return;
+  if (open) { setMenuOpen(false); paintCalmPick(); liftVerse($("calmPick")); } else document.body.classList.remove("verse-high");
+  document.body.classList.toggle("calm-open", open);
+  ambientToggle.setAttribute("aria-expanded", String(open));
+}
+function initCalm() {
+  ambientToggle.addEventListener("click", () => setCalmOpen(!calmOpen()));
+  $("calmPick").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.calm) { if (!ambientOn || b.dataset.calm !== settings.calm) chooseCalm(b.dataset.calm); }
+    else if (ambientOn) stopCalm();
+  });
+  document.addEventListener("click", e => { if (calmOpen() && !$("calmPick").contains(e.target) && !ambientToggle.contains(e.target)) setCalmOpen(false); });
 }
 
 /* =========================

@@ -76,7 +76,7 @@ const CloudSave = (() => {
     r: (k, v) => isChapter(k) && when(v),
     p: (k, v) => BOOKS.includes(k) && Array.isArray(v) && isChapter(`${k} ${v[0]}`) && int(v[1], 1, 176) && when(v[2]),
     c: (k, v) => isDay(k) && Array.isArray(v) && v[0] >= 0 && v[0] <= 86400 && int(v[1], 0, 1),
-    s: (k, v) => ({ page: ["light", "dark"].includes(v), pace: ["slow", "fast"].includes(v), ring: v === 0, tips: v === 0, at: int(v, 0, 1439), size: int(v, 0, SIZES.length - 1) })[k] === true,
+    s: (k, v) => ({ page: ["light", "dark"].includes(v), pace: ["slow", "fast"].includes(v), calm: v !== "piano" && Object.hasOwn(CALMS, v), ring: v === 0, tips: v === 0, at: int(v, 0, 1439), size: int(v, 0, SIZES.length - 1) })[k] === true,
     x: (k, v) => k === "ribbon" ? isChapter(v) : k === "streak" ? Array.isArray(v) && int(v[0], 1, 20000) && isDay(v[1])
       : k === "plan" && !!v && PLAN_MINS.includes(v.mins) && (v.book === null || (BOOKS.includes(v.book) && !!v.part && Array.isArray(v.part.to) && v.part.to.length === 2 && [...v.part.to, v.part.n, v.part.of, v.part.min].every(n => int(n, 1, 5000)))) && when(v.done) && when(v.count) && (v.ribbon === null || isChapter(v.ribbon))
   };
@@ -93,7 +93,7 @@ const CloudSave = (() => {
     add("f", m.fav); add("h", m.hl, h => ({ t: h.t, r: h.r })); add("n", m.note, n => ({ t: n.t, x: n.x })); add("r", get(READING_KEY), t => Number(t) || 1);
     add("p", p.places, (at, b) => [Number(at[0]), Number(at[1]), Number((p.since || {})[b]) || 0]);
     add("c", get(CIRCLE_KEY), d => [d[0], d[1] ? 1 : 0]);
-    add("s", { page: s.page, pace: s.pace, ring: s.ring === false ? 0 : 1, tips: s.tips === false ? 0 : 1, at: s.at === 1200 ? null : s.at, size: sizeStep === 1 ? null : sizeStep });
+    add("s", { page: s.page, pace: s.pace, calm: s.calm, ring: s.ring === false ? 0 : 1, tips: s.tips === false ? 0 : 1, at: s.at === 1200 ? null : s.at, size: sizeStep === 1 ? null : sizeStep });
     if (m.ribbon) out["x/ribbon"] = m.ribbon;
     const book = p.book && p.part && (p.places || {})[p.book] ? p.book : null, t = p.part || {};
     if (book || (p.mins && p.mins !== 3) || p.done) out["x/plan"] = { book, mins: p.mins || 3, part: book ? { to: t.to, n: t.n, of: t.of, min: t.min } : null, done: Number(p.done) || 0, count: Number(p.count) || 0, ribbon: p.ribbon || null, path: !!(book && p.path) };
@@ -154,7 +154,7 @@ const CloudSave = (() => {
     put(READING_KEY, of("r"));
     put(PLAN_KEY, { ...(p || { book: null, mins: 3, part: null, done: 0, count: 0, ribbon: null, path: false }), places, since });
     put(CIRCLE_KEY, days);
-    put(SETTINGS_KEY, { ...now, page: s.page || "auto", pace: s.pace || "normal", ring: s.ring !== 0, tips: s.tips !== 0, at: s.at === undefined ? 1200 : s.at });
+    put(SETTINGS_KEY, { ...now, page: s.page || "auto", pace: s.pace || "normal", calm: s.calm || "piano", ring: s.ring !== 0, tips: s.tips !== 0, at: s.at === undefined ? 1200 : s.at });
     const streak = map["x/streak"], newStreak = streak && !same(streak, was["x/streak"]);
     if (newStreak) { localStorage.setItem("streak", streak[0]); localStorage.setItem("lastVisit", streak[1]); }
     loadMarks(); loadReading(); loadPlan(); loadCircle(); loadSettings();

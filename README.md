@@ -72,7 +72,7 @@ For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md)
 ---
 
 ### 🌿 Peaceful Atmosphere
-- **Ambient Sound** Tap the leaf button to play a calm, gentle background sound — great for quiet time and prayer.
+- **Calm Sounds** Tap the leaf to choose one: quiet piano, gentle guitar, warm strings, a campfire, ocean waves, soft rain, a little stream or a summer night.
 - **A Sky That Follows the Day** The home screen is a hand-drawn sky over quiet hills and a small cross. It moves through dawn, day, dusk and night with the real sunrise and sunset through the year, estimated from your time zone. It never asks for your location.
 - **Clean, Calming Design** No clutter, no distractions — just elegant typography and soft visuals designed to help you focus on the Word.
 
@@ -132,4 +132,4 @@ Built with love for the Kingdom.
 
 © 2026–2027 Tap N Pray. **Free to use and free to share, but not to copy, republish or sell.** See the [full terms](./LICENSE.md).
 
-The King James text is in the public domain in the United States, and the narrator voice, typefaces and calm sound belong to their own makers. We claim no rights in any of them.
+The King James text is in the public domain in the United States, and the narrator voice and typefaces belong to their own makers. We claim no rights in any of them.
