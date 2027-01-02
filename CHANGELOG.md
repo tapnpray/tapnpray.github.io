@@ -2,6 +2,13 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.14.0] - 2027-01-02
+
+### Added
+- **Explain this verse.** Tap a verse, and any of the daily verses now offers a short explanation in simple words. **Save as a note** writes it under the verse, and if you already have a note there it is added below your own words. **Listen** reads it with your phone's voice.
+- All 128 daily verses have one. They're written ahead of time, checked against the chapter around them, and work offline. Old King James words are explained along the way.
+- Notes can be twice as long, up to 800 characters.
+
 ## [1.13.3] - 2027-01-01
 
 ### Changed

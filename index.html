@@ -848,7 +848,17 @@ body[data-page="dark"] .plan-ribbon .fold { fill: #612523; }
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease, visibility 0.2s;
 }
 .tray.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
-.tray-head { padding: 0 10px 8px; font: italic 18px var(--book); opacity: 0.8; }
+.tray-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; padding: 0 10px 8px; }
+.tray-head > span { font: italic 18px var(--book); opacity: 0.8; }
+.tray-head button { min-height: 44px; margin: -4px -4px -4px 0; padding: 0 16px; border: 0; border-radius: 99px; background: rgba(255,255,255,0.13); font: 500 15px var(--ui); cursor: pointer; }
+.tray-head button[hidden] { display: none; }
+#explainTray { max-height: calc(100% - 28px); overflow-y: auto; }
+#explainTray .tray-head .x { display: grid; place-items: center; width: 44px; padding: 0; background: none; }
+#explainText { margin: 4px 10px 16px; font: 400 17px/1.5 var(--ui); user-select: text; -webkit-user-select: text; }
+.explain-acts { display: flex; gap: 10px; padding: 0 6px 4px; }
+.explain-acts button { min-height: 50px; padding: 0 20px; border: 0; border-radius: 99px; background: rgba(255,255,255,0.13); font: 500 16px var(--ui); cursor: pointer; }
+.explain-acts #explainSave { flex: 1; background: #f5f3f0; color: #23262c; font-weight: 600; }
+.explain-acts #explainSave:disabled { background: rgba(255,255,255,0.13); color: inherit; cursor: default; }
 .tray-row { display: flex; justify-content: space-between; }
 .tray-row button {
   flex: 1 1 0; min-width: 0; min-height: 60px; padding: 6px 0; border: 0; border-radius: 16px; background: none; cursor: pointer;
@@ -1224,7 +1234,7 @@ body.no-ring #homeRing { display: none; }
     </div>
 
     <div class="tray" id="verseTray" role="group" aria-label="Verse options">
-      <div class="tray-head" id="verseTrayRef"></div>
+      <div class="tray-head"><span id="verseTrayRef"></span><button id="trayExplain" type="button" hidden>Explain this verse</button></div>
       <div class="tray-row">
         <button id="trayFav" type="button" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg>Favorite</button>
         <button id="trayMark" type="button"><svg class="icon"><use href="#i-marker"/></svg>Highlight</button>
@@ -1232,6 +1242,11 @@ body.no-ring #homeRing { display: none; }
         <button id="trayShare" type="button"><svg class="icon"><use href="#i-share"/></svg>Share</button>
         <button id="trayListen" type="button"><svg class="icon"><use href="#i-listen"/></svg>Listen</button>
       </div>
+    </div>
+    <div class="tray" id="explainTray" role="dialog" aria-labelledby="explainRef" aria-describedby="explainText">
+      <div class="tray-head"><span id="explainRef"></span><button class="x" id="explainClose" type="button" aria-label="Close"><svg class="icon" style="width:22px;height:22px"><use href="#i-close"/></svg></button></div>
+      <p id="explainText"></p>
+      <div class="explain-acts"><button id="explainSave" type="button">Save as a note</button><button id="explainListen" type="button" aria-pressed="false">Listen</button></div>
     </div>
     <div class="tray" id="sizeTray" role="group" aria-label="Text size">
       <div class="tray-row"><button id="sizeDown" type="button" aria-label="Smaller text">A</button><span>Text size</span><button id="sizeUp" type="button" aria-label="Larger text">A</button></div>
@@ -1326,7 +1341,7 @@ body.no-ring #homeRing { display: none; }
   <div class="card-wrap" id="noteCard" role="dialog" aria-modal="true" aria-label="Write a note">
     <div class="paper-card">
       <h2 id="noteRef"></h2>
-      <textarea id="noteText" maxlength="400" aria-label="Your note" placeholder="Write a note"></textarea>
+      <textarea id="noteText" maxlength="800" aria-label="Your note" placeholder="Write a note"></textarea>
       <div class="card-acts"><button class="left" id="noteErase" type="button">Erase</button><button type="button" data-close>Cancel</button><button class="main" id="noteSave" type="button">Save</button></div>
     </div>
   </div>
@@ -1347,7 +1362,7 @@ body.no-ring #homeRing { display: none; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.13.3"; // the same number as CACHE_VERSION in sw.js
+const APP_VERSION = "1.14.0"; // the same number as CACHE_VERSION in sw.js
 // Raise this when the app icon changes, together with "?app=" and "?v=" in manifest.json and "?v=" on
 // the icon links above. It is how an iPhone that still has the old icon is recognised.
 const ICON_VERSION = 2;
@@ -2276,6 +2291,7 @@ const HELP_CONTENT_HTML = `
       <li><b>Favorite or note:</b> tap the verse, then tap Favorite or Note.</li>
       <li><b>Highlight:</b> hold on a word until the markers appear, then draw your finger across. Use the eraser to rub it out.</li>
       <li><b>Keep your place:</b> tap the red ribbon at the top of the page. The blue ribbon is today's verse.</li>
+      <li><b>Explain this verse:</b> on all the daily verses, and more over time, a button puts the meaning in simple words and can save it as your note. These are short explanations to help you read, not Scripture itself.</li>
       <li><b>See them all:</b> choose "Verses I have kept" in the menu, or tap the heart at the foot of the page.</li>
     </ul></div>
   </details>
@@ -2588,6 +2604,8 @@ function paintRange(ref, from, to, color) {
 /* ---- Tapping a verse ---- */
 let selectedRef = null;
 function closeTrays() {
+  stopExplaining();
+  $("explainTray").classList.remove("on");
   selectedRef = null;
   pageStageEl.querySelectorAll(".verse-block.selected").forEach(el => el.classList.remove("selected"));
   $("verseTray").classList.remove("on");
@@ -2603,13 +2621,71 @@ function selectVerse(ref) {
   $("verseTrayRef").textContent = ref;
   $("trayFav").setAttribute("aria-pressed", marks.fav[ref] ? "true" : "false");
   $("trayNote").lastChild.textContent = marks.note[ref] ? "Edit note" : "Note";
+  $("trayExplain").hidden = !(explains && explains[ref]);
   $("verseTray").classList.add("on");
   pageStageEl.classList.add("bare");
   readerHintEl.style.opacity = "0";
-  // Keep the verse clear of the options below it.
+  clearOfTray(row, $("verseTray"));
+}
+// Keep the verse clear of the options below it.
+function clearOfTray(row, tray) {
   const page = pageFlipEl.querySelector(".page-content");
-  const over = row.getBoundingClientRect().bottom - (window.innerHeight - $("verseTray").offsetHeight - 34);
+  const over = row.getBoundingClientRect().bottom - (window.innerHeight - tray.offsetHeight - 34);
   if (over > 0) page.scrollBy({ top: Math.min(over, row.offsetTop - page.scrollTop - 80), behavior: "smooth" });
+}
+
+/* ---- Explain this verse ----
+   Short explanations in plain words, written ahead of time: BIBLE/KJV/explain.json,
+   { "John 3:16": "..." }. Only verses in that file show the button. */
+let explains = null, explaining = false;
+async function loadExplains() {
+  if (explains) return;
+  explains = await fetch("/BIBLE/KJV/explain.json").then(r => (r.ok ? r.json() : null)).catch(() => null);
+  if (selectedRef && explains) $("trayExplain").hidden = !explains[selectedRef];
+}
+const explainSaved = ref => !!marks.note[ref] && marks.note[ref].x.includes(explains[ref]);
+function showExplain(ref) {
+  if (!ref || !explains || !explains[ref]) return;
+  $("explainRef").textContent = `${ref}, in simple words`;
+  $("explainText").textContent = explains[ref];
+  $("explainSave").disabled = explainSaved(ref);
+  $("explainSave").textContent = explainSaved(ref) ? "Saved in your note" : marks.note[ref] ? "Add to my note" : "Save as a note";
+  $("explainListen").style.display = window.speechSynthesis ? "" : "none";
+  $("verseTray").classList.remove("on");
+  $("explainTray").classList.add("on");
+  $("explainTray").scrollTop = 0;
+  $("explainClose").focus({ preventScroll: true });
+  const row = rowFor(ref);
+  if (row) clearOfTray(row, $("explainTray"));
+  if (typeof trackAppEvent === "function") trackAppEvent("verse_explained");
+}
+// Goes under whatever is already written there. Nothing of theirs is replaced.
+function saveExplain(ref) {
+  loadMarks();
+  if (explainSaved(ref)) return;
+  const mine = marks.note[ref] ? marks.note[ref].x : "", x = mine ? `${mine}\n${explains[ref]}` : explains[ref];
+  if (x.length > NOTE_MAX) { showToast("Your note is too long to add this to"); return; }
+  marks.note[ref] = { t: nowSec(), x };
+  const ok = saveMarks();
+  repaintVerse(ref);
+  closeTrays();
+  if (ok) showToast(mine ? "Added to your note" : "Saved as a note");
+}
+function stopExplaining() {
+  if (!explaining) return;
+  explaining = false;
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  $("explainListen").textContent = "Listen";
+  $("explainListen").setAttribute("aria-pressed", "false");
+}
+function hearExplain() {
+  if (explaining) { stopExplaining(); return; }
+  if (readerSpeaking) stopReaderSpeech();
+  stopHomeSpeech();
+  explaining = true;
+  $("explainListen").textContent = "Stop";
+  $("explainListen").setAttribute("aria-pressed", "true");
+  speakWithBrowser($("explainText").textContent, stopExplaining);
 }
 function toggleFavorite(ref) {
   if (marks.fav[ref]) delete marks.fav[ref]; else marks.fav[ref] = nowSec();
@@ -2753,6 +2829,7 @@ function closePanel() {
 }
 
 /* ---- Notes ---- */
+const NOTE_MAX = 800; // the same as maxlength on #noteText
 let noteFor = null;
 function openNote(ref) {
   noteFor = ref;
@@ -2763,7 +2840,7 @@ function openNote(ref) {
   openPanel($("noteCard"), $("noteText"));
 }
 function saveNote(text) {
-  const x = text.trim().slice(0, 400);
+  const x = text.trim().slice(0, NOTE_MAX);
   if (x) marks.note[noteFor] = { t: nowSec(), x }; else delete marks.note[noteFor];
   saveMarks();
   repaintVerse(noteFor);
@@ -2934,7 +3011,7 @@ function unpackMarks(packed) {
       for (let i = 0; i + 2 < n.length; i += 3) if (n.slice(i, i + 3).every(Number.isInteger) && n[i] >= 0 && n[i + 1] >= n[i] && n[i + 1] < max && n[i + 2] >= 0 && n[i + 2] < 4) runs.push(n.slice(i, i + 3));
       if (runs.length) out.hl[r] = { t: at(e[1]), r: runs };
     });
-    list(data.n).forEach(e => { const r = long(e[0]); if (r && typeof e[2] === "string" && e[2].trim()) out.note[r] = { t: at(e[1]), x: e[2].trim().slice(0, 400) }; });
+    list(data.n).forEach(e => { const r = long(e[0]); if (r && typeof e[2] === "string" && e[2].trim()) out.note[r] = { t: at(e[1]), x: e[2].trim().slice(0, NOTE_MAX) }; });
     list(data.c).forEach(e => { if (Array.isArray(e[1])) e[1].slice(0, 200).forEach(n => { const k = `${BOOKS[e[0]]} ${Number(n)}`; if (isChapter(k)) out.read.push(k); }); });
     const p = Array.isArray(data.p) && data.p.length > 2 && data.p.length < 220 && data.p.every(Number.isInteger) ? data.p : null;
     if (p) {
@@ -4294,6 +4371,10 @@ function initMyBible() {
   $("sizeUp").addEventListener("click", () => setSize(sizeStep + 1));
   $("trayFav").addEventListener("click", () => toggleFavorite(selectedRef));
   $("trayMark").addEventListener("click", () => { const ref = selectedRef; openPens(); layDown(wholeVerse(ref)); });
+  $("trayExplain").addEventListener("click", () => showExplain(selectedRef));
+  $("explainClose").addEventListener("click", closeTrays);
+  $("explainSave").addEventListener("click", () => saveExplain(selectedRef));
+  $("explainListen").addEventListener("click", hearExplain);
   $("trayNote").addEventListener("click", () => openNote(selectedRef));
   $("trayShare").addEventListener("click", () => openShare(selectedRef));
   $("trayListen").addEventListener("click", () => { const v = parseRef(selectedRef).verse; closeTrays(); if (readerSpeaking) stopReaderSpeech(); readerReadAloud(v); });
@@ -4940,6 +5021,7 @@ async function openBibleReader(key, whole) {
   $("toast").classList.remove("show");
   loadMarks();
   loadReading();
+  loadExplains();
   watch.key = null;
   partSession = null;
   try { localStorage.setItem("readerOpened", "1"); } catch (e) {}
