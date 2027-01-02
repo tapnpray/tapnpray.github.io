@@ -1362,7 +1362,7 @@ body.no-ring #homeRing { display: none; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.14.0"; // the same number as CACHE_VERSION in sw.js
+const APP_VERSION = "1.15.0"; // the same number as CACHE_VERSION in sw.js
 // Raise this when the app icon changes, together with "?app=" and "?v=" in manifest.json and "?v=" on
 // the icon links above. It is how an iPhone that still has the old icon is recognised.
 const ICON_VERSION = 2;
@@ -2291,7 +2291,7 @@ const HELP_CONTENT_HTML = `
       <li><b>Favorite or note:</b> tap the verse, then tap Favorite or Note.</li>
       <li><b>Highlight:</b> hold on a word until the markers appear, then draw your finger across. Use the eraser to rub it out.</li>
       <li><b>Keep your place:</b> tap the red ribbon at the top of the page. The blue ribbon is today's verse.</li>
-      <li><b>Explain this verse:</b> on all the daily verses, and more over time, a button puts the meaning in simple words and can save it as your note. These are short explanations to help you read, not Scripture itself.</li>
+      <li><b>Explain this verse:</b> on all the daily verses and the whole Gospel of John, with more over time, a button puts the meaning in simple words and can save it as your note. These are short explanations to help you read, not Scripture itself.</li>
       <li><b>See them all:</b> choose "Verses I have kept" in the menu, or tap the heart at the foot of the page.</li>
     </ul></div>
   </details>
@@ -2621,7 +2621,7 @@ function selectVerse(ref) {
   $("verseTrayRef").textContent = ref;
   $("trayFav").setAttribute("aria-pressed", marks.fav[ref] ? "true" : "false");
   $("trayNote").lastChild.textContent = marks.note[ref] ? "Edit note" : "Note";
-  $("trayExplain").hidden = !(explains && explains[ref]);
+  $("trayExplain").hidden = !explains[ref];
   $("verseTray").classList.add("on");
   pageStageEl.classList.add("bare");
   readerHintEl.style.opacity = "0";
@@ -2635,17 +2635,28 @@ function clearOfTray(row, tray) {
 }
 
 /* ---- Explain this verse ----
-   Short explanations in plain words, written ahead of time: BIBLE/KJV/explain.json,
-   { "John 3:16": "..." }. Only verses in that file show the button. */
-let explains = null, explaining = false;
-async function loadExplains() {
-  if (explains) return;
-  explains = await fetch("/BIBLE/KJV/explain.json").then(r => (r.ok ? r.json() : null)).catch(() => null);
-  if (selectedRef && explains) $("trayExplain").hidden = !explains[selectedRef];
+   Short explanations in plain words, written ahead of time, as { "John 3:16": "..." }.
+   BIBLE/KJV/explain.json has the daily verses. A book that is fully explained has its own file,
+   BIBLE/KJV/explain/John.json, loaded when that book is open. Only explained verses show the button. */
+const EXPLAIN_BOOKS = ["John"];
+const explains = {}, explainFiles = {};
+let explaining = false;
+function loadExplains() {
+  const open = readerState.chapters[readerState.currentIndex], files = ["explain.json"];
+  if (open && EXPLAIN_BOOKS.includes(open.book)) files.push(`explain/${open.book}.json`);
+  files.filter(f => !explainFiles[f]).forEach(async f => {
+    explainFiles[f] = true;
+    try {
+      const res = await fetch(`/BIBLE/KJV/${f}`);
+      if (!res.ok) throw new Error(res.status);
+      Object.assign(explains, await res.json());
+    } catch (e) { explainFiles[f] = false; } // tried again at the next page
+    if (selectedRef) $("trayExplain").hidden = !explains[selectedRef];
+  });
 }
 const explainSaved = ref => !!marks.note[ref] && marks.note[ref].x.includes(explains[ref]);
 function showExplain(ref) {
-  if (!ref || !explains || !explains[ref]) return;
+  if (!ref || !explains[ref]) return;
   $("explainRef").textContent = `${ref}, in simple words`;
   $("explainText").textContent = explains[ref];
   $("explainSave").disabled = explainSaved(ref);
@@ -4493,6 +4504,7 @@ function renderChapterInto(pageEl, idx, highlightVerse) {
   content.scrollTop = 0;
 }
 function updateReaderHeader() {
+  loadExplains();
   const c = readerState.chapters[readerState.currentIndex];
   if (!c) return;
   readerRefEl.textContent = `${c.book} ${c.chapter}`;
@@ -5021,7 +5033,6 @@ async function openBibleReader(key, whole) {
   $("toast").classList.remove("show");
   loadMarks();
   loadReading();
-  loadExplains();
   watch.key = null;
   partSession = null;
   try { localStorage.setItem("readerOpened", "1"); } catch (e) {}

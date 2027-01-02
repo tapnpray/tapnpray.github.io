@@ -2,6 +2,11 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.15.0] - 2027-01-02
+
+### Added
+- **The whole Gospel of John, explained.** Every one of its 879 verses now has **Explain this verse**, in simple words and with the old King James words explained. They load the first time you open John and then work offline.
+
 ## [1.14.0] - 2027-01-02
 
 ### Added
