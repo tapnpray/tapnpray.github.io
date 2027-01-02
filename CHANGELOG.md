@@ -2,6 +2,11 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.25.1] - 2027-01-02
+
+### Changed
+- **Hope's voice comes first.** When something is read aloud while a calm sound is playing, the sound drops far below the voice, and comes back by itself about a second after the reading stops. It works for the daily verse, the Bible, The path and explanations. An iPhone doesn't let a web page change the volume, so there the app changes to a much quieter copy of the same sound.
+
 ## [1.25.0] - 2027-01-02
 
 ### Added

@@ -1450,7 +1450,7 @@ body.no-ring #homeRing { display: none; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.25.0"; // the same number as CACHE_VERSION in sw.js
+const APP_VERSION = "1.25.1"; // the same number as CACHE_VERSION in sw.js
 // Raise this when the app icon changes, together with "?app=" and "?v=" in manifest.json and "?v=" on
 // the icon links above. It is how an iPhone that still has the old icon is recognised.
 const ICON_VERSION = 2;
@@ -5115,6 +5115,7 @@ function stopHope() {
 // Plays url from `start` to `end` seconds (end null = to the finish).
 function playHope(url, { start = 0, end = null, onTime, onEnd, onFail } = {}) {
   stopHope();
+  lowerCalm();
   const my = hopeSession;
   const live = () => my === hopeSession;
   const fail = () => {
@@ -5185,6 +5186,7 @@ function speakWithBrowser(text, onEnd, onError) {
   u.pitch = 1.0;
   u.onend = onEnd;
   u.onerror = onError || onEnd;
+  lowerCalm();
   window.speechSynthesis.speak(u);
 }
 
@@ -5513,9 +5515,27 @@ if (typeof window !== "undefined" && window.speechSynthesis) {
   }
 }
 
-// The sounds are made by tools/calm_sounds.py, already quiet enough to sit under Hope's voice, because an
-// iPhone ignores the volume a page asks for (there the sound simply starts and stops).
-let ambientOn = false, ambientFadeTimer = null;
+// While anything is read aloud the sound drops far below the voice, and comes back afterwards. An iPhone ignores
+// the volume a page asks for, so there it changes to a quiet copy of the same sound (sounds/low/) instead.
+// Both are made by tools/calm_sounds.py.
+const CALM_UNDER = 0.1; // as quiet as the copies in sounds/low/
+let ambientOn = false, ambientFadeTimer = null, calmLow = false, calmLowTimer = null;
+const beingRead = () => readerSpeaking || homeSpeaking || explaining || !!(walk && walk.playing);
+// Called by everything that starts a voice.
+function lowerCalm() {
+  setCalmLow(true);
+  clearInterval(calmLowTimer);
+  let quiet = 0;
+  calmLowTimer = setInterval(() => { // a short wait, so it doesn't swell between two verses or parts
+    quiet = beingRead() ? 0 : quiet + 1;
+    if (quiet >= 3) { clearInterval(calmLowTimer); setCalmLow(false); }
+  }, 400);
+}
+function setCalmLow(low) {
+  if (calmLow === low) return;
+  calmLow = low;
+  if (ambientOn) playCalm(true);
+}
 
 function showAmbientState() {
   ambientToggle.classList.toggle("active", ambientOn);
@@ -5523,8 +5543,8 @@ function showAmbientState() {
   paintCalmPick();
   if (openPanelEl === $("settingsPanel")) renderSettings();
 }
-function playCalm() {
-  const a = ambientAudio, src = `/sounds/${settings.calm}.mp3`;
+function playCalm(byItself) {
+  const a = ambientAudio, src = `/sounds/${calmLow && onIphone() ? "low/" : ""}${settings.calm}.mp3`, aim = calmLow && !onIphone() ? CALM_UNDER : 1;
   clearInterval(ambientFadeTimer);
   if (a.getAttribute("src") !== src) { a.src = src; a.volume = 0; }
   ambientOn = true;
@@ -5536,12 +5556,12 @@ function playCalm() {
     clearInterval(ambientFadeTimer);
     ambientOn = false;
     showAmbientState();
-    showToast("Couldn’t play it. Check your connection.");
+    if (!byItself) showToast("Couldn’t play it. Check your connection.");
   });
   ambientFadeTimer = setInterval(() => {
-    v = Math.min(1, v + 0.1);
+    v = v < aim ? Math.min(aim, v + 0.1) : Math.max(aim, v - 0.2);
     a.volume = v;
-    if (v >= 1) clearInterval(ambientFadeTimer);
+    if (v === aim) clearInterval(ambientFadeTimer);
   }, 100);
 }
 // One fade at a time: starting the sound again cancels this, so quick taps never pause what should be playing.

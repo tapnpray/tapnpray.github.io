@@ -6,14 +6,15 @@
 Music keeps its own length, with soft ends. The nature sounds are only about 13 seconds long, so the
 good part of each is laid out in overlapping pieces, in changing order and sometimes with left and
 right swapped, until there are three minutes: the same few seconds never come round in the same way.
-They all end at the same quiet level, under Hope's voice, because an iPhone ignores the volume a
-web page asks for.
+They all end at the same quiet level, and each gets a much quieter copy in sounds/low/ for while Hope
+reads, because an iPhone ignores the volume a web page asks for.
 """
 import os, subprocess, sys, tempfile
 import numpy as np
 from scipy.io import wavfile
 
 LOUDNESS, SECS = -26.0, 180  # LUFS (Hope is about -22.5), and seconds for the nature sounds
+UNDER = -20.0  # dB, for the quiet copies: the same as CALM_UNDER in index.html
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sounds")
 # name: (file, title, None for music or the good part's (start, end), shortest and longest piece, overlap)
 SOUNDS = {
@@ -65,8 +66,10 @@ def make(folder, name):
         log = subprocess.run(["ffmpeg", "-hide_banner", "-i", wav, "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
         gain = LOUDNESS - float(log.rsplit("I:", 1)[1].split("LUFS")[0])
         # The limiter only ever touches a stray loud crackle.
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-af", f"volume={gain}dB,alimiter=limit=0.5:level=0", "-map_metadata", "-1", "-metadata", f"title={title}", "-metadata", "artist=Tap N Pray",
-                        "-ar", "44100", "-c:a", "libmp3lame", "-b:a", "96k", os.path.join(OUT, name + ".mp3")], check=True)
+        for to, less, rate in (("", 0, "96k"), ("low", UNDER, "64k")):
+            os.makedirs(os.path.join(OUT, to), exist_ok=True)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-af", f"volume={gain}dB,alimiter=limit=0.5:level=0,volume={less}dB", "-map_metadata", "-1", "-metadata", f"title={title}", "-metadata", "artist=Tap N Pray",
+                            "-ar", "44100", "-c:a", "libmp3lame", "-b:a", rate, os.path.join(OUT, to, name + ".mp3")], check=True)
     print(f"{name}: {len(x) / sr:.0f} s, gain {gain:.1f} dB, peak before limiter {np.abs(x).max() * 10 ** (gain / 20):.2f}")
 
 
