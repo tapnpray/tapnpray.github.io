@@ -9,7 +9,7 @@ Tap N Pray is a minimalist, immersive web app designed to bring the Word of God 
 ## 🚀 Project Status
 For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md).
 <br>
-**Current Version: 1.21.0**
+**Current Version: 1.22.0**
 - **Today's circle** — a gold circle on the home screen fills as you read or listen, and shines when it closes
 - **Settings and an evening reminder** — one gentle nudge a day, only if the circle is still open, and off until you turn it on
 - **Everything counts everywhere** — a chapter you read or hear on your own moves your plans along too
@@ -50,7 +50,7 @@ For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md)
 - **Words in Red** The words Jesus spoke are printed in red, in the Gospels, Acts, the letters and Revelation.
 - **Tap Any Verse** Favorite it, highlight it, write a note, share it or hear it read. The daily verses and all four Gospels also have **Explain this verse**, a short explanation in simple words that can be saved as a note.
 - **Highlight by Hand** Hold on a word and draw your finger across the text. There are four colors, a pen and an eraser.
-- **Two Ribbons** The blue ribbon marks today's verse. Tap the red one to keep your place.
+- **Two Ribbons** The blue **Today** ribbon means today's verse is in this chapter; tap it to go there. Tap the red **Save** ribbon to keep your place, and it says **My place**.
 - **Verses I Have Kept** Your favorites, highlights and notes in one list, in the menu or at the foot of the page.
 - **Private by Design** There are no accounts. What you keep stays in your own browser. **Copy to another phone** makes a link that carries your verses with it. If you turn on the evening reminder, its sender keeps only an anonymous address for your browser, the time and your time zone.
 - **Find a Passage** Tap **Books** at the foot of the page or the chapter name to see all 66 books, sorted into six parts, then choose a chapter. You can also search for any words.
