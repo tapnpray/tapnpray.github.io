@@ -2,6 +2,14 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.11.2] - 2027-01-01
+
+### Changed
+- **The plans keep in step.** A chapter you read or hear anywhere in the Bible now moves your place in A little each day and The path to the cross too, and counts as that day's reading if it was the one waiting. Before, only the plans filled in My Bible, not the other way around.
+- **No repeats.** A plan goes past chapters that are already gold, and starting a book you've partly read begins at the first chapter you haven't. A book that's all gold starts again from the beginning, and tapping an earlier chapter in the list still takes you back to read it again.
+- **Not read yet** at the end of a chapter also puts your plan back where it was.
+- **Copy to another phone** keeps whichever place is further on when both phones are in the same book.
+
 ## [1.11.1] - 2027-01-01
 
 ### Changed
