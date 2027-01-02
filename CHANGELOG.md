@@ -2,6 +2,13 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.14.0] - 2027-01-02
+
+### Added
+- **Explain this verse.** Tap a verse, and some of them now offer a short explanation in simple words. **Save as a note** writes it under the verse, and if you already have a note there it is added below your own words. **Listen** reads it with your phone's voice.
+- The explanations are written ahead and read over before they go live, and they work offline. The first ones are for well-known daily verses, with more to come.
+- Notes can be twice as long, up to 800 characters.
+
 ## [1.13.3] - 2027-01-01
 
 ### Changed

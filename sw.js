@@ -2,7 +2,7 @@
 // © 2026–2027 Tap N Pray, https://tapnpray.com. Terms: LICENSE.md
 // Bump CACHE_VERSION with every release so visitors get the new files. Keep it the same as
 // APP_VERSION in index.html: an app left open compares the two to know that it is out of date.
-const CACHE_VERSION = "tnp-v1.13.3";
+const CACHE_VERSION = "tnp-v1.14.0";
 const CORE_CACHE = `${CACHE_VERSION}-core`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -17,7 +17,8 @@ const CORE_FILES = [
   "/apple-touch-icon.png",
   "/icon-192.png?v=2",
   "/icon-512.png?v=2",
-  "/BIBLE/KJV/daily.json"
+  "/BIBLE/KJV/daily.json",
+  "/BIBLE/KJV/explain.json"
 ];
 
 self.addEventListener("install", event => {
