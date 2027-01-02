@@ -43,7 +43,10 @@
   // Take it off the address before analytics load, so it stays on this phone.
   (function () {
     var m = /[#&]kept=([\w-]+)/.exec(location.hash);
-    if (m) { window.keptLink = m[1]; history.replaceState(null, "", location.pathname + location.search); }
+    var c = /[#&]code=([a-z-]+)/.exec(location.hash); // the private code for saving in the cloud
+    if (m) window.keptLink = m[1];
+    if (c) window.codeLink = c[1];
+    if (m || c) history.replaceState(null, "", location.pathname + location.search);
   })();
 </script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-ELQ3E5WGCT"></script>
@@ -991,6 +994,25 @@ body[data-page="dark"] #keptPanel { background: #0e2c45; }
 .path-pick .plan-mins { margin: 12px 0 0; display: block; }
 .path-pick .plan-mins .seg { margin-top: 6px; }
 .path-pick .plan-mins .seg button { width: auto; flex: 1; }
+/* ---- Saving in the cloud ---- */
+.cloud-card { text-align: center; }
+.cloud-words { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 16px; padding: 0; list-style: none; counter-reset: word; }
+.cloud-words li, .cloud-words label { position: relative; display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 12px; background: rgba(120,120,130,0.13); font: 500 18px var(--ui); }
+.cloud-words li { user-select: text; -webkit-user-select: text; }
+.cloud-words li::before { counter-increment: word; content: counter(word); position: absolute; left: 12px; font: 13px var(--ui); opacity: 0.7; }
+.cloud-words i { position: absolute; left: 12px; font: 13px var(--ui); opacity: 0.7; }
+.paper-card .cloud-words input { height: 100%; margin: 0; padding: 0 24px; border-radius: 12px; text-align: center; font: 500 18px var(--ui); }
+.paper-card .cloud-words input:focus { outline: 0; border: 2px solid #d9a437; }
+.cloud-words .wrong input { border-color: var(--heart); }
+.cloud-sugg { display: flex; justify-content: center; gap: 8px; height: 44px; margin-bottom: 14px; }
+.cloud-sugg button { flex: 0 1 calc((100% - 16px) / 3); border: 1.5px solid var(--rule); border-radius: 99px; background: none; font: 500 16px var(--ui); cursor: pointer; }
+.cloud-card .wide, .cloud-card .soft { display: block; width: 100%; min-height: 48px; border: 0; border-radius: 99px; background: none; font: 500 16px var(--ui); cursor: pointer; }
+.cloud-card .wide { background: var(--tab-on); color: #fff; margin-bottom: 4px; }
+.cloud-card .wide:disabled { opacity: 0.5; }
+.cloud-card .warn { color: var(--heart); }
+.cloud-qr svg { display: block; width: min(200px, 54vw); margin: 0 auto 12px; border-radius: 12px; }
+.cloud-view { width: min(260px, 66vw); aspect-ratio: 1; margin: 0 auto 12px; border-radius: 18px; overflow: hidden; background: #14171c; box-shadow: 0 0 0 3px #d9a437; }
+.cloud-view video { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* ---- Settings ---- */
 #settingsPanel .leaf-top h2 { margin-bottom: 4px; }
 .set-name { margin: 18px 4px 7px; font: 500 14px var(--ui); opacity: 0.72; }
@@ -1395,7 +1417,7 @@ body.no-ring #homeRing { display: none; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.23.0"; // the same number as CACHE_VERSION in sw.js
+const APP_VERSION = "1.24.0"; // the same number as CACHE_VERSION in sw.js
 // Raise this when the app icon changes, together with "?app=" and "?v=" in manifest.json and "?v=" on
 // the icon links above. It is how an iPhone that still has the old icon is recognised.
 const ICON_VERSION = 2;
@@ -1990,6 +2012,27 @@ function skySvg(name, date, id, disc) {
 }
 
 const skyEl = document.getElementById("sky");
+/* ---- Saving in the cloud ----
+   Off until someone turns it on in Settings. cloud.js does the work and is only loaded when it's needed.
+   Every save on this phone calls cloudSoon(), so the cloud copy follows a few seconds later. */
+let cloudTimer = 0, cloudLoading = null;
+function cloudOn() { try { return !!localStorage.getItem("myCloud"); } catch (e) { return false; } }
+function readyCloud() {
+  return cloudLoading = cloudLoading || new Promise((yes, no) => {
+    const s = document.createElement("script");
+    s.src = `/cloud.js?v=${APP_VERSION}`;
+    s.onload = () => yes(CloudSave);
+    s.onerror = () => { s.remove(); cloudLoading = null; no(new Error("cloud.js")); };
+    document.head.appendChild(s);
+  });
+}
+function cloudSoon() {
+  if (!cloudOn()) return;
+  clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(() => readyCloud().then(c => c.sync({ loud: true }), () => {}), 3000);
+}
+function cloudDo(what, arg) { readyCloud().then(c => c[what](arg), () => showToast("Check your connection and try again.")); }
+
 /* ---- Settings ----
    Saved in this browser only (localStorage "mySettings"). The screen itself is under SETTINGS. */
 const SETTINGS_KEY = "mySettings";
@@ -2004,6 +2047,7 @@ function loadSettings() {
 }
 function saveSettings() {
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { /* they still count until the page closes */ }
+  cloudSoon();
 }
 loadSettings();
 const pageDark = () => settings.page === "auto" ? currentSky === "night" : settings.page === "dark"; // the Bible's paper, and every page like it
@@ -2380,7 +2424,13 @@ const HELP_CONTENT_HTML = `
   </details>
   <details class="htp-acc">
     <summary>Will my verses and progress be on my other phone?</summary>
-    <div class="htp-acc-body">Not by themselves. There are no accounts, so they stay in this browser on this device. To bring them along, open "Verses I have kept" or "My Bible", choose "Copy to another phone", and open that link on the other phone. Do the same if you add Tap N Pray to an iPhone's Home Screen: copy the link, then use "Add from a link" there. Clearing your browser's data erases them, and Safari may clear them if you don't visit for a while, so keep a copy of the link if they matter to you.</div>
+    <div class="htp-acc-body">Yes, if you turn on <b>Save in the cloud</b> in Settings. There's no account or email. Until you turn it on, everything stays in this browser on this device, where clearing your browser's data erases it, and Safari may clear it if you don't visit for a while.
+    <ul>
+      <li><b>Turn it on:</b> you get a private code of six words. Keep them somewhere safe. We never see them, so we can't find them for you.</li>
+      <li><b>On your other phone:</b> open Settings, tap <b>I have a code</b>, and scan the square shown under <b>See my code</b> on the first phone. Or type the six words.</li>
+      <li><b>After that</b> your notes, highlights, favorites, chapters, Bible plan, circles, streak and settings save by themselves, and your phones keep in step each time you open Tap N Pray. Hope's saved books are not included; save those on each phone.</li>
+      <li><b>An iPhone's Home Screen</b> keeps its own things, apart from Safari. Use your code there too.</li>
+    </ul></div>
   </details>
   <details class="htp-acc">
     <summary>How do I get updates and the new app icon?</summary>
@@ -2396,7 +2446,7 @@ const HELP_CONTENT_HTML = `
   </details>
   <details class="htp-acc">
     <summary>Is it safe? Can it access my data?</summary>
-    <div class="htp-acc-body">Yes. The tag only stores a web link, just like a QR code — it can't read or access anything on your phone. Your notes, favorites, highlights and reading are never sent to us. If you turn on the evening reminder, our sender keeps only an anonymous address for your browser, the time you chose and your time zone. Turning it off removes them. <b>Erase everything</b> in Settings clears what is kept on this phone.</div>
+    <div class="htp-acc-body">Yes. The tag only stores a web link, just like a QR code — it can't read or access anything on your phone. Your notes, favorites, highlights and reading stay on your phone unless you turn on <b>Save in the cloud</b>. Then your phone locks them with your six words before sending them, so we can store the copy but can't read it. Turning it off lets you delete that copy. If you turn on the evening reminder, our sender keeps only an anonymous address for your browser, the time you chose and your time zone. Turning it off removes them. <b>Erase everything</b> in Settings clears what is kept on this phone.</div>
   </details>
   <details class="htp-acc">
     <summary>How do I get my own keytag?</summary>
@@ -2544,8 +2594,8 @@ function loadTranslation(t) {
 
 /* =========================
    YOUR OWN BIBLE: favorites, highlights, notes and ribbon
-   Everything here is saved in this browser only (localStorage "myBible"); there are no
-   accounts and nothing is sent anywhere. "Copy to another phone" packs it into a link.
+   Everything here is saved in this browser (localStorage "myBible"); there are no accounts, and
+   nothing is sent anywhere unless saving in the cloud is on (cloud.js). "Copy to another phone" packs it into a link.
    marks.hl[ref].r is a list of [firstWord, lastWord, color] inside that verse.
 ========================= */
 const MARKS_KEY = "myBible";
@@ -2575,6 +2625,7 @@ function saveMarks() {
   try { localStorage.setItem(MARKS_KEY, JSON.stringify(marks)); }
   catch (e) { showToast("This browser won't let me save that."); return false; }
   askToPersist();
+  cloudSoon();
   return true;
 }
 function askToPersist() {
@@ -3053,7 +3104,7 @@ function renderKept() {
   $("keptBody").innerHTML =
     `<div class="kept-go">${dailyKey ? `<button type="button" data-go="${dailyKey}">Today’s verse</button>` : ""}${marks.ribbon ? `<button type="button" data-go="${escapeHtml(marks.ribbon)}">My ribbon, ${escapeHtml(marks.ribbon)}</button>` : ""}</div>` +
     (refs.length ? refs.map(r => `<button type="button" class="kept" data-go="${r}"><span class="kept-ref"><b>${r}</b>${marks.fav[r] ? `<svg viewBox="0 0 24 24" role="img" aria-label="Favorite"><use href="#i-heart"/></svg>` : ""}<time>${day(time(r))}</time></span><span class="kept-text">${wordsHTML(r, verseText(r), true)}</span>${marks.note[r] ? `<span class="kept-note">${noteHTML(marks.note[r].x)}</span>` : ""}</button>`).join("") : `<div class="kept-empty">${empty}</div>`) +
-    `<div class="kept-foot"><p>Kept on this device, in this browser only.</p><div>${keptRefs().length ? `<button type="button" id="moveOut">Copy to another phone</button>` : ""}<button type="button" id="moveIn">Add from a link</button></div></div>`;
+    `<div class="kept-foot"><p>${cloudOn() ? "Kept on this phone, and in your cloud copy." : "Kept on this device, in this browser only."}</p><div>${keptRefs().length ? `<button type="button" id="moveOut">Copy to another phone</button>` : ""}<button type="button" id="moveIn">Add from a link</button></div></div>`;
 }
 
 /* ---- Copy to another phone: the verses travel inside the link itself ---- */
@@ -3227,6 +3278,7 @@ function saveReading() {
   try { localStorage.setItem(READING_KEY, JSON.stringify(reading)); }
   catch (e) { showToast("This browser won't let me save that."); return false; }
   askToPersist();
+  cloudSoon();
   return true;
 }
 loadReading();
@@ -3423,7 +3475,7 @@ function renderShelf() {
   const bookMinutes = b => [...MINUTES[b]].reduce((n, d) => n + parseInt(d, 36), 0);
   body.innerHTML = `<button type="button" class="find-back" data-shelf="plans"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>Bible plan</button><p class="shelf-sum">${count ? `${chaptersText(count)} so far.${done ? ` ${done === 1 ? "1 book" : `${done} books`} finished.` : ""}` : "Every chapter you read or hear turns gold, in any order. There’s no schedule, so you can’t fall behind."}</p>${shelves}` +
     (tries.length ? `<div class="shelf-try">Short books to try<div>${tries.map(b => `<button type="button" data-book="${b}">${b}, ${bookMinutes(b)} min</button>`).join("")}</div></div>` : "") +
-    `<div class="kept-foot"><p>Kept on this device, in this browser only.</p><div>${count || Object.keys(plan.places).length ? `<button type="button" data-shelf="out">Copy to another phone</button>` : ""}<button type="button" data-shelf="in">Add from a link</button></div></div>`;
+    `<div class="kept-foot"><p>${cloudOn() ? "Kept on this phone, and in your cloud copy." : "Kept on this device, in this browser only."}</p><div>${count || Object.keys(plan.places).length ? `<button type="button" data-shelf="out">Copy to another phone</button>` : ""}<button type="button" data-shelf="in">Add from a link</button></div></div>`;
 }
 // Opens a chapter from its first verse, whether or not the Bible is already open.
 function goToChapter(key) {
@@ -3492,6 +3544,7 @@ function savePlan() {
   try { localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); }
   catch (e) { showToast("This browser won't let me save that."); return false; }
   askToPersist();
+  cloudSoon();
   return true;
 }
 loadPlan();
@@ -3888,6 +3941,7 @@ function closeCircle() {
   if (circleClosed(k)) return;
   circle[k] = [(circle[k] || [0])[0], 1];
   saveCircle();
+  cloudSoon();
   paintCircle();
   if (bibleReaderEl.classList.contains("up") || openPanelEl === $("walkPanel")) showToast("Today’s circle is closed");
   if (typeof trackAppEvent === "function") trackAppEvent("circle_closed", { mins: plan.mins });
@@ -4123,6 +4177,7 @@ function renderSettings() {
     `<div class="set-row"><span>Text size</span><div class="set-size"><button type="button" data-set="size:-1" aria-label="Smaller text"${sizeStep === 0 ? " disabled" : ""}>A</button><span aria-live="polite">${Math.round(SIZES[sizeStep] * 100)}%</span><button type="button" data-set="size:1" aria-label="Larger text"${sizeStep === SIZES.length - 1 ? " disabled" : ""}>A</button></div></div>` +
     seg("page", "Page color", [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]], settings.page) + seg("pace", "Hope’s pace", [["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"]], settings.pace) + toggle("tips", "Tips in the Bible", "", settings.tips) + `</div>` +
     `<h3 class="set-name">Home screen</h3><div class="set-group">${toggle("ring", "Gold circle", "", settings.ring)}</div>` +
+    `<h3 class="set-name">Keep it safe</h3><div class="set-group">${toggle("cloud", "Save in the cloud", cloudOn() ? (typeof CloudSave !== "undefined" ? CloudSave.saying() : "Saves by itself") : "Safe even if you lose this phone", cloudOn())}${cloudOn() ? go("cloudsee", "See my code") : go("cloudscan", "I have a code")}</div>` +
     `<h3 class="set-name">What’s kept on this phone</h3><div class="set-group">${go("out", "Copy to another phone")}${go("in", "Add from a link")}${books.length ? `<button type="button" class="set-row" data-set="unsave"><span>Remove Hope’s saved books<small>${books.length} ${books.length === 1 ? "book" : "books"}, ${megabytes(books.reduce((n, b) => n + saved[b], 0))}</small></span></button>` : ""}<button type="button" class="set-row warn" data-set="erase">Erase everything</button></div><p class="set-foot">Tap N Pray ${APP_VERSION}</p>`;
   if (at) { const el = $("settingsBody").querySelector(`[data-set="${at}"]:not([disabled])`); if (el) el.focus({ preventScroll: true }); }
 }
@@ -4132,8 +4187,8 @@ function askErase() {
     openPanel($("moveCard"), $("moveBody").querySelector("[data-close]"));
     $("eraseYes").onclick = next;
   };
-  card("Erase everything?", "This clears your kept verses, notes, highlights, reading, plan, circles, streak, saved books and settings from this phone.", "Erase", () =>
-    card("Are you sure?", "This can’t be undone. To keep a copy first, choose “Copy to another phone”.", "Yes, erase it all", eraseAll));
+  card("Erase everything?", "This clears your kept verses, notes, highlights, reading, plan, circles, streak, saved books and settings from this phone." + (cloudOn() ? " Your cloud copy stays, and your six words bring it back." : ""), "Erase", () =>
+    card("Are you sure?", cloudOn() ? "This phone forgets your six words too, so make sure you have them written down." : "This can’t be undone. To keep a copy first, turn on “Save in the cloud”.", "Yes, erase it all", eraseAll));
 }
 async function eraseAll() {
   $("eraseYes").disabled = true;
@@ -4145,6 +4200,7 @@ async function eraseAll() {
 }
 function initSettings() {
   useSettings();
+  if (cloudOn()) setTimeout(() => readyCloud().then(c => c.sync({ pull: true }), () => {}), 1200); // once the verse is up
   $("settingsBtn").addEventListener("click", () => { setMenuOpen(false); showSettings(); });
   let wait = 0;
   $("settingsBody").addEventListener("change", e => {
@@ -4161,6 +4217,9 @@ function initSettings() {
     if (key === "copykept") { loadMarks(); loadReading(); copyKept(b); return; }
     if (key === "out") { loadMarks(); loadReading(); showMoveOut(); return; }
     if (key === "in") { showMoveIn(); return; }
+    if (key === "cloud") { cloudDo(cloudOn() ? "turnOff" : "turnOn"); return; }
+    if (key === "cloudsee") { cloudDo("showWords"); return; }
+    if (key === "cloudscan") { cloudDo("scan"); return; }
     if (key === "erase") { askErase(); return; }
     if (key === "unsave") { await dropSavedHope(); renderSettings(); showToast("Removed from this phone"); return; }
     if (key === "mins") await setGoal(Number(v));
@@ -4420,7 +4479,7 @@ function setSize(step) {
   bibleReaderEl.style.setProperty("--fs", SIZES[sizeStep]);
   $("sizeDown").disabled = sizeStep === 0;
   $("sizeUp").disabled = sizeStep === SIZES.length - 1;
-  try { localStorage.setItem("readerSize", sizeStep); } catch (e) {}
+  try { if (localStorage.getItem("readerSize") !== String(sizeStep)) { localStorage.setItem("readerSize", sizeStep); cloudSoon(); } } catch (e) {}
 }
 
 function initMyBible() {
@@ -4528,7 +4587,9 @@ function initMyBible() {
   });
   window.addEventListener("hashchange", () => {
     const m = /[#&]kept=([\w-]+)/.exec(location.hash);
-    if (m) { history.replaceState(null, "", location.pathname + location.search); offerMarks(m[1]); }
+    const c = /[#&]code=([a-z-]+)/.exec(location.hash);
+    if (m || c) history.replaceState(null, "", location.pathname + location.search);
+    if (m) offerMarks(m[1]); else if (c) cloudDo("offer", `code=${c[1]}`);
   });
 }
 // Links that open a verse (?v=Psalm+145:9) or carry kept verses (#kept=..., taken off the address before analytics load).
@@ -4541,6 +4602,7 @@ function openFromLink() {
     if (/^[\w ]{2,24} \d{1,3}(:\d{1,3})?$/.test(v)) openBibleReader(v.includes(":") ? v : v + ":1");
   }
   if (window.keptLink) { offerMarks(window.keptLink); window.keptLink = null; }
+  if (window.codeLink) { cloudDo("offer", `code=${window.codeLink}`); window.codeLink = null; }
 }
 
 /* =========================

@@ -33,6 +33,8 @@ These belong to everyone or to their own makers. We claim no rights in them, and
 - **The Bible text.** The King James Version is in the public domain in the United States. Scripture is free to read, copy and share.
 - **The read-aloud voice.** "Hope" is the `af_heart` voice of Kokoro-82M by hexgrad, under the Apache License 2.0. See [audio/CREDITS.md](./audio/CREDITS.md).
 - **The typefaces.** Merriweather, EB Garamond and Figtree are used under the SIL Open Font License and are loaded from Google Fonts.
+- **The code reader.** `jsqr.js` is jsQR by Cosmo Wolfe, under the Apache License 2.0.
+- **The code words.** `cloud-words.txt` is based on the BIP-39 English word list, under the MIT License.
 - **The calm background sound** (`sounds/calm.mp3`).
 - Any other third-party material, which stays under its own license.
 
