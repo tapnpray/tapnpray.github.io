@@ -2,6 +2,13 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.11.1] - 2027-01-01
+
+### Changed
+- **One way into the Bible plan.** The menu now has a single **Bible plan** button, in place of My Bible. It opens one screen with all three choices: A little each day, The path to the cross, and My Bible. The one you're using is outlined in gold, shows how far you've come, and carries on from your place.
+- My Bible and the list of books have a button back to that screen.
+- The Help answers say where to find each one.
+
 ## [1.11.0] - 2027-01-01
 
 ### Added

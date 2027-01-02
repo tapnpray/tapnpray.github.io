@@ -9,7 +9,8 @@ Tap N Pray is a minimalist, immersive web app designed to bring the Word of God 
 ## 🚀 Project Status
 For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md).
 <br>
-**Current Version: 1.11.0**
+**Current Version: 1.11.1**
+- **One Bible plan button** — every way to read or listen, on one simple screen
 - **The path** — walk through a Gospel with Hope reading, a few minutes at a time, up the hill to the cross
 - **A little each day** — pick a book and 3, 5 or 10 minutes, and your ribbon keeps the place for as long as you need
 - **My Bible** — every chapter you read or hear turns gold on your shelf, in any order, with no schedule to fall behind on
