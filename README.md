@@ -9,11 +9,12 @@ Tap N Pray is a minimalist, immersive web app designed to bring the Word of God 
 ## 🚀 Project Status
 For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md).
 <br>
-**Current Version: 1.8.2**
+**Current Version: 1.9.0**
+- **My Bible** — every chapter you read or hear turns gold on your shelf, in any order, with no schedule to fall behind on
 - **Your own Bible, full screen** — highlight, write notes, keep favorites and leave a ribbon, and it looks more like yours the more you use it
 - **Find anything** — every book and chapter on one page, or search the whole Bible for any words
 - **A new way to share** — choose the sky behind your verse, then send it as a picture, text or link
-- **Still one verse first** — the home screen is today's verse and the sky, nothing more
+- **Still one verse first** — the home screen is today's verse and the sky, with one quiet line if you would like to read on
 
 ---
 
@@ -29,7 +30,14 @@ For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md)
 
 ---
 
-### 📖 Your Own Bible *(New!)*
+### 🌟 My Bible *(New!)*
+- **A Little More, If You Like** One quiet line under today's verse offers the rest of its chapter and how many minutes it takes.
+- **A Shelf That Fills With Gold** Read a chapter to its end, or listen to it right through, and it turns gold. Each of the 66 books fills as you go.
+- **No Schedule** Read in any order and at any pace. You can't fall behind.
+
+---
+
+### 📖 Your Own Bible
 - **Tap the Verse to Open the Bible** Tapping the verse on the home screen — or using **Open the Bible** in the menu — fills the screen with that verse's chapter, with your verse set large. Tap the arrow, pull the page down, or use your phone's Back button to return.
 - **Flip Through the Whole Bible** Grab the page and its corner curls up and follows your finger, just like a real paper book, or tap the margin for a quick page turn.
 - **Tap Any Verse** Favorite it, highlight it, write a note, share it or hear it read.

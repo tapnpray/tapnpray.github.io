@@ -2,6 +2,19 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.9.0] - 2027-01-01
+
+### Added
+- **My Bible, a shelf that fills with gold.** Every chapter you read or listen to turns gold, and each of the 66 books fills up as you go. There is no schedule, so there is nothing to fall behind on. Open it from the menu, then tap a book to see its chapters. A few short books are suggested underneath.
+- **One quiet line under today's verse** offers the rest of its chapter and says how long it takes, such as "Read all of Psalm 145, 2 minutes". Once you've read that, it offers the next chapter.
+- **The end of each chapter** shows how far you are in the book and offers the next chapter. A chapter fills in by itself when you have read down through it, or when it has been read aloud right to the end. You can also tap **I've read this chapter**, or **Not read yet** to take it back.
+- Chapters you have read are gold in the **Books** list too.
+- A Help answer about My Bible.
+
+### Changed
+- **Copy to another phone** now carries the chapters you've read along with your kept verses.
+- The hint about tapping the verse shows only until you have opened the Bible once, so the home screen stays calm.
+
 ## [1.8.2] - 2027-01-01
 
 ### Changed

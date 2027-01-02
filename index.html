@@ -340,18 +340,46 @@
   .hint-line.show { opacity: 0.85; visibility: visible; }
   body.menu-open .hint-line { display: none; }
 
+  /* One quiet line under the verse: a little more to read, if you like */
+  #planLine {
+    position: fixed;
+    left: 0; right: 0;
+    bottom: calc(100px + env(safe-area-inset-bottom));
+    width: fit-content;
+    margin: 0 auto;
+    min-height: 48px;
+    max-width: calc(100% - 40px);
+    padding: 2px 18px;
+    border: 0;
+    border-radius: 16px;
+    background: none;
+    font: 500 16px/1.35 var(--ui);
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.9s ease, visibility 0.9s;
+    cursor: pointer;
+    z-index: 2;
+  }
+  #planLine span { display: block; font-weight: 400; font-size: 14px; opacity: 0.86; }
+  #planLine.show { opacity: 0.92; visibility: visible; }
+  body[data-sky="night"] #planLine.show { opacity: 0.74; }
+  body.menu-open #planLine, body.reader-open #planLine { opacity: 0; visibility: hidden; transition: none; }
+
   @media (max-height: 620px) {
     #topLogo { top: 26px; width: 52px; height: 52px; margin-left: -26px; }
     .center { padding: 16vh 24px 110px; }
     #title, #date { margin-bottom: 12px; }
     #ref { margin-top: 12px; }
     .home-bar { bottom: 22px; }
+    #planLine { bottom: 82px; }
+    .hint-line { bottom: 90px; }
   }
   @media (max-height: 480px) {
     #topLogo { display: none; }
     .center { padding-top: 7vh; padding-bottom: 80px; }
     .home-bar { bottom: 12px; }
-    .hint-line { display: none; }
+    .hint-line, #planLine { display: none; }
   }
 
 /* =========================
@@ -547,6 +575,32 @@ body[data-sky="night"] .verse-num { color: #5aaede; }
 }
 .page-footer { margin-top: 30px; text-align: center; font-style: italic; font-size: 16px; opacity: 0.65; }
 .chapter-end { text-align: center; margin-top: 45%; font-style: italic; font-size: 22px; opacity: 0.7; }
+/* ---- The end of a chapter, and the shelf that fills with gold ---- */
+body { --gold: #eebf57; --gold-ink: #2c2f35; --bar: rgba(120,120,130,0.2); --sp0: #d3dae0; --sp1: #dcd6cc; --sp2: #d9dfd5; --sp3: #d6d5de; --sp4: #e0d6d0; --wood: #c9bfae; }
+body[data-sky="night"] { --gold: #8d6c22; --gold-ink: #f3ead6; --bar: rgba(160,165,175,0.24); --sp0: #2b343d; --sp1: #36332d; --sp2: #2d352e; --sp3: #31313c; --sp4: #38302d; --wood: #4a4238; }
+.ch-end { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--rule); font: 15px/1.45 var(--ui); user-select: none; -webkit-user-select: none; }
+.ch-end h3 { margin: 0; font: 400 27px/1.2 var(--book); }
+.ch-end p { margin: 6px 0 0; opacity: 0.8; }
+.gold-bar { height: 6px; margin: 14px 0 4px; border-radius: 6px; background: var(--bar); overflow: hidden; }
+.gold-bar i { display: block; height: 100%; min-width: 6px; border-radius: 6px; background: var(--gold); transition: width 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ch-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 14px; }
+.ch-acts button { min-height: 46px; padding: 0; border: 0; background: none; color: var(--link); font: 500 15px var(--ui); cursor: pointer; }
+.ch-acts .main { padding: 0 20px; border-radius: 99px; background: var(--tab-on); color: #fff; }
+.ch-acts .soft { padding: 0 20px; border-radius: 99px; background: rgba(120,120,130,0.16); color: inherit; }
+.ch-end .undo { min-height: 44px; margin-top: 2px; padding: 0; border: 0; background: none; font: 14px var(--ui); opacity: 0.7; cursor: pointer; }
+.shelf-sum { margin: 0 0 14px; font: 15px/1.45 var(--ui); opacity: 0.8; }
+.shelf-row { display: flex; align-items: flex-end; gap: 2px; height: 98px; margin-bottom: 7px; border-bottom: 5px solid var(--wood); }
+.spine { position: relative; flex: 1 1 0; min-width: 0; padding: 0; border: 0; border-radius: 3px 3px 0 0; overflow: hidden; background: var(--sp); cursor: pointer; box-shadow: inset 1px 0 rgba(255,255,255,0.18), inset -1px 0 rgba(0,0,0,0.12); }
+.spine i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--gold); }
+/* Pinned and turned, not vertical text: iPhone Safari is unreliable with writing-mode inside buttons. */
+.spine b { position: absolute; left: 50%; bottom: 7px; width: 0; font: 500 12px/1 var(--ui); white-space: nowrap; transform-origin: 0 50%; transform: rotate(-90deg); }
+.spine b span { position: absolute; left: 0; top: -6px; }
+.spine.full { color: var(--gold-ink); }
+.shelf-try { margin: 16px 0 0; font: 15px/1.45 var(--ui); }
+.shelf-try div { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.shelf-try button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--link); font: 500 15px var(--ui); cursor: pointer; }
+.find-chapters .read { background: var(--gold); color: var(--gold-ink); }
+.find-chapters .read.here { background: #0b76b8; color: #fff; box-shadow: 0 0 0 3px var(--gold); }
 /* Tap the margins to turn the page */
 .reader-edge { position: absolute; top: 130px; bottom: 0; width: 28px; z-index: 5; cursor: pointer; }
 .reader-edge.left { left: 0; }
@@ -872,6 +926,7 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
     <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v8h14v-8"/></symbol>
     <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 4 5.500 6 5.500 11a5.500 5.500 0 0 1-11 0c0-2.500 1.500-4 2.500-5 .3 1.500 1 2.300 2 2.500C11 8.500 10.500 6 12 3z"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+    <symbol id="i-shelf" viewBox="0 0 24 24"><path d="M4 20.500h16M5.500 20.500V6h4v14.500M9.500 20.500V3.500h4v17M14.700 7.300l3.600-1 3.200 13.600"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
     <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4.200 4.200 0 0 1 8-1.800A4.200 4.200 0 0 1 20 9c0 6-8 11-8 11z"/></symbol>
@@ -905,6 +960,7 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
     </div>
     <button id="openReaderBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-book"/></svg>Open the Bible</button>
     <button id="keptBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-heart"/></svg>Verses I have kept</button>
+    <button id="shelfBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-shelf"/></svg>My Bible<span class="state" id="shelfState"></span></button>
     <button id="menuListenBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-listen"/></svg>Hear it read by Hope</button>
     <button id="menuSoundBtn" class="menu-row" type="button" aria-pressed="false"><svg class="icon"><use href="#i-leaf"/></svg>Calm sound<span class="state" id="soundState">Off</span></button>
     <button id="streak" class="menu-row" type="button"><svg class="icon"><use href="#i-flame"/></svg><span><span id="streakNumber">1</span> day streak</span></button>
@@ -916,6 +972,8 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
     </div>
     <div class="menu-legal">© Tap N Pray. Free to use, not for resale.</div>
   </div>
+
+  <button id="planLine" type="button"></button>
 
   <div id="fabWrapper" class="home-bar">
     <button id="verseListenBtn" class="bar-btn" type="button" aria-label="Read this verse aloud" aria-pressed="false" title="Read aloud"><svg class="icon"><use href="#i-listen"/></svg></button>
@@ -1025,6 +1083,14 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
     </div>
   </div>
 
+  <div class="leaf" id="shelfPanel" role="dialog" aria-modal="true" aria-label="My Bible">
+    <div class="leaf-top">
+      <button class="leaf-x" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+      <h2>My Bible</h2>
+    </div>
+    <div class="leaf-body" id="shelfBody"></div>
+  </div>
+
   <div class="card-wrap" id="noteCard" role="dialog" aria-modal="true" aria-label="Write a note">
     <div class="paper-card">
       <h2 id="noteRef"></h2>
@@ -1049,7 +1115,7 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.8.2";
+const APP_VERSION = "1.9.0";
 // KJV is the only translation (public domain). The small daily.json holds just the
 // curated + seasonal verses so the home screen loads fast; the full Bible
 // (KJV_bible.json, ~4.8 MB) is only downloaded when the Bible Reader is opened.
@@ -1353,6 +1419,7 @@ document.getElementById("aboutCloseBtn").addEventListener("click", closeAbout);
   donateIcon.addEventListener("click", goDonate);
   initBibleReader();
   initMyBible();
+  initShelf();
   initShare();
   if (openReaderBtn) {
     openReaderBtn.addEventListener("click", () => {
@@ -1715,6 +1782,7 @@ function updateVerse(titleText) {
 
   dateEl.innerText = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   window.scrollTo(0, 0);
+  paintPlanLine();
 }
 
 function updateStreak(showHints = true) {
@@ -1780,8 +1848,12 @@ function updateStreak(showHints = true) {
     hintStreakNum.innerText = streak;
   }
 
-  if (!showHints) return;
+  if (!showHints) { showPlanLine(); return; }
 
+  // The streak shows for a moment, then the line that invites you to read a little more.
+  // Someone who has never opened the Bible first sees how to.
+  let opened = false;
+  try { opened = !!localStorage.getItem("readerOpened"); } catch (e) {}
   setTimeout(() => {
     if (streakHint) {
       streakHint.classList.add("show");
@@ -1790,13 +1862,13 @@ function updateStreak(showHints = true) {
         streakHint.classList.remove("show");
 
         setTimeout(() => {
-          if (tapHint) {
-            tapHint.classList.add("show");
+          if (opened || !tapHint) { showPlanLine(); return; }
+          tapHint.classList.add("show");
 
-            setTimeout(() => {
-              tapHint.classList.remove("show");
-            }, 5000);
-          }
+          setTimeout(() => {
+            tapHint.classList.remove("show");
+            setTimeout(showPlanLine, 600);
+          }, 5000);
         }, 600);
       }, 4000);
     }
@@ -1883,8 +1955,17 @@ const HELP_CONTENT_HTML = `
     </ul></div>
   </details>
   <details class="htp-acc">
-    <summary>Will my kept verses be on my other phone?</summary>
-    <div class="htp-acc-body">Not by themselves. There are no accounts, so they stay in this browser on this device. To bring them along, open "Verses I have kept", choose "Copy to another phone", and open that link on the other phone. Do the same if you add Tap N Pray to an iPhone's Home Screen: copy the link, then use "Add from a link" there. Clearing your browser's data erases them, and Safari may clear them if you don't visit for a while, so keep a copy of the link if they matter to you.</div>
+    <summary>How does My Bible fill with gold?</summary>
+    <div class="htp-acc-body"><ul>
+      <li><b>Read or listen:</b> a chapter fills in when you read down to its end, or listen to it right through. You can also tap <b>I've read this chapter</b> at the foot of the page.</li>
+      <li><b>Any order:</b> there's no schedule, so you can't fall behind. The line under today's verse suggests a chapter whenever you'd like a little more.</li>
+      <li><b>See it:</b> choose <b>My Bible</b> in the menu. Each book on the shelf fills with gold as you go.</li>
+      <li><b>Changed your mind?</b> Tap <b>Not read yet</b> at the end of a chapter.</li>
+    </ul></div>
+  </details>
+  <details class="htp-acc">
+    <summary>Will my verses and progress be on my other phone?</summary>
+    <div class="htp-acc-body">Not by themselves. There are no accounts, so they stay in this browser on this device. To bring them along, open "Verses I have kept" or "My Bible", choose "Copy to another phone", and open that link on the other phone. Do the same if you add Tap N Pray to an iPhone's Home Screen: copy the link, then use "Add from a link" there. Clearing your browser's data erases them, and Safari may clear them if you don't visit for a while, so keep a copy of the link if they matter to you.</div>
   </details>
   <details class="htp-acc">
     <summary>Do I need an app?</summary>
@@ -2067,11 +2148,13 @@ let askedToPersist = false;
 function saveMarks() {
   try { localStorage.setItem(MARKS_KEY, JSON.stringify(marks)); }
   catch (e) { showToast("This browser won't let me save that."); return false; }
-  if (!askedToPersist && navigator.storage && navigator.storage.persist) {
-    askedToPersist = true;
-    navigator.storage.persist().catch(() => {}); // ask the browser not to clear it
-  }
+  askToPersist();
   return true;
+}
+function askToPersist() {
+  if (askedToPersist || !navigator.storage || !navigator.storage.persist) return;
+  askedToPersist = true;
+  navigator.storage.persist().catch(() => {}); // ask the browser not to clear it
 }
 loadMarks();
 window.addEventListener("storage", e => { if (e.key === MARKS_KEY) { loadMarks(); repaintPage(); } });
@@ -2338,7 +2421,7 @@ function showChapters(book) {
   const here = readerState.chapters[readerState.currentIndex];
   const kept = new Set(keptRefs().map(r => r.replace(/:\d+$/, "")));
   $("findBody").innerHTML = `<button type="button" class="find-back"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>All books</button><div class="find-title">${bookLabel(book)}</div><p>Choose a chapter</p><div class="find-chapters">` +
-    Object.keys(rawBible[translation][book]).map(c => `<button type="button" data-chapter="${book} ${c}" class="${here.book === book && here.chapter === c ? "here" : ""}${kept.has(`${book} ${c}`) ? " kept" : ""}" aria-label="${bookLabel(book)} ${c}">${c}</button>`).join("") + `</div>`;
+    Object.keys(rawBible[translation][book]).map(c => `<button type="button" data-chapter="${book} ${c}" class="${here.book === book && here.chapter === c ? "here" : ""}${kept.has(`${book} ${c}`) ? " kept" : ""}${reading[`${book} ${c}`] ? " read" : ""}" aria-label="${bookLabel(book)} ${c}${reading[`${book} ${c}`] ? ", read" : ""}">${c}</button>`).join("") + `</div>`;
   $("findBody").scrollTop = 0;
   const section = SECTIONS.findIndex(s => s.books.includes(book));
   markFindTab(section);
@@ -2438,7 +2521,8 @@ function packMarks() {
     f: Object.entries(marks.fav).map(([r, at]) => [short(r), t(at)]),
     h: Object.entries(marks.hl).map(([r, h]) => [short(r), t(h.t), h.r.flat()]),
     n: Object.entries(marks.note).map(([r, n]) => [short(r), t(n.t), n.x]),
-    r: marks.ribbon
+    r: marks.ribbon,
+    c: BOOKS.map((b, i) => [i, Object.keys(reading).map(splitChapter).filter(c => c.book === b).map(c => c.chapter)]).filter(e => e[1].length)
   };
   const bytes = new TextEncoder().encode(JSON.stringify(data));
   let bin = ""; bytes.forEach(b => { bin += String.fromCharCode(b); });
@@ -2449,7 +2533,7 @@ function unpackMarks(packed) {
   try {
     const bin = atob(packed.replace(/-/g, "+").replace(/_/g, "/"));
     const data = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
-    const out = { fav: {}, hl: {}, note: {}, ribbon: null };
+    const out = { fav: {}, hl: {}, note: {}, ribbon: null, read: [] };
     const long = s => { const [b, c, v] = String(s).split("."); const ref = `${BOOKS[b]} ${Number(c)}:${Number(v)}`; return verseText(ref) ? ref : null; };
     const at = s => { const n = parseInt(s, 36); return n > 0 && n < 1e11 ? Math.min(n, nowSec()) : nowSec(); };
     const list = x => Array.isArray(x) ? x.slice(0, 5000).filter(Array.isArray) : [];
@@ -2462,13 +2546,18 @@ function unpackMarks(packed) {
       if (runs.length) out.hl[r] = { t: at(e[1]), r: runs };
     });
     list(data.n).forEach(e => { const r = long(e[0]); if (r && typeof e[2] === "string" && e[2].trim()) out.note[r] = { t: at(e[1]), x: e[2].trim().slice(0, 400) }; });
+    list(data.c).forEach(e => { if (Array.isArray(e[1])) e[1].slice(0, 200).forEach(n => { const k = `${BOOKS[e[0]]} ${Number(n)}`; if (isChapter(k)) out.read.push(k); }); });
     if (typeof data.r === "string" && verseText(data.r + ":1")) out.ribbon = data.r;
     return out;
   } catch (e) { return null; }
 }
+// "4 kept verses and 12 chapters read"
+function movingText(v, c) {
+  return [v ? (v === 1 ? "1 kept verse" : `${v} kept verses`) : "", c ? `${chaptersText(c)} read` : ""].filter(Boolean).join(" and ");
+}
 function showMoveOut() {
   const notes = Object.keys(marks.note).length;
-  $("moveBody").innerHTML = `<h2>Copy to another phone</h2><p>This makes a link with your ${keptRefs().length === 1 ? "verse" : `${keptRefs().length} verses`} inside it. Send it to yourself and open it on the other phone.</p>${notes ? "<p>Your notes are in the link too, so anyone you send it to can read them.</p>" : ""}<div class="card-acts"><button type="button" data-close>Cancel</button><button type="button" class="main" id="moveSend">Send link</button></div>`;
+  $("moveBody").innerHTML = `<h2>Copy to another phone</h2><p>This makes a link with ${movingText(keptRefs().length, Object.keys(reading).length)} inside it. Send it to yourself and open it on the other phone.</p>${notes ? "<p>Your notes are in the link too, so anyone you send it to can read them.</p>" : ""}<div class="card-acts"><button type="button" data-close>Cancel</button><button type="button" class="main" id="moveSend">Send link</button></div>`;
   openPanel($("moveCard"));
   $("moveSend").onclick = () => { sendLink(`${siteBase()}#kept=${packMarks()}`, "My Tap N Pray verses"); closePanel(); };
 }
@@ -2484,17 +2573,21 @@ async function offerMarks(packed) {
   if (!(await readyBible())) return;
   const got = unpackMarks(packed);
   const n = got ? new Set([...Object.keys(got.fav), ...Object.keys(got.hl), ...Object.keys(got.note)]).size : 0;
-  if (!n) { showToast("There are no verses in that link."); return; }
-  $("moveBody").innerHTML = `<h2>Add ${n === 1 ? "1 kept verse" : `${n} kept verses`}?</h2><p>They join the verses already kept here. Nothing is removed.</p><div class="card-acts"><button type="button" data-close>Not now</button><button type="button" class="main" id="moveAdd">Add</button></div>`;
+  const chapters = got ? new Set(got.read).size : 0;
+  if (!n && !chapters) { showToast("There is nothing to add in that link."); return; }
+  $("moveBody").innerHTML = `<h2>Add ${movingText(n, chapters)}?</h2><p>This joins what is already kept here. Nothing is removed.</p><div class="card-acts"><button type="button" data-close>Not now</button><button type="button" class="main" id="moveAdd">Add</button></div>`;
   openPanel($("moveCard"), $("moveAdd"));
   $("moveAdd").onclick = () => {
     loadMarks();
     Object.entries(got.fav).forEach(([r, t]) => { marks.fav[r] = Math.max(t, marks.fav[r] || 0); });
     for (const kind of ["hl", "note"]) Object.entries(got[kind]).forEach(([r, e]) => { if (!marks[kind][r] || marks[kind][r].t < e.t) marks[kind][r] = e; });
     if (!marks.ribbon) marks.ribbon = got.ribbon;
-    if (saveMarks()) showToast(n === 1 ? "1 verse added" : `${n} verses added`);
+    loadReading();
+    got.read.forEach(k => { if (!reading[k]) reading[k] = 1; }); // the link doesn't say when
+    if (saveMarks() && saveReading()) showToast(`Added ${movingText(n, chapters)}`);
     repaintPage();
-    showKept();
+    paintReading();
+    if (n) showKept(); else showShelf();
   };
 }
 async function copyText(text, done) {
@@ -2504,6 +2597,224 @@ async function copyText(text, done) {
 function sendLink(url, title) {
   if (navigator.share) navigator.share({ title, url }).catch(e => { if (e && e.name !== "AbortError") copyText(url, "Link copied"); });
   else copyText(url, "Link copied");
+}
+
+/* =========================
+   MY BIBLE: chapters that have been read or heard
+   Saved in this browser only (localStorage "myReading", { "Mark 4": when }). A chapter fills in
+   when every verse has been on screen for about as long as it takes to read, when it has been
+   listened to right through, or when the reader says so at the foot of the page.
+========================= */
+const READING_KEY = "myReading";
+// About how many minutes each chapter takes, one base-36 digit per chapter, at 180 words a minute.
+// Kept here so the home screen and the shelf don't have to download the whole Bible.
+const MINUTES = {
+  "Genesis": "44443333433333324563433a45735684344555438555445444", "Exodus": "3445344555284546344354535537752646554565", "Leviticus": "333645653361aa5634553573975",
+  "Numbers": "757854b44562476726445744283453765452", "Deuteronomy": "765854535356344443344544343c546742", "Joshua": "343435574843536144526736", "Judges": "545447559372444626684",
+  "Ruth": "4433", "1 Samuel": "4634243365344954a54734548525252", "2 Samuel": "456234522356666456854555", "1 Kings": "8854368c55766556484858", "2 Kings": "4558565577444564776444835",
+  "1 Chronicles": "45254753525522454242534334455", "2 Chronicles": "343338435333423336263245541565464754", "Ezra": "2634345635", "Nehemiah": "2454437474455",
+  "Esther": "4433332451", "Job": "422223223222223212333323112323423313243232", "Psalm": "1111112122111111252113112121113122314222121321112221112111211111121441322211272221211212522112111111132344413111112213d1111111111112112211211112212111",
+  "Proverbs": "3232232323332333323333333333243", "Ecclesiastes": "243232333222", "Song Of Solomon": "22222222", "Isaiah": "433152433531351221412433232546223324631444454233524223223334223245",
+  "Jeremiah": "36455554444344445433357264436478554635344437151778a6", "Lamentations": "45532", "Ezekiel": "524333442444441a45295574345444466527545843565546",
+  "Daniel": "386765555482", "Hosea": "24132122322221", "Joel": "353", "Amos": "322242323", "Obadiah": "4", "Jonah": "3112", "Micah": "3223223", "Nahum": "223",
+  "Habakkuk": "233", "Zephaniah": "333", "Haggai": "34", "Zechariah": "32222224323324", "Malachi": "3331", "Matthew": "3323643455468444354465566982", "Mark": "5445574567465952",
+  "Luke": "966657788678554445655866", "John": "634668675566543445644", "Acts": "4645628566447355545564544465", "Romans": "4333333543522343", "1 Corinthians": "4233235244432562",
+  "2 Corinthians": "3222323322432", "Galatians": "334322", "Ephesians": "332333", "Philippians": "4333", "Colossians": "4332", "1 Thessalonians": "13222",
+  "2 Thessalonians": "222", "1 Timothy": "212233", "2 Timothy": "2322", "Titus": "212", "Philemon": "2", "Hebrews": "2322223244543", "James": "33223", "1 Peter": "33332",
+  "2 Peter": "333", "1 John": "14333", "2 John": "2", "3 John": "2", "Jude": "3", "Revelation": "3442233232333413344343"
+};
+const chapterCount = book => MINUTES[book].length;
+const splitChapter = key => { const m = /^(.+) (\d+)$/.exec(key); return m ? { book: m[1], chapter: Number(m[2]) } : null; };
+const isChapter = key => { const c = splitChapter(key); return !!(c && BOOKS.includes(c.book) && c.chapter >= 1 && c.chapter <= chapterCount(c.book)); };
+const chapterMinutes = key => { const c = splitChapter(key); return parseInt(MINUTES[c.book][c.chapter - 1], 36); };
+const inMinutes = n => n === 1 ? "1 minute" : `${n} minutes`;
+const chaptersText = n => n === 1 ? "1 chapter" : `${n.toLocaleString()} chapters`;
+const chapterName = key => { const c = splitChapter(key); return chapterCount(c.book) === 1 ? c.book : key; }; // "Jude", not "Jude 1"
+
+let reading = {};
+function loadReading() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(READING_KEY) || "{}"), ok = {};
+    Object.entries(saved).forEach(([k, t]) => { if (isChapter(k)) ok[k] = Number(t) || 1; });
+    reading = ok;
+  } catch (e) { /* unreadable or blocked: keep what is in memory */ }
+}
+function saveReading() {
+  try { localStorage.setItem(READING_KEY, JSON.stringify(reading)); }
+  catch (e) { showToast("This browser won't let me save that."); return false; }
+  askToPersist();
+  return true;
+}
+loadReading();
+window.addEventListener("storage", e => { if (e.key === READING_KEY) { loadReading(); paintReading(); } });
+const readInBook = book => Object.keys(reading).filter(k => splitChapter(k).book === book).length;
+const finishedBooks = () => BOOKS.filter(b => readInBook(b) === chapterCount(b));
+function chapterAfter(key) {
+  const c = splitChapter(key);
+  if (c.chapter < chapterCount(c.book)) return `${c.book} ${c.chapter + 1}`;
+  const next = BOOKS[BOOKS.indexOf(c.book) + 1];
+  return next ? `${next} 1` : null;
+}
+
+// how: "read", "heard" or "marked" (the button at the foot of the page)
+function fillChapter(key, how) {
+  loadReading(); // another tab may have added some
+  if (reading[key] || !isChapter(key)) return;
+  reading[key] = nowSec();
+  saveReading();
+  paintReading(key);
+  if (typeof trackAppEvent === "function") trackAppEvent("chapter_read", { how });
+  const card = shownEndCard(key);
+  if (how === "heard" && card) card.scrollIntoView({ block: "center", behavior: "smooth" });
+  else if (!card || card.getBoundingClientRect().top > window.innerHeight - 140) showToast(`${chapterName(key)} is filled in`);
+}
+function emptyChapter(key) {
+  loadReading();
+  delete reading[key];
+  saveReading();
+  watch.key = null; // start over, so it doesn't fill straight back in
+  paintReading();
+}
+function paintReading(justFilled) {
+  paintPlanLine();
+  $("shelfState").textContent = Object.keys(reading).length ? chaptersText(Object.keys(reading).length) : "";
+  if (bibleReaderEl.classList.contains("up")) document.querySelectorAll(".paper-page .ch-end").forEach(el => { el.outerHTML = chapterEndHTML(el.dataset.chapter, el.dataset.chapter === justFilled); });
+  const bar = justFilled && shownEndCard(justFilled) && shownEndCard(justFilled).querySelector(".gold-bar i");
+  if (bar) { void bar.offsetWidth; bar.style.width = bar.dataset.to; } // the gold grows by one chapter
+  if (openPanelEl === $("shelfPanel")) renderShelf();
+}
+
+/* ---- The end of a chapter ---- */
+const shownEndCard = key => bibleReaderEl.classList.contains("up") ? pageFlipEl.querySelector(`.ch-end[data-chapter="${key}"]`) : null;
+function chapterEndHTML(key, fresh) {
+  const { book } = splitChapter(key), total = chapterCount(book), n = readInBook(book), next = chapterAfter(key);
+  const open = `<div class="ch-end" data-chapter="${key}">`;
+  const onward = next ? `<button type="button" data-act="next">${chapterName(next)}, ${chapterMinutes(next)} min</button>` : "";
+  if (!reading[key]) return `${open}<div class="ch-acts" style="margin-top:0"><button type="button" class="soft" data-act="fill">I’ve read this chapter</button>${onward}</div></div>`;
+  const pct = k => `${(100 * k / total).toFixed(2)}%`;
+  const done = n === total;
+  return `${open}<h3>${done ? `You’ve finished ${bookLabel(book)}` : `${chapterName(key)} is filled in`}</h3>` +
+    `<p>${done ? (total === 1 ? "The whole book is gold on your shelf." : `All ${total} chapters are gold on your shelf.`) : `${n} of ${total} chapters in ${bookLabel(book)}`}</p>` +
+    `<div class="gold-bar"><i data-to="${pct(n)}" style="width:${pct(fresh ? n - 1 : n)}"></i></div>` +
+    `<div class="ch-acts"><button type="button" class="main" data-act="shelf">See my Bible</button>${onward}</div><button type="button" class="undo" data-act="empty">Not read yet</button></div>`;
+}
+function endCardAction(btn) {
+  const key = btn.closest(".ch-end").dataset.chapter, act = btn.dataset.act;
+  if (act === "fill") fillChapter(key, "marked");
+  else if (act === "empty") emptyChapter(key);
+  else if (act === "shelf") showShelf();
+  else if (act === "next") tapFlip(1);
+}
+
+/* ---- Noticing that a chapter has been read ---- */
+const READ_PACE = 450; // words a minute: quicker than this is skimming, not reading
+const watch = { key: null, seen: new Set(), secs: 0, need: 0, total: 0 };
+function watchPage() {
+  if (!bibleReaderEl.classList.contains("up") || document.hidden || openPanelEl || turn) return false;
+  const c = readerState.chapters[readerState.currentIndex];
+  if (!c) return false;
+  const key = `${c.book} ${c.chapter}`;
+  const rows = [...pageFlipEl.querySelectorAll(".verse-row")];
+  if (watch.key !== key) {
+    watch.key = key; watch.seen = new Set(); watch.secs = 0; watch.total = rows.length;
+    watch.need = rows.reduce((n, r) => n + verseText(r.dataset.ref).split(" ").length, 0) / READ_PACE * 60;
+  }
+  if (reading[key]) return false;
+  const foot = window.innerHeight - 60;
+  rows.forEach(r => { if (watch.seen.has(r.dataset.ref)) return; const b = r.getBoundingClientRect(); if (b.top < foot - 20 && b.bottom > 60) watch.seen.add(r.dataset.ref); });
+  return true;
+}
+function initReadingWatch() {
+  pageStageEl.addEventListener("scroll", watchPage, { capture: true, passive: true });
+  setInterval(() => {
+    if (!watchPage()) return;
+    watch.secs++;
+    if (watch.total && watch.seen.size >= watch.total && watch.secs >= watch.need) fillChapter(watch.key, "read");
+  }, 1000);
+}
+// Called when read-aloud gets to its own end (not when it is stopped). One verse on its own doesn't count.
+function heardItems(items) {
+  const last = parseRef(items[items.length - 1].ref), key = `${last.book} ${last.chapter}`;
+  if (items.length === Object.keys(rawBible[translation][last.book][last.chapter]).length) fillChapter(key, "heard");
+}
+
+/* ---- The line on the home screen ----
+   First the chapter around the verse. Once that is filled in, the next chapter on from the last one read. */
+function planNext() {
+  const v = parseRef(currentKey);
+  if (!v) return null;
+  const around = `${v.book} ${v.chapter}`;
+  if (!reading[around]) return { key: around, title: `Read all of ${chapterName(around)}`, sub: `${inMinutes(chapterMinutes(around))}, around ${currentKey === dailyKey ? "today’s" : "this"} verse` };
+  const last = Object.keys(reading).sort((a, b) => reading[b] - reading[a] || (b === around) - (a === around))[0];
+  let next = chapterAfter(last);
+  while (next && reading[next]) next = chapterAfter(next);
+  if (!next) return { key: null, title: "See my Bible", sub: `${chaptersText(Object.keys(reading).length)} so far` };
+  const today = new Date(reading[last] * 1000).toDateString() === new Date().toDateString();
+  return { key: next, title: `Read on to ${chapterName(next)}`, sub: today ? `${inMinutes(chapterMinutes(next))} more, if you’d like` : `${inMinutes(chapterMinutes(next))}, from where you stopped` };
+}
+function paintPlanLine() {
+  const p = planNext();
+  $("planLine").innerHTML = p ? `${p.title}<span>${p.sub}</span>` : "";
+}
+function showPlanLine() { paintPlanLine(); $("planLine").classList.add("show"); }
+
+/* ---- The shelf ---- */
+const SHORT_NAMES = { "Song Of Solomon": "Song of Sol.", "1 Thessalonians": "1 Thess.", "2 Thessalonians": "2 Thess." };
+const SHORT_BOOKS = ["Jonah", "Philippians", "Ruth", "James", "Philemon", "1 John", "Jude", "Colossians"];
+let shelfBook = null;
+function showShelf(book) {
+  if (readerSpeaking) stopReaderSpeech();
+  closeTrays(); if (penOn) closePens();
+  loadReading();
+  shelfBook = book || null;
+  renderShelf();
+  openPanel($("shelfPanel"));
+  $("shelfBody").scrollTop = 0;
+}
+function renderShelf() {
+  const count = Object.keys(reading).length, done = finishedBooks().length, body = $("shelfBody");
+  if (shelfBook) {
+    const b = shelfBook, total = chapterCount(b), n = readInBook(b);
+    const here = bibleReaderEl.classList.contains("up") ? readerState.chapters[readerState.currentIndex] : {};
+    body.innerHTML = `<button type="button" class="find-back" data-shelf="all"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>All books</button><div class="find-title">${bookLabel(b)}</div><p>${n} of ${chaptersText(total)} read</p>` +
+      `<div class="gold-bar" style="margin:0 0 18px">${n ? `<i style="width:${100 * n / total}%"></i>` : ""}</div><div class="find-chapters">` +
+      Array.from({ length: total }, (_, i) => { const k = `${b} ${i + 1}`; return `<button type="button" data-chapter="${k}" class="${reading[k] ? "read" : ""}${here.book === b && Number(here.chapter) === i + 1 ? " here" : ""}" aria-label="${bookLabel(b)} ${i + 1}, ${reading[k] ? "read" : inMinutes(chapterMinutes(k))}">${i + 1}</button>`; }).join("") + `</div>`;
+    return;
+  }
+  const rows = [9, 9, 9, 9, 10, 10, 10];
+  let at = 0;
+  const shelves = rows.map((size, ri) => `<div class="shelf-row">` + BOOKS.slice(at, at += size).map((b, i) => {
+    const total = chapterCount(b), n = readInBook(b);
+    return `<button type="button" class="spine${n === total ? " full" : ""}" data-book="${b}" aria-label="${bookLabel(b)}, ${n} of ${chaptersText(total)} read" style="--sp:var(--sp${(i + ri) % 5});height:${84 + (i * 7 + ri * 3) % 4 * 3}px">${n ? `<i style="height:${Math.max(7, 100 * n / total)}%"></i>` : ""}<b><span>${SHORT_NAMES[b] || bookLabel(b)}</span></b></button>`;
+  }).join("") + `</div>`).join("");
+  const tries = SHORT_BOOKS.filter(b => readInBook(b) < chapterCount(b)).slice(0, 3);
+  const bookMinutes = b => [...MINUTES[b]].reduce((n, d) => n + parseInt(d, 36), 0);
+  body.innerHTML = `<p class="shelf-sum">${count ? `${chaptersText(count)} so far.${done ? ` ${done === 1 ? "1 book" : `${done} books`} finished.` : ""}` : "Every chapter you read or hear turns gold, in any order. There’s no schedule, so you can’t fall behind."}</p>${shelves}` +
+    (tries.length ? `<div class="shelf-try">Short books to try<div>${tries.map(b => `<button type="button" data-book="${b}">${b}, ${bookMinutes(b)} min</button>`).join("")}</div></div>` : "") +
+    `<div class="kept-foot"><p>Kept on this device, in this browser only.</p><div>${count ? `<button type="button" data-shelf="out">Copy to another phone</button>` : ""}<button type="button" data-shelf="in">Add from a link</button></div></div>`;
+}
+// Opens a chapter from its first verse, whether or not the Bible is already open.
+function goToChapter(key) {
+  if (bibleReaderEl.classList.contains("up")) { goToPassage(key); return; }
+  closePanel();
+  openBibleReader(`${key}:1`, true);
+}
+function initShelf() {
+  $("shelfBtn").addEventListener("click", () => { setMenuOpen(false); showShelf(); });
+  $("planLine").addEventListener("click", () => { const p = planNext(); if (!p) return; if (p.key) goToChapter(p.key); else showShelf(); });
+  $("shelfBody").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const d = b.dataset;
+    if (d.chapter) goToChapter(d.chapter);
+    else if (d.book && chapterCount(d.book) === 1) goToChapter(`${d.book} 1`);
+    else if (d.book) { shelfBook = d.book; renderShelf(); $("shelfBody").scrollTop = 0; $("shelfBody").querySelector(".find-back").focus({ preventScroll: true }); }
+    else if (d.shelf === "all") { const was = shelfBook; shelfBook = null; renderShelf(); const s = $("shelfBody").querySelector(`.spine[data-book="${was}"]`); if (s) s.focus(); }
+    else if (d.shelf === "out") showMoveOut();
+    else if (d.shelf === "in") showMoveIn();
+  });
+  initReadingWatch();
+  paintReading();
 }
 
 /* ---- Text size ---- */
@@ -2527,6 +2838,8 @@ function initMyBible() {
   pageStageEl.addEventListener("click", e => {
     if (moved() || readerState.isAnimating || e.target.closest(".reader-bar, .thumb-tabs, #pageGrab, .reader-edge")) return;
     if (e.target.closest(".ribbon.mine")) { toggleRibbon(); return; }
+    const act = e.target.closest(".ch-end button");
+    if (act) { closeTrays(); endCardAction(act); return; }
     const row = e.target.closest(".verse-row");
     if (!row) { if (selectedRef || $("sizeTray").classList.contains("on")) closeTrays(); else if (!penOn) pageStageEl.classList.toggle("bare"); return; }
     const ref = row.dataset.ref;
@@ -2667,7 +2980,7 @@ function buildChapterHTML(idx, highlightVerse) {
     const hl = (highlightVerse != null && String(v) === String(highlightVerse)) ? (text.length > 130 ? " verse-highlight long" : " verse-highlight") : "";
     html += verseRowHTML(`${book} ${chapter}:${v}`, v, text, hl);
   });
-  html += `<div class="page-footer">${book} ${chapter} &middot; ${readerState.translation.toUpperCase()}</div>`;
+  html += `<div class="page-footer">${book} ${chapter} &middot; ${readerState.translation.toUpperCase()}</div>${chapterEndHTML(`${book} ${chapter}`)}`;
   return html;
 }
 function renderChapterInto(pageEl, idx, highlightVerse) {
@@ -3114,7 +3427,7 @@ function readItemsWithBrowser(items) {
   let i = 0;
   function speakNext() {
     if (!readerSpeaking) return;
-    if (i >= items.length) { stopReaderSpeech(); return; }
+    if (i >= items.length) { stopReaderSpeech(); heardItems(items); return; }
     const item = items[i];
     markReadingVerse(item.verseNum);
     const text = items.length === 1 ? `${item.text} ... ${item.ref}` : item.text;
@@ -3148,7 +3461,7 @@ function readerReadAloud(onlyVerse) {
   };
   playHope(clip.url, {
     start: clip.start, end: clip.end, onTime,
-    onEnd: () => { if (readerSpeaking) stopReaderSpeech(); },
+    onEnd: () => { if (readerSpeaking) { stopReaderSpeech(); heardItems(items); } },
     onFail: () => { if (readerSpeaking) readItemsWithBrowser(items); }
   });
 }
@@ -3162,7 +3475,8 @@ async function readyBible() {
   if (!rawBible[translation]) { showToast("Couldn't load the Bible. Check your connection and try again."); return false; }
   return true;
 }
-async function openBibleReader(key) {
+// `whole` opens the chapter from its start, with no verse picked out.
+async function openBibleReader(key, whole) {
   if (!key) return;
   if (typeof trackAppEvent === "function") {
     trackAppEvent("bible_reader_open", { verse_ref: key, translation });
@@ -3179,7 +3493,8 @@ async function openBibleReader(key) {
   readerState.translation = translation;
   readerState.chapters = chapters;
   readerState.currentIndex = idx;
-  readerState.highlightVerse = parsed.verse;
+  const focusVerse = whole ? null : parsed.verse;
+  readerState.highlightVerse = focusVerse;
   clearTimeout(readerCloseTimer);
   pageStageEl.style.transform = "";
   bibleReaderEl.classList.add("open");
@@ -3190,13 +3505,16 @@ async function openBibleReader(key) {
   setThemeColor();
   $("toast").classList.remove("show");
   loadMarks();
+  loadReading();
+  watch.key = null;
+  try { localStorage.setItem("readerOpened", "1"); } catch (e) {}
   closeTrays(); closePens();
   if (!(history.state && history.state.reader)) history.pushState({ reader: 1 }, "");
   if (turn) { cancelAnimationFrame(turnAnimFrame); turn = null; }
   hideTurnLayers();
   setPageRoles(pageFlipEl, pageBaseEl);
   readerState.isAnimating = false;
-  renderChapterInto(pageFlipEl, idx, parsed.verse);
+  renderChapterInto(pageFlipEl, idx, focusVerse);
   renderChapterInto(pageBaseEl, idx, null);
   updateReaderHeader();
   readerHintEl.style.opacity = "1";
