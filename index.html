@@ -830,17 +830,28 @@ body[data-page="dark"] .plan-ribbon .fold { fill: #612523; }
   bottom: calc(88px + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
-  padding: 10px 18px;
-  border-radius: 22px;
+  width: min(calc(100% - 32px), 340px);
+  box-sizing: border-box;
+  padding: 18px 16px 12px;
+  border-radius: 26px;
   background: var(--tray);
   color: #f5f3f0;
-  font: 14.5px/1.45 var(--ui);
+  font: 15.5px/1.35 var(--ui);
   text-align: center;
-  pointer-events: none;
-  transition: opacity 0.6s ease;
-  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, visibility 0.25s;
   z-index: 6;
+  box-shadow: 0 14px 34px rgba(0,0,0,0.28);
 }
+.reader-hint.on { opacity: 1; visibility: visible; }
+/* It steps aside for a turning page, the markers and a verse's options, then comes back. */
+.page-stage.turning .reader-hint, .page-stage.marking .reader-hint { opacity: 0; visibility: hidden; transition-duration: 0.12s; }
+#bibleReader:has(.tray.on) .reader-hint { opacity: 0; visibility: hidden; }
+.reader-hint ul { list-style: none; margin: 0 0 14px; padding: 0; }
+.reader-hint li + li { margin-top: 7px; }
+.reader-hint button { display: block; width: 100%; min-height: 48px; border: 0; border-radius: 99px; background: none; color: inherit; font: 500 15px var(--ui); cursor: pointer; }
+.reader-hint #tipsOk { background: #f5f3f0; color: #23262c; font: 600 16px var(--ui); }
 
 /* ---- What you can do with a verse ---- */
 .tray {
@@ -1234,7 +1245,11 @@ body.no-ring #homeRing { display: none; }
       <div class="reader-edge left" id="edgeLeft"></div>
       <div class="reader-edge right" id="edgeRight"></div>
       <button id="pageGrab" type="button" aria-label="Find a passage"></button>
-      <div class="reader-hint" id="readerHint">Swipe to turn the page<br>Tap Books to go anywhere in the Bible<br>Tap a verse to keep or share it<br>Hold and draw to highlight</div>
+      <div class="reader-hint" id="readerHint" role="group" aria-label="Tips">
+        <ul><li>Swipe to turn the page</li><li>Tap Books to go anywhere in the Bible</li><li>Tap a verse to keep or share it</li><li>Hold and draw to highlight</li></ul>
+        <button id="tipsOk" type="button">Got it</button>
+        <button id="tipsNever" type="button">Don’t show again</button>
+      </div>
       <div class="reader-bar">
         <button id="readerFindBtn" class="reader-icon-btn" type="button"><svg class="icon"><use href="#i-book"/></svg>Books</button>
         <button id="readerKeptBtn" class="reader-icon-btn" type="button"><svg class="icon"><use href="#i-heart"/></svg>Kept</button>
@@ -1375,7 +1390,7 @@ body.no-ring #homeRing { display: none; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.20.0"; // the same number as CACHE_VERSION in sw.js
+const APP_VERSION = "1.21.0"; // the same number as CACHE_VERSION in sw.js
 // Raise this when the app icon changes, together with "?app=" and "?v=" in manifest.json and "?v=" on
 // the icon links above. It is how an iPhone that still has the old icon is recognised.
 const ICON_VERSION = 2;
@@ -1974,11 +1989,11 @@ const skyEl = document.getElementById("sky");
    Saved in this browser only (localStorage "mySettings"). The screen itself is under SETTINGS. */
 const SETTINGS_KEY = "mySettings";
 const PACES = { slow: 0.85, normal: 1, fast: 1.2 };
-let settings = { page: "auto", pace: "normal", ring: true, at: 1200, remind: false, told: "" };
+let settings = { page: "auto", pace: "normal", ring: true, tips: true, at: 1200, remind: false, told: "" };
 function loadSettings() {
   try {
     const got = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
-    settings = { page: ["light", "dark"].includes(got.page) ? got.page : "auto", pace: PACES[got.pace] ? got.pace : "normal", ring: got.ring !== false,
+    settings = { page: ["light", "dark"].includes(got.page) ? got.page : "auto", pace: PACES[got.pace] ? got.pace : "normal", ring: got.ring !== false, tips: got.tips !== false,
       at: Number.isInteger(got.at) && got.at >= 0 && got.at < 1440 ? got.at : 1200, remind: got.remind === true, told: typeof got.told === "string" ? got.told : "" };
   } catch (e) { /* unreadable or blocked: the usual settings */ }
 }
@@ -2665,7 +2680,6 @@ function selectVerse(ref) {
   $("trayExplain").hidden = !explains[ref];
   $("verseTray").classList.add("on");
   pageStageEl.classList.add("bare");
-  readerHintEl.style.opacity = "0";
   clearOfTray(row, $("verseTray"));
 }
 // Keep the verse clear of the options below it.
@@ -2780,7 +2794,6 @@ function openPens() {
   if (typeof pen !== "number") setPen(0); else setPen(pen);
   pageStageEl.classList.add("marking", "bare");
   $("pens").classList.add("on");
-  readerHintEl.style.opacity = "0";
 }
 function closePens() {
   penOn = false; lastStroke = null;
@@ -3039,7 +3052,7 @@ function packMarks() {
        plan.book ? BOOKS.indexOf(plan.book) : -1, ...Object.entries(plan.places).flatMap(([b, [c, v]]) => [BOOKS.indexOf(b), c, v])],
     q: Object.keys(plan.places).filter(b => plan.since[b]).map(b => BOOKS.indexOf(b)), // books being read again
     o: Object.keys(circle).sort().slice(-31).map(k => [k, Math.round(circle[k][0]), circle[k][1] ? 1 : 0]), // circles
-    e: [sizeStep, settings.page, settings.pace, settings.ring ? 1 : 0, settings.at], // settings
+    e: [sizeStep, settings.page, settings.pace, settings.ring ? 1 : 0, settings.at, settings.tips ? 1 : 0], // settings
     s: [parseInt(localStorage.getItem("streak"), 10) || 1, localStorage.getItem("lastVisit") || ""],
     c: BOOKS.map((b, i) => [i, Object.keys(reading).map(splitChapter).filter(c => c.book === b).map(c => c.chapter)]).filter(e => e[1].length)
   };
@@ -4055,11 +4068,12 @@ async function turnOffReminder() {
 
 function setPace() { hopeAudio.defaultPlaybackRate = hopeAudio.playbackRate = PACES[settings.pace]; }
 // Settings from another phone, where this one still has the usual ones. The reminder itself is turned on by hand.
-function takeSettings([size, page, pace, ring, at]) {
+function takeSettings([size, page, pace, ring, at, tips]) {
   if (sizeStep === 1 && Number.isInteger(size) && SIZES[size]) setSize(size);
   if (settings.page === "auto" && ["light", "dark"].includes(page)) settings.page = page;
   if (settings.pace === "normal" && typeof pace === "string" && Object.hasOwn(PACES, pace)) settings.pace = pace;
   if (ring === 0) settings.ring = false;
+  if (tips === 0) settings.tips = false;
   if (settings.at === 1200 && Number.isInteger(at) && at >= 0 && at < 1440) settings.at = at;
   saveSettings(); useSettings();
 }
@@ -4088,7 +4102,7 @@ function renderSettings() {
   $("settingsBody").innerHTML = `<h3 class="set-name">Reminder</h3><div class="set-group">${toggle("remind", "Evening reminder", "Only if today’s circle is still open", on || remindBusy, remindBusy || away || cant || denied)}${on ? `<div class="set-row"><label for="remindAt">Time</label><input type="time" id="remindAt" data-set="at" value="${time}" required></div>` : ""}${how}</div>` +
     `<h3 class="set-name">Reading and listening</h3><div class="set-group">${seg("mins", "Minutes a day", PLAN_MINS.map(m => [m, m]), plan.mins)}` +
     `<div class="set-row"><span>Text size</span><div class="set-size"><button type="button" data-set="size:-1" aria-label="Smaller text"${sizeStep === 0 ? " disabled" : ""}>A</button><span aria-live="polite">${Math.round(SIZES[sizeStep] * 100)}%</span><button type="button" data-set="size:1" aria-label="Larger text"${sizeStep === SIZES.length - 1 ? " disabled" : ""}>A</button></div></div>` +
-    seg("page", "Page color", [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]], settings.page) + seg("pace", "Hope’s pace", [["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"]], settings.pace) + `</div>` +
+    seg("page", "Page color", [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]], settings.page) + seg("pace", "Hope’s pace", [["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"]], settings.pace) + toggle("tips", "Tips in the Bible", "", settings.tips) + `</div>` +
     `<h3 class="set-name">Home screen</h3><div class="set-group">${toggle("ring", "Gold circle", "", settings.ring)}</div>` +
     `<h3 class="set-name">What’s kept on this phone</h3><div class="set-group">${go("out", "Copy to another phone")}${go("in", "Add from a link")}<button type="button" class="set-row warn" data-set="erase">Erase everything</button></div><p class="set-foot">Tap N Pray ${APP_VERSION}</p>`;
   if (at) { const el = $("settingsBody").querySelector(`[data-set="${at}"]:not([disabled])`); if (el) el.focus({ preventScroll: true }); }
@@ -4130,7 +4144,7 @@ function initSettings() {
     if (key === "erase") { askErase(); return; }
     if (key === "mins") await setGoal(Number(v));
     else if (key === "size") setSize(sizeStep + Number(v));
-    else { settings[key] = key === "ring" ? !settings.ring : v; saveSettings(); useSettings(); paintPlanLine(); }
+    else { settings[key] = key === "ring" || key === "tips" ? !settings[key] : v; if (key === "tips") tipsSeen = false; saveSettings(); useSettings(); paintPlanLine(); }
     renderSettings();
   });
   window.addEventListener("storage", e => { if (e.key === SETTINGS_KEY) { loadSettings(); useSettings(); paintPlanLine(); } });
@@ -4393,7 +4407,7 @@ function initMyBible() {
   const moved = () => performance.now() - strokeEndedAt < 400 || performance.now() - dragState.endedAt < 400;
   // Taps on the page: notes, ribbon, verses, or blank paper (shows or hides the buttons).
   pageStageEl.addEventListener("click", e => {
-    if (moved() || readerState.isAnimating || e.target.closest(".reader-bar, #pageGrab, .reader-edge")) return;
+    if (moved() || readerState.isAnimating || e.target.closest(".reader-bar, #pageGrab, .reader-edge, .reader-hint")) return;
     if (e.target.closest(".ribbon.mine")) { toggleRibbon(); return; }
     const partBtn = e.target.closest(".part-end button");
     if (partBtn) { closeTrays(); partAction({ name: partBtn.dataset.part, card: partBtn.closest(".part-end") }); return; }
@@ -4424,6 +4438,8 @@ function initMyBible() {
     lastTop = t;
   }, true);
 
+  $("tipsOk").addEventListener("click", () => closeTips());
+  $("tipsNever").addEventListener("click", () => closeTips(true));
   $("readerFindBtn").addEventListener("click", () => showFind());
   $("readerKeptBtn").addEventListener("click", showKept);
   $("keptBtn").addEventListener("click", () => { setMenuOpen(false); showKept(); });
@@ -4739,7 +4755,6 @@ function beginTurn(dir, grabY) {
   };
   readerState.isAnimating = true;
   pageStageEl.classList.add("turning");
-  readerHintEl.style.opacity = "0";
   renderTurn(turn.P);
   return true;
 }
@@ -5096,10 +5111,17 @@ async function openBibleReader(key, whole) {
   renderChapterInto(pageFlipEl, idx, focusVerse);
   renderChapterInto(pageBaseEl, idx, null);
   updateReaderHeader();
-  readerHintEl.style.opacity = "1";
+  readerHintEl.classList.toggle("on", settings.tips && !tipsSeen);
   readerCloseBtn.focus({ preventScroll: true });
   scrollHighlightIntoView();
-  setTimeout(() => { readerHintEl.style.opacity = "0"; }, 6000);
+}
+// The tips stay until they are closed: until the app is next opened, or for good.
+let tipsSeen = false;
+function closeTips(forGood) {
+  tipsSeen = true;
+  if (forGood) { loadSettings(); settings.tips = false; saveSettings(); }
+  readerHintEl.classList.remove("on");
+  readerCloseBtn.focus({ preventScroll: true });
 }
 let readerReturnFocus = null;
 let readerCloseTimer = null;
