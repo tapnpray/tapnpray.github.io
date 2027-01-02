@@ -1268,7 +1268,7 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.11.1"; // the same number as CACHE_VERSION in sw.js
+const APP_VERSION = "1.11.2"; // the same number as CACHE_VERSION in sw.js
 // Raise this when the app icon changes, together with "?app=" and "?v=" in manifest.json and "?v=" on
 // the icon links above. It is how an iPhone that still has the old icon is recognised.
 const ICON_VERSION = 2;
@@ -2184,6 +2184,7 @@ const HELP_CONTENT_HTML = `
       <li><b>Read or listen:</b> a chapter fills in when you read down to its end, or listen to it right through. You can also tap <b>I've read this chapter</b> at the foot of the page.</li>
       <li><b>Any order:</b> there's no schedule, so you can't fall behind. The line under today's verse suggests a chapter whenever you'd like a little more.</li>
       <li><b>See it:</b> choose <b>Bible plan</b> in the menu, then <b>My Bible</b>. Each book on the shelf fills with gold as you go.</li>
+      <li><b>It all counts:</b> a chapter you read or hear anywhere also moves your place in <b>A little each day</b> and <b>The path to the cross</b>, and what you read there turns gold here.</li>
       <li><b>Changed your mind?</b> Tap <b>Not read yet</b> at the end of a chapter.</li>
     </ul></div>
   </details>
@@ -2777,6 +2778,7 @@ function packMarks() {
     r: marks.ribbon,
     p: [plan.path ? -plan.mins : plan.mins, // below zero: walking the path
        plan.book ? BOOKS.indexOf(plan.book) : -1, ...Object.entries(plan.places).flatMap(([b, [c, v]]) => [BOOKS.indexOf(b), c, v])],
+    q: Object.keys(plan.places).filter(b => plan.since[b]).map(b => BOOKS.indexOf(b)), // books being read again
     s: [parseInt(localStorage.getItem("streak"), 10) || 1, localStorage.getItem("lastVisit") || ""],
     c: BOOKS.map((b, i) => [i, Object.keys(reading).map(splitChapter).filter(c => c.book === b).map(c => c.chapter)]).filter(e => e[1].length)
   };
@@ -2815,7 +2817,7 @@ function unpackMarks(packed) {
     if (p) {
       const places = {};
       for (let i = 2; i + 2 < p.length; i += 3) if (verseText(`${BOOKS[p[i]]} ${p[i + 1]}:${p[i + 2]}`)) places[BOOKS[p[i]]] = [p[i + 1], p[i + 2]];
-      if (Object.keys(places).length) out.plan = { path: p[0] < 0, mins: PLAN_MINS.includes(Math.abs(p[0])) ? Math.abs(p[0]) : 3, book: places[BOOKS[p[1]]] ? BOOKS[p[1]] : null, places };
+      if (Object.keys(places).length) out.plan = { path: p[0] < 0, mins: PLAN_MINS.includes(Math.abs(p[0])) ? Math.abs(p[0]) : 3, book: places[BOOKS[p[1]]] ? BOOKS[p[1]] : null, places, again: Array.isArray(data.q) ? data.q.map(i => BOOKS[i]).filter(b => places[b]) : [] };
     }
     if (typeof data.r === "string" && verseText(data.r + ":1")) out.ribbon = data.r;
     return out;
@@ -2859,10 +2861,15 @@ async function offerMarks(packed) {
     got.read.forEach(k => { if (!reading[k]) reading[k] = 1; }); // the link doesn't say when
     if (places) {
       loadPlan();
-      plan.places = { ...got.plan.places, ...plan.places }; // a place already kept here wins
-      if (!plan.book && got.plan.book) { plan.book = got.plan.book; plan.mins = got.plan.mins; plan.path = !!(got.plan.path && PATHS[plan.book]); findPart(); }
-      savePlan();
+      // Where both phones have a place in a book, the one further on wins.
+      Object.entries(got.plan.places).forEach(([b, at]) => {
+        if (plan.places[b] && !before(plan.places[b], at)) return;
+        if (!plan.places[b]) plan.since[b] = got.plan.again.includes(b) ? nowSec() : 0;
+        plan.places[b] = at;
+      });
+      if (!plan.book && got.plan.book) { plan.book = got.plan.book; plan.mins = got.plan.mins; plan.path = !!(got.plan.path && PATHS[plan.book]); }
     }
+    if (Object.keys(plan.places).length && (places || (await readyPlan()))) { settlePlans(); if (plan.book) { findPart(); movePlanRibbon(); } savePlan(); }
     if (got.streak) { try { localStorage.setItem("streak", got.streak); } catch (e) {} $("streakNumber").innerText = got.streak; }
     if (saveMarks() && saveReading()) showToast(`Added ${movingText(n, chapters, places) || "your streak"}`);
     repaintPage();
@@ -2939,9 +2946,10 @@ function chapterAfter(key) {
 // how: "read", "heard" or "marked" (the button at the foot of the page)
 function fillChapter(key, how) {
   loadReading(); // another tab may have added some
-  if (reading[key] || !isChapter(key)) return;
+  if (!isChapter(key) || (reading[key] && !readingAgain(key))) return;
   reading[key] = nowSec();
   saveReading();
+  plansCatchUp(key);
   paintReading(key);
   if (typeof trackAppEvent === "function") trackAppEvent("chapter_read", { how });
   const card = shownEndCard(key);
@@ -2952,6 +2960,7 @@ function emptyChapter(key) {
   loadReading();
   delete reading[key];
   saveReading();
+  plansStepBack(key);
   watch.key = null; // start over, so it doesn't fill straight back in
   paintReading();
 }
@@ -2981,7 +2990,7 @@ function chapterEndHTML(key, fresh) {
 }
 function endCardAction(btn) {
   const key = btn.closest(".ch-end").dataset.chapter, act = btn.dataset.act;
-  if (act === "fill") { fillChapter(key, "marked"); partChapterRead(key); }
+  if (act === "fill") { partChapterRead(key); fillChapter(key, "marked"); }
   else if (act === "empty") emptyChapter(key);
   else if (act === "shelf") showShelf();
   else if (act === "next") tapFlip(1);
@@ -3010,7 +3019,7 @@ function initReadingWatch() {
     if (!watchPage()) return;
     watch.secs++;
     watchPart();
-    if (!reading[watch.key] && watch.total && watch.seen.size >= watch.total && watch.secs >= watch.need) fillChapter(watch.key, "read");
+    if ((!reading[watch.key] || readingAgain(watch.key)) && watch.total && watch.seen.size >= watch.total && watch.secs >= watch.need) fillChapter(watch.key, "read");
   }, 1000);
 }
 // Called when read-aloud gets to its own end (not when it is stopped). One verse on its own doesn't count.
@@ -3157,14 +3166,14 @@ const PATHS = {
 };
 const PLAN_KEY = "myPlan";
 const PLAN_MINS = [3, 5, 10];
-let plan = { book: null, mins: 3, places: {}, part: null, done: 0, count: 0, ribbon: null, path: false }; // path: walking it with Hope
+let plan = { book: null, mins: 3, places: {}, since: {}, part: null, done: 0, count: 0, ribbon: null, path: false }; // path: walking it with Hope
 let partSession = null; // while a part is open: { ends: [parts finished since it was opened] }
 function loadPlan() {
   try {
-    const p = JSON.parse(localStorage.getItem(PLAN_KEY) || "{}"), places = {};
-    Object.entries(p.places || {}).forEach(([b, at]) => { if (Array.isArray(at) && isChapter(`${b} ${at[0]}`) && at[1] >= 1) places[b] = [Number(at[0]), Number(at[1])]; });
+    const p = JSON.parse(localStorage.getItem(PLAN_KEY) || "{}"), places = {}, since = {};
+    Object.entries(p.places || {}).forEach(([b, at]) => { if (Array.isArray(at) && isChapter(`${b} ${at[0]}`) && at[1] >= 1) places[b] = [Number(at[0]), Number(at[1])]; since[b] = Number((p.since || {})[b]) || 0; });
     const ok = places[p.book] && p.part && Array.isArray(p.part.to) && p.part.n > 0;
-    plan = { book: ok ? p.book : null, mins: PLAN_MINS.includes(p.mins) ? p.mins : 3, places, part: ok ? p.part : null, done: Number(p.done) || 0, count: Number(p.count) || 0, ribbon: p.ribbon || null, path: !!(ok && p.path && PATHS[p.book]) };
+    plan = { book: ok ? p.book : null, mins: PLAN_MINS.includes(p.mins) ? p.mins : 3, places, since, part: ok ? p.part : null, done: Number(p.done) || 0, count: Number(p.count) || 0, ribbon: p.ribbon || null, path: !!(ok && p.path && PATHS[p.book]) };
   } catch (e) { /* unreadable or blocked: keep what is in memory */ }
 }
 function savePlan() {
@@ -3181,7 +3190,61 @@ let breaks = null;
 async function readyPlan() {
   if (!(await readyBible())) return false;
   if (!breaks) breaks = await fetch("/BIBLE/KJV/breaks.json").then(r => (r.ok ? r.json() : null)).catch(() => null);
+  loadReading();
+  if (settlePlans()) savePlan();
   return true; // without the list, parts still end at chapters and sentences
+}
+
+/* ---- Keeping in step ----
+   A chapter read or heard anywhere counts for every plan, so a place never waits on a chapter that is
+   already gold. plan.since says when this time through a book began: 0 counts all its gold chapters,
+   and a later time leaves out the older ones, so a book can be read again. */
+const planCounts = (book, c) => (reading[`${book} ${c}`] || 0) > (plan.since[book] || 0);
+const readingAgain = key => { const { book, chapter } = splitChapter(key), at = plan.places[book]; return !!at && at[0] === chapter && !planCounts(book, chapter); };
+// The next verse to read from [c, v] on, or null when nothing in the book is left.
+function nextPlace(book, [c, v]) {
+  while (c <= chapterCount(book) && planCounts(book, c)) { c++; v = 1; }
+  return c > chapterCount(book) ? null : [c, v];
+}
+function beginBook(book) {
+  if (plan.places[book]) return;
+  plan.since[book] = readInBook(book) === chapterCount(book) ? nowSec() : 0; // all gold already: read it again from the start
+  plan.places[book] = nextPlace(book, [1, 1]) || [1, 1];
+}
+function leaveBook(book) {
+  delete plan.places[book]; delete plan.since[book];
+  if (plan.book === book) { movePlanRibbon(); plan.book = plan.part = null; plan.path = false; }
+}
+// Moves every place past what has been read. True if any moved.
+function settlePlans() {
+  let moved = false;
+  Object.keys(plan.places).forEach(b => {
+    const at = plan.places[b], to = nextPlace(b, at);
+    if (to && same(at, to)) return;
+    moved = true;
+    if (to) plan.places[b] = to; else leaveBook(b);
+  });
+  if (moved && plan.book) { findPart(); movePlanRibbon(); }
+  return moved;
+}
+let caughtUp = null; // the last move made this way, in case the chapter is marked "Not read yet"
+function plansCatchUp(key) {
+  const was = JSON.stringify(plan), book = plan.book, to = plan.part && plan.part.to;
+  if (!settlePlans()) return;
+  const at = plan.places[book];
+  if (book && (!at || before(to, at))) { plan.count = isToday(plan.done) ? plan.count + 1 : 1; plan.done = nowSec(); } // that was today's reading too
+  savePlan();
+  caughtUp = { key, was, now: JSON.stringify(plan) };
+  if (!breaks && plan.book) readyPlan().then(ok => { if (ok && plan.book) { const same = caughtUp && caughtUp.now === JSON.stringify(plan); findPart(); savePlan(); if (same) caughtUp.now = JSON.stringify(plan); paintPlanLine(); } });
+}
+function plansStepBack(key) {
+  if (!caughtUp || caughtUp.key !== key || caughtUp.now !== JSON.stringify(plan)) return;
+  const ribbon = plan.ribbon;
+  plan = JSON.parse(caughtUp.was);
+  plan.ribbon = ribbon;
+  if (plan.book) movePlanRibbon();
+  savePlan();
+  caughtUp = null;
 }
 
 /* ---- Dividing a book ---- */
@@ -3233,7 +3296,13 @@ function findPart() {
   if (i < 0) i = parts.length - 1;
   let words = wordsBetween(plan.book, at, parts[i].to);
   if (words < plan.mins * 90 && !same(at, parts[i].from) && parts[i + 1]) { i++; words += parts[i].words; } // only a scrap left: read on
-  plan.part = { to: parts[i].to, n: i + 1, of: parts.length, min: Math.max(1, Math.round(words / 180)) };
+  let to = parts[i].to;
+  for (let c = at[0] + 1; c <= to[0]; c++) if (planCounts(plan.book, c)) { // stop short of a chapter that has been read
+    to = [c - 1, Object.keys(rawBible[translation][plan.book][c - 1]).length];
+    words = wordsBetween(plan.book, at, to);
+    break;
+  }
+  plan.part = { to, n: i + 1, of: parts.length, min: Math.max(1, Math.round(words / 180)) };
 }
 // "Mark 4:21–41", or "Mark 4" for whole chapters
 function partName() {
@@ -3257,8 +3326,8 @@ function movePlanRibbon() {
 // Everything up to and including [c, v] has been read.
 function readTo(c, v, how) {
   const book = plan.book, lastVerse = Object.keys(rawBible[translation][book][c]).length, endsPart = same([c, v], plan.part.to);
-  const endsBook = c === chapterCount(book) && v === lastVerse;
-  const done = { book, to: [c, v], n: plan.part.n, of: plan.part.of };
+  const next = nextPlace(book, v === lastVerse ? [c + 1, 1] : [c, v + 1]);
+  const done = { book, to: [c, v], n: plan.part.n, of: plan.part.of, over: !next };
   if (endsPart) {
     plan.count = isToday(plan.done) ? plan.count + 1 : 1;
     plan.done = nowSec();
@@ -3266,10 +3335,10 @@ function readTo(c, v, how) {
     if (partSession) partSession.ends.push(done);
     if (typeof trackAppEvent === "function") trackAppEvent("plan_part_done", { how, mins: plan.mins });
   }
-  if (endsBook) { delete plan.places[book]; movePlanRibbon(); plan.book = plan.part = null; plan.path = false; }
+  if (!next) leaveBook(book);
   else {
-    plan.places[book] = v === lastVerse ? [c + 1, 1] : [c, v + 1];
-    if (endsPart) findPart();
+    plan.places[book] = next;
+    if (endsPart || before(plan.part.to, next)) findPart();
     movePlanRibbon();
   }
   partWatch.at = "";
@@ -3331,7 +3400,7 @@ function decorateParts(pageEl, idx) {
   });
 }
 function partEndHTML(e) {
-  const count = e.open ? (isToday(plan.done) ? plan.count + 1 : 1) : e.count, over = e.n === e.of;
+  const count = e.open ? (isToday(plan.done) ? plan.count + 1 : 1) : e.count, over = e.open ? !nextPlace(e.book, e.to[1] === Object.keys(rawBible[translation][e.book][e.to[0]]).length ? [e.to[0] + 1, 1] : [e.to[0], e.to[1] + 1]) : e.over;
   const title = over ? `You’ve finished ${bookLabel(e.book)}` : count > 1 ? `That’s ${count} readings today` : "That’s today’s reading";
   const say = over ? "Every chapter is gold on your shelf. Well done." : `${e.n} of ${e.of} in ${bookLabel(e.book)}. Your ribbon will hold the place.`;
   const nextMin = e.open ? null : plan.part && plan.part.min;
@@ -3382,10 +3451,13 @@ async function choosePlanBook(book, path) {
   if (!(await readyPlan())) return;
   plan.book = book;
   plan.path = !!path;
-  if (!plan.places[book]) plan.places[book] = [1, 1];
+  const fresh = !plan.places[book];
+  beginBook(book);
+  const first = plan.places[book][0];
   findPart(); movePlanRibbon(); savePlan(); paintReading();
   if (typeof trackAppEvent === "function") trackAppEvent("plan_chosen", { book, mins: plan.mins, path: plan.path });
-  if (path) showPath(); else showPlan();
+  if (path) await showPath(); else await showPlan();
+  if (fresh && first > 1) showToast(`Starting at chapter ${first}, the first you haven’t read`);
 }
 async function showPlan(choose) {
   if (plan.book && !(await readyPlan())) return;
@@ -3437,6 +3509,7 @@ function initPlan() {
       $("planBody").querySelector(`[data-mins="${d.mins}"]`).focus({ preventScroll: true });
     } else if (d.place) {
       const top = $("planBody").scrollTop;
+      if (planCounts(plan.book, d.place)) plan.since[plan.book] = nowSec(); // going back to read it again
       plan.places[plan.book] = [Number(d.place), 1]; findPart(); movePlanRibbon(); savePlan(); paintReading(); renderPlan();
       $("planBody").scrollTop = top;
       $("planBody").querySelector(".plan-ch.now").focus({ preventScroll: true });
@@ -3569,7 +3642,7 @@ function renderPathChange() {
   $("pathBook").onclick = () => { plan.path = false; savePlan(); paintReading(); showPlan(); };
   $("moveBody").querySelector(".path-pick").onclick = e => {
     const d = (e.target.closest("button") || { dataset: {} }).dataset;
-    if (d.mins) plan.mins = Number(d.mins); else if (d.book) { plan.book = d.book; if (!plan.places[d.book]) plan.places[d.book] = [1, 1]; } else return;
+    if (d.mins) plan.mins = Number(d.mins); else if (d.book) { plan.book = d.book; beginBook(d.book); } else return;
     findPart(); movePlanRibbon(); savePlan(); paintReading(); renderPathChange();
   };
 }
