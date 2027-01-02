@@ -253,7 +253,9 @@
     transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s ease, visibility 0.25s;
   }
   #expandableMenu.open { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
-  body.menu-open .center { transform: translateY(-9vh); }
+  body.menu-open .center { transform: translateY(calc(-1 * var(--lift, 9vh))); }
+  body { --safe-top: env(safe-area-inset-top, 0px); }
+  body.verse-high #topLogo { opacity: 0; }
   body.menu-open #date, body.menu-open #title { visibility: hidden; }
   .mode-buttons { display: flex; padding: 4px; margin-bottom: 8px; border-radius: 99px; background: rgba(255,255,255,0.08); }
   .mode-buttons button {
@@ -262,15 +264,18 @@
   }
   .mode-buttons button.active { background: rgba(255,255,255,0.16); opacity: 1; }
   .menu-row {
-    width: 100%; height: 50px; padding: 0 2px;
+    width: 100%; height: 60px; padding: 0 2px;
     display: flex; align-items: center; gap: 16px;
     border: 0; border-bottom: 1px solid rgba(255,255,255,0.09);
     background: none; text-align: left; cursor: pointer;
   }
   .menu-row .state { margin-left: auto; opacity: 0.6; font-size: 15px; }
+  .menu-row:nth-last-child(2) { border-bottom: 0; }
+  #menuRing, #menuRing svg { display: block; width: 22px; height: 22px; flex: none; }
+  #menuRing circle { fill: none; stroke: #f2c260; stroke-width: 2.6; stroke-opacity: 0.32; }
+  #menuRing .arc { stroke-opacity: 1; stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; }
   .menu-foot { display: flex; justify-content: space-between; padding-top: 8px; }
   .menu-foot button { min-height: 44px; padding: 0 2px; border: 0; background: none; font-size: 15px; opacity: 0.75; cursor: pointer; }
-  .menu-legal { padding-top: 6px; text-align: center; font-size: 12px; opacity: 0.6; }
   #donateIcon.pulse { animation: breathe 1.2s ease-in-out infinite; }
 
   /* ---- Popups ---- */
@@ -645,6 +650,8 @@ body[data-page="dark"] { --gold: #8d6c22; --gold-ink: #f3ead6; --bar: rgba(160,1
 .plan-way .icon { width: 28px; height: 28px; }
 .plan-way b { display: block; font: 400 23px/1.25 var(--book); }
 .plan-way span { display: block; margin-top: 4px; font: 400 15px/1.45 var(--ui); opacity: 0.8; }
+.plans-streak { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 10px; border: 0; background: none; font: 500 15px var(--ui); opacity: 0.8; cursor: pointer; }
+.plans-streak .icon { width: 20px; height: 20px; }
 .plan-way.on { box-shadow: inset 0 0 0 2px var(--gold); }
 .plan-way .gold-bar { display: block; margin-top: 11px; opacity: 1; }
 /* ---- The path: a Gospel read by Hope, one step at a time, up to the cross ---- */
@@ -1087,6 +1094,8 @@ body.no-ring #homeRing { display: none; }
   display: inline-block; margin-top: 14px; padding: 13px 26px; border-radius: 999px;
   background: #fff; color: #1d1c34; font-weight: 600; text-decoration: none;
 }
+.htp-about { min-height: 44px; padding: 0 12px; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.htp-footer p { margin: 10px 0 0; font-size: 13px; opacity: 0.75; }
 .htp-footer { margin-top: 26px; text-align: center; font-size: 15px; }
 
 .about-header { text-align: center; }
@@ -1164,20 +1173,14 @@ body.no-ring #homeRing { display: none; }
       <button id="randomBtn" type="button" aria-pressed="false">Random</button>
     </div>
     <button id="openReaderBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-book"/></svg>Open the Bible</button>
+    <button id="shelfBtn" class="menu-row" type="button"><span id="menuRing" aria-hidden="true"></span>Bible plan<span class="state" id="circleState"></span></button>
     <button id="keptBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-heart"/></svg>Verses I have kept</button>
-    <button id="circleBtn" class="menu-row" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Today’s circle<span class="state" id="circleState"></span></button>
-    <button id="shelfBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-shelf"/></svg>Bible plan<span class="state" id="shelfState"></span></button>
-    <button id="menuListenBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-listen"/></svg>Hear it read by Hope</button>
-    <button id="menuSoundBtn" class="menu-row" type="button" aria-pressed="false"><svg class="icon"><use href="#i-leaf"/></svg>Calm sound<span class="state" id="soundState">Off</span></button>
-    <button id="streak" class="menu-row" type="button"><svg class="icon"><use href="#i-flame"/></svg><span><span id="streakNumber">1</span> day streak</span></button>
     <button id="shareBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-share"/></svg>Share this verse</button>
     <div class="menu-foot">
       <button id="settingsBtn" type="button">Settings</button>
       <button id="helpIcon" type="button">Help</button>
-      <button id="aboutBtn" type="button">About</button>
       <button id="donateIcon" type="button">Donate</button>
     </div>
-    <div class="menu-legal">© Tap N Pray. Free to use, not for resale.</div>
   </div>
 
   <button id="planLine" type="button"></button>
@@ -1372,7 +1375,7 @@ body.no-ring #homeRing { display: none; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.13.0"; // the same number as CACHE_VERSION in sw.js
+const APP_VERSION = "1.13.1"; // the same number as CACHE_VERSION in sw.js
 // Raise this when the app icon changes, together with "?app=" and "?v=" in manifest.json and "?v=" on
 // the icon links above. It is how an iPhone that still has the old icon is recognised.
 const ICON_VERSION = 2;
@@ -1396,7 +1399,6 @@ const dailyBtn = document.getElementById("dailyBtn");
 const randomBtn = document.getElementById("randomBtn");
 const shareBtn = document.getElementById("shareBtn");
 const ambientToggle = document.getElementById("ambientToggle");
-const streakEl = document.getElementById("streak");
 const streakModal = document.getElementById("streakModal");
 const streakCount = document.getElementById("streakCount");
 const streakMsg = document.getElementById("streakMsg");
@@ -1405,7 +1407,6 @@ const helpIcon = document.getElementById("helpIcon");
 const donateIcon = document.getElementById("donateIcon");
 const helpModal = document.getElementById("helpModal");
 const helpContent = document.getElementById("helpContent");
-const aboutBtn = document.getElementById("aboutBtn");
 const aboutModal = document.getElementById("aboutModal");
 const aboutContent = document.getElementById("aboutContent");
 const fabWrapper = document.getElementById("fabWrapper");
@@ -1654,12 +1655,8 @@ async function initApp() {
   document.getElementById("streakCloseBtn").addEventListener("click", closeStreak);
   shareBtn.addEventListener("click", () => { setMenuOpen(false); openShare(currentKey); });
   ambientToggle.addEventListener("click", toggleAmbient);
-  document.getElementById("menuSoundBtn").addEventListener("click", toggleAmbient);
-  document.getElementById("menuListenBtn").addEventListener("click", () => { setMenuOpen(false); if (!homeSpeaking) homeReadAloud(); });
-  streakEl.addEventListener("click", openStreak);
   helpIcon.addEventListener("click", openHelp);
 document.getElementById("helpCloseBtn").addEventListener("click", closeHelp);
-  aboutBtn.addEventListener("click", openAbout);
 document.getElementById("aboutCloseBtn").addEventListener("click", closeAbout);
  
   [helpModal, streakModal, aboutModal].forEach(modal => {
@@ -1708,7 +1705,18 @@ document.getElementById("aboutCloseBtn").addEventListener("click", closeAbout);
   setAutoRefreshAtMidnight();
 }
 
+// The menu covers the lower half, so the verse moves up just enough to stay in view above it.
+function liftVerse() {
+  const r = verseEl.getBoundingClientRect(), foot = document.getElementById("ref").getBoundingClientRect().bottom;
+  const safe = parseFloat(getComputedStyle(document.body).getPropertyValue("--safe-top")) || 0; // the notch
+  const room = window.innerHeight - parseFloat(getComputedStyle(expandableMenuEl).bottom) - expandableMenuEl.offsetHeight - 16;
+  const lift = Math.max(0, Math.min(r.top - 14 - safe, foot - room));
+  document.body.style.setProperty("--lift", `${lift.toFixed(0)}px`);
+  document.body.classList.toggle("verse-high", r.top - lift < document.getElementById("topLogo").getBoundingClientRect().bottom + 8);
+}
 function setMenuOpen(open) {
+  if (open && !document.body.classList.contains("menu-open")) liftVerse();
+  if (!open) document.body.classList.remove("verse-high");
   menuFabEl.classList.toggle("open", open);
   expandableMenuEl.classList.toggle("open", open);
   document.body.classList.toggle("menu-open", open);
@@ -2169,9 +2177,6 @@ function updateStreak(showHints = true) {
   localStorage.setItem("streak", streak);
   localStorage.setItem("lastVisit", today);
 
-  if (document.getElementById("streakNumber")) {
-    document.getElementById("streakNumber").innerText = streak;
-  }
 
   const sCount = document.getElementById("streakCount");
   const sMsg = document.getElementById("streakMsg");
@@ -2325,7 +2330,7 @@ const HELP_CONTENT_HTML = `
     <summary>What is the gold circle?</summary>
     <div class="htp-acc-body"><ul>
       <li>It fills with the minutes you <b>read or listen</b> each day. Finishing that day's reading closes it too.</li>
-      <li>Choose <b>Today's circle</b> in the menu to see your week, or to pick 3, 5 or 10 minutes a day.</li>
+      <li>Choose <b>Bible plan</b> in the menu, then <b>Today's circle</b>, to see your week, or to pick 3, 5 or 10 minutes a day.</li>
       <li>Every day brings a new circle. If you miss one, nothing is taken away.</li>
     </ul></div>
   </details>
@@ -2402,7 +2407,9 @@ const HELP_CONTENT_HTML = `
   </div>
 
   <div class="htp-footer">
+    <button type="button" id="aboutBtn" class="htp-about">About Tap N Pray</button><br>
     <a href="https://github.com/tapnpray/tapnpray.github.io/blob/main/CHANGELOG.md" target="_blank" rel="noopener">See what's new in each version</a>
+    <p>© Tap N Pray. Free to use, not for resale.</p>
   </div>
 `;
 
@@ -2416,6 +2423,7 @@ function openHelp() {
   const phone = /iPhone|iPad|iPod/.test(ua) ? "ios" : /Android/.test(ua) ? "android" : "";
   helpContent.querySelectorAll("[data-platform]").forEach(el => { el.open = !phone || el.dataset.platform === phone; });
   helpModal.querySelector(".help-card").scrollTop = 0;
+  document.getElementById("aboutBtn").onclick = () => { closeHelp(); openAbout(); };
   openModal(helpModal);
 }
 function closeHelp() { closeModal(helpModal); }
@@ -3018,7 +3026,7 @@ async function offerMarks(packed) {
     Object.entries(got.circle).forEach(([k, d]) => { const mine = circle[k] || [0, 0]; circle[k] = [Math.max(mine[0], d[0]), Math.max(mine[1], d[1])]; });
     saveCircle();
     if (got.settings) takeSettings(got.settings);
-    if (got.streak) { try { localStorage.setItem("streak", got.streak); } catch (e) {} $("streakNumber").innerText = got.streak; }
+    if (got.streak) { try { localStorage.setItem("streak", got.streak); } catch (e) {} }
     if (saveMarks() && saveReading()) showToast(`Added ${movingText(n, chapters, places) || "your streak"}`);
     repaintPage();
     paintReading();
@@ -3115,7 +3123,7 @@ function emptyChapter(key) {
 }
 function paintReading(justFilled) {
   paintPlanLine();
-  $("shelfState").textContent = Object.keys(reading).length ? chaptersText(Object.keys(reading).length) : "";
+  paintMenuPlan();
   if (bibleReaderEl.classList.contains("up")) document.querySelectorAll(".paper-page .ch-end").forEach(el => { el.outerHTML = chapterEndHTML(el.dataset.chapter, el.dataset.chapter === justFilled); });
   decorateParts();
   const bar = justFilled && shownEndCard(justFilled) && shownEndCard(justFilled).querySelector(".gold-bar i");
@@ -3228,10 +3236,12 @@ function renderPlans() {
     `<button type="button" class="plan-way" data-way="circle"><svg class="mini-ring" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12"/>${ringArc(15, 12, circlePart(dayKey()))}</svg><div><b>Today’s circle</b><span>${circleClosed() ? "Closed. See your week." : `${circleLeft()} min to go. Reading and listening both count.`}</span></div></button>` +
     way("read", "book", "A little each day", reads ? `You’re in ${bookLabel(plan.book)}, reading ${plan.part.n} of ${plan.part.of}. Tap to carry on.` : "Pick any book and read 3, 5 or 10 minutes at a time.", reads) +
     way("walk", "listen", "The path to the cross", walks ? `You’re in ${plan.book}, step ${plan.part.n} of ${plan.part.of}. Tap to carry on.` : "Listen to a Gospel with Hope, one short step at a time.", walks) +
-    way("shelf", "shelf", "My Bible", count ? `${chaptersText(count)} gold so far. Read any chapter you like.` : "Read any chapter you like, and watch your shelf turn gold.");
+    way("shelf", "shelf", "My Bible", count ? `${chaptersText(count)} gold so far. Read any chapter you like.` : "Read any chapter you like, and watch your shelf turn gold.") +
+    `<button type="button" class="plans-streak" data-way="streak"><svg class="icon" aria-hidden="true"><use href="#i-flame"/></svg>${parseInt(localStorage.getItem("streak"), 10) || 1} day streak</button>`;
 }
 async function takePlan(way) {
   if (way === "circle") { showCircle(); return; }
+  if (way === "streak") { closePanel(); openStreak(); return; }
   if (way === "shelf") { showShelf(); return; }
   if (way === "read") { showPlan(!plan.book || plan.path); return; }
   if (plan.book && plan.path) { showPath(); return; }
@@ -3764,10 +3774,16 @@ function paintCircle() {
   ring.querySelector(".lit").style.strokeDasharray = p === 1 ? "100 0" : `${(100 * p).toFixed(1)} 100`;
   ring.querySelector(".lit").style.opacity = p ? 1 : 0;
   ring.classList.toggle("closed", p === 1);
-  $("circleState").textContent = p === 1 ? "Closed" : `${circleLeft()} min to go`;
+  paintMenuPlan();
   if (openPanelEl === $("circlePanel") && !$("circleBody").classList.contains("closing")) renderCircle();
   leaveNote();
   tellReminder();
+}
+// The Bible plan row in the menu carries today's circle, or the chapters read when the circle is hidden.
+function paintMenuPlan() {
+  const p = circlePart(dayKey()), n = Object.keys(reading).length;
+  $("menuRing").innerHTML = settings.ring ? `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.500"/>${ringArc(12, 9.5, p)}</svg>` : `<svg class="icon"><use href="#i-shelf"/></svg>`;
+  $("circleState").textContent = !settings.ring ? (n ? chaptersText(n) : "") : p === 1 ? "Done today" : `${circleLeft()} min to go`;
 }
 function weekDays() {
   const now = new Date(), from = now.getDate() - now.getDay();
@@ -3838,7 +3854,6 @@ function initCircle() {
   window.addEventListener("pagehide", settle);
   document.addEventListener("visibilitychange", () => { if (document.hidden) settle(); else { loadCircle(); paintPlanLine(); } });
   window.addEventListener("storage", e => { if (e.key === CIRCLE_KEY) { loadCircle(); paintPlanLine(); } });
-  $("circleBtn").addEventListener("click", () => { setMenuOpen(false); showCircle(); });
   $("circleBody").addEventListener("click", async e => {
     const b = e.target.closest("button");
     if (!b) return;
@@ -5127,8 +5142,6 @@ function showAmbientState() {
   const on = ambientOn ? "true" : "false";
   ambientToggle.classList.toggle("active", ambientOn);
   ambientToggle.setAttribute("aria-pressed", on);
-  document.getElementById("menuSoundBtn").setAttribute("aria-pressed", on);
-  document.getElementById("soundState").textContent = ambientOn ? "On" : "Off";
 }
 
 function toggleAmbient() {
