@@ -2,6 +2,11 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.22.0] - 2027-01-02
+
+### Changed
+- **The ribbons say what they are.** The blue ribbon now reads **Today**, and tapping it brings today's verse to the middle of the page. The red ribbon reads **Save**; tap it and it drops down and reads **My place**. The messages that follow are in plainer words too.
+
 ## [1.21.0] - 2027-01-02
 
 ### Changed

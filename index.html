@@ -546,20 +546,19 @@ body[data-page="dark"] {
 .chapter-heading span svg { display: inline-block; width: 17px; height: 17px; margin-left: 5px; vertical-align: -3px; stroke-width: 2; }
 .flap-content .chapter-heading { background: none; }
 /* Blue ribbon: the chapter that holds today's verse. Red ribbon: wherever you leave it. */
-.ribbon { position: absolute; top: 0; width: 22px; display: block; }
-.ribbon.today { right: calc(max(2px, var(--pr) - 44px) + 42px); height: 64px; fill: #108cd7; }
-.ribbon.today .fold { fill: #0b6fac; }
-.ribbon.mine {
-  right: max(2px, calc(var(--pr) - 44px)); width: 44px; height: 112px; padding: 0 11px; border: 0; background: none; cursor: pointer;
-  fill: #a8433f; transform: translateY(-82px); transition: transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
+.ribbon { --st: env(safe-area-inset-top); position: absolute; top: 0; width: 44px; padding: 0 11px; border: 0; background: none; cursor: pointer; height: calc(var(--st) + 62px); }
+.ribbon i { position: relative; display: block; width: 22px; height: 100%; background: linear-gradient(90deg, var(--fold) 4px, var(--cloth) 4px); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 9px), 0 100%); }
+.ribbon i::after {
+  content: "Today"; position: absolute; left: 1px; bottom: 14px; color: #fff; font: 600 10.5px/22px var(--ui); letter-spacing: 0.08em;
+  text-transform: uppercase; white-space: nowrap; writing-mode: vertical-rl;
 }
-.ribbon.mine svg { display: block; width: 22px; height: 112px; }
-.ribbon.mine .fold { fill: #81302d; }
-.ribbon.mine[aria-pressed="true"] { transform: none; }
-body[data-page="dark"] .ribbon.today { fill: #1a6796; }
-body[data-page="dark"] .ribbon.today .fold { fill: #124c70; }
-body[data-page="dark"] .ribbon.mine { fill: #83332f; }
-body[data-page="dark"] .ribbon.mine .fold { fill: #612523; }
+.ribbon.today { right: calc(max(2px, var(--pr) - 44px) + 38px); padding: 0 4px 0 18px; --cloth: #0c76b8; --fold: #095c90; }
+.ribbon.mine { right: max(2px, calc(var(--pr) - 44px)); width: 38px; padding: 0 11px 0 5px; --cloth: #a8433f; --fold: #81302d; transition: height 0.45s cubic-bezier(0.3, 1.3, 0.5, 1); }
+.ribbon.mine[aria-pressed="true"] { height: calc(var(--st) + 86px); }
+.ribbon.mine i::after { content: "Save"; }
+.ribbon.mine[aria-pressed="true"] i::after { content: "My place"; }
+body[data-page="dark"] .ribbon.today { --cloth: #1a6796; --fold: #124c70; }
+body[data-page="dark"] .ribbon.mine { --cloth: #83332f; --fold: #612523; }
 .verse-row { margin: 0 0 11px; }
 .verse-block {
   display: block;
@@ -779,7 +778,7 @@ body[data-page="dark"] .plan-ribbon .fold { fill: #612523; }
 /* Top strip: tap the title to find a passage, pull down to go back to the sky */
 #pageGrab {
   position: absolute;
-  top: 0; left: 0; right: calc(var(--gpr) + 30px);
+  top: 0; left: 0; right: calc(var(--gpr) + 54px); /* stops before the ribbons */
   --gpr: max(30px, calc(50vw - 330px));
   height: calc(64px + env(safe-area-inset-top));
   z-index: 6;
@@ -1390,7 +1389,7 @@ body.no-ring #homeRing { display: none; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.21.0"; // the same number as CACHE_VERSION in sw.js
+const APP_VERSION = "1.22.0"; // the same number as CACHE_VERSION in sw.js
 // Raise this when the app icon changes, together with "?app=" and "?v=" in manifest.json and "?v=" on
 // the icon links above. It is how an iPhone that still has the old icon is recognised.
 const ICON_VERSION = 2;
@@ -2318,7 +2317,7 @@ const HELP_CONTENT_HTML = `
     <div class="htp-acc-body"><ul>
       <li><b>Favorite or note:</b> tap the verse, then tap Favorite or Note.</li>
       <li><b>Highlight:</b> hold on a word until the markers appear, then draw your finger across. Use the eraser to rub it out.</li>
-      <li><b>Keep your place:</b> tap the red ribbon at the top of the page. The blue ribbon is today's verse.</li>
+      <li><b>Keep your place:</b> tap the red <b>Save</b> ribbon at the top of the page. It drops down and says <b>My place</b>. The blue <b>Today</b> ribbon means today's verse is in this chapter; tap it to go there.</li>
       <li><b>Red words:</b> the words Jesus spoke are printed in red.</li>
       <li><b>Explain this verse:</b> on all the daily verses and all four Gospels, with more over time, a button puts the meaning in simple words and can save it as your note. These are short explanations to help you read, not Scripture itself.</li>
       <li><b>See them all:</b> choose "Verses I have kept" in the menu, or tap the heart at the foot of the page.</li>
@@ -2777,7 +2776,14 @@ function toggleRibbon() {
   saveMarks();
   const btn = pageFlipEl.querySelector(".ribbon.mine");
   if (btn) btn.setAttribute("aria-pressed", marks.ribbon === here ? "true" : "false");
-  showToast(marks.ribbon ? (before ? `Ribbon moved to ${here}` : `Ribbon placed at ${here}`) : "Ribbon taken out");
+  showToast(marks.ribbon ? `Your place is ${before ? "now" : "saved at"} ${here}` : "Your place is no longer saved");
+}
+
+// The blue ribbon: brings today's verse to the middle of the page.
+function toTodaysVerse() {
+  const row = rowFor(dailyKey);
+  if (row) centerOnPage(row);
+  showToast(`Today’s verse is ${dailyKey}`);
 }
 
 /* ---- Markers ----
@@ -4409,6 +4415,7 @@ function initMyBible() {
   pageStageEl.addEventListener("click", e => {
     if (moved() || readerState.isAnimating || e.target.closest(".reader-bar, #pageGrab, .reader-edge, .reader-hint")) return;
     if (e.target.closest(".ribbon.mine")) { toggleRibbon(); return; }
+    if (e.target.closest(".ribbon.today")) { toTodaysVerse(); return; }
     const partBtn = e.target.closest(".part-end button");
     if (partBtn) { closeTrays(); partAction({ name: partBtn.dataset.part, card: partBtn.closest(".part-end") }); return; }
     const act = e.target.closest(".ch-end button");
@@ -4552,8 +4559,8 @@ function buildChapterHTML(idx, highlightVerse) {
   const versesObj = (rawBible[readerState.translation] && rawBible[readerState.translation][book] && rawBible[readerState.translation][book][chapter]) || {};
   const today = parseRef(dailyKey);
   const ribbon = today && today.book === book && String(today.chapter) === String(chapter)
-    ? `<svg class="ribbon today" viewBox="0 0 22 64" role="img" aria-label="Today's verse is in this chapter"><path d="M0 0H22V64L11 53 0 64z"/><path class="fold" d="M0 0H6V58L0 64z"/></svg>` : "";
-  const mine = `<button class="ribbon mine" type="button" aria-label="My ribbon" aria-pressed="${marks.ribbon === `${book} ${chapter}`}"><svg viewBox="0 0 22 112"><path d="M0 0H22V112L11 101 0 112z"/><path class="fold" d="M0 0H6V106L0 112z"/></svg></button>`;
+    ? `<button class="ribbon today" type="button" aria-label="Today's verse is in this chapter. Go to it."><i></i></button>` : "";
+  const mine = `<button class="ribbon mine" type="button" aria-label="Save my place here" aria-pressed="${marks.ribbon === `${book} ${chapter}`}"><i></i></button>`;
   let html = `<div class="chapter-heading"><span>${book} ${chapter}<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></span>${ribbon}${mine}</div>`;
   Object.entries(versesObj).forEach(([v, text]) => {
     const hl = (highlightVerse != null && String(v) === String(highlightVerse)) ? (text.length > 130 ? " verse-highlight long" : " verse-highlight") : "";
