@@ -1373,7 +1373,7 @@ body.no-ring #homeRing { display: none; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.17.0"; // the same number as CACHE_VERSION in sw.js
+const APP_VERSION = "1.18.0"; // the same number as CACHE_VERSION in sw.js
 // Raise this when the app icon changes, together with "?app=" and "?v=" in manifest.json and "?v=" on
 // the icon links above. It is how an iPhone that still has the old icon is recognised.
 const ICON_VERSION = 2;
@@ -2302,7 +2302,7 @@ const HELP_CONTENT_HTML = `
       <li><b>Favorite or note:</b> tap the verse, then tap Favorite or Note.</li>
       <li><b>Highlight:</b> hold on a word until the markers appear, then draw your finger across. Use the eraser to rub it out.</li>
       <li><b>Keep your place:</b> tap the red ribbon at the top of the page. The blue ribbon is today's verse.</li>
-      <li><b>Explain this verse:</b> on all the daily verses and the whole Gospels of Mark and John, with more over time, a button puts the meaning in simple words and can save it as your note. These are short explanations to help you read, not Scripture itself.</li>
+      <li><b>Explain this verse:</b> on all the daily verses and the whole Gospels of Mark, Luke and John, with more over time, a button puts the meaning in simple words and can save it as your note. These are short explanations to help you read, not Scripture itself.</li>
       <li><b>See them all:</b> choose "Verses I have kept" in the menu, or tap the heart at the foot of the page.</li>
     </ul></div>
   </details>
@@ -2653,7 +2653,7 @@ function clearOfTray(row, tray) {
    Short explanations in plain words, written ahead of time, as { "John 3:16": "..." }.
    BIBLE/KJV/explain.json has the daily verses. A book that is fully explained has its own file,
    BIBLE/KJV/explain/John.json, loaded when that book is open. Only explained verses show the button. */
-const EXPLAIN_BOOKS = ["Mark", "John"];
+const EXPLAIN_BOOKS = ["Mark", "Luke", "John"];
 const explains = {}, explainFiles = {};
 let explaining = false;
 function loadExplains() {
