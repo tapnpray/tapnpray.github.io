@@ -2,6 +2,11 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.21.0] - 2027-01-02
+
+### Changed
+- **The Bible's tips wait for you.** The card that shows how to turn pages, find a book, keep a verse and highlight no longer fades away by itself. **Got it** closes it until you next open Tap N Pray, and **Don't show again** puts it away for good. Settings has a **Tips in the Bible** switch to bring it back, and the choice travels with "Copy to another phone".
+
 ## [1.20.0] - 2027-01-02
 
 ### Added
