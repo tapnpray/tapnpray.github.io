@@ -18,8 +18,8 @@
 <meta name="copyright" content="© 2026–2027 Tap N Pray, tapnpray.com">
 <link rel="canonical" href="https://tapnpray.com/">
 
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="icon" type="image/png" href="favicon.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Figtree:wght@400;500;600&family=Merriweather:wght@300;400;700&family=Reenie+Beanie&display=swap" rel="stylesheet">
@@ -364,6 +364,29 @@
   #planLine span { display: block; font-weight: 400; font-size: 14px; opacity: 0.86; }
   #planLine.show { opacity: 0.92; visibility: visible; }
   body[data-sky="night"] #planLine.show { opacity: 0.74; }
+  /* News about the app itself (an update, a new icon) takes the same place for a moment */
+  #newsLine {
+    position: fixed;
+    left: 0; right: 0;
+    bottom: calc(102px + env(safe-area-inset-bottom));
+    width: fit-content;
+    margin: 0 auto;
+    min-height: 46px;
+    max-width: calc(100% - 40px);
+    padding: 4px 22px;
+    border: 1px solid rgba(255,255,255,0.45);
+    border-radius: 99px;
+    background: rgba(20,24,42,0.35);
+    font: 500 16px/1.3 var(--ui);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.9s ease, visibility 0.9s;
+    cursor: pointer;
+    z-index: 3;
+  }
+  #newsLine.show { opacity: 0.95; visibility: visible; }
+  body.has-news #planLine, body.has-news .hint-line { display: none; }
+  body.menu-open #newsLine, body.reader-open #newsLine { opacity: 0; visibility: hidden; transition: none; }
   body.menu-open #planLine, body.reader-open #planLine { opacity: 0; visibility: hidden; transition: none; }
 
   @media (max-height: 620px) {
@@ -372,7 +395,7 @@
     #title, #date { margin-bottom: 12px; }
     #ref { margin-top: 12px; }
     .home-bar { bottom: 22px; }
-    #planLine { bottom: 82px; }
+    #planLine, #newsLine { bottom: 82px; }
     .hint-line { bottom: 90px; }
   }
   @media (max-height: 480px) {
@@ -380,6 +403,7 @@
     .center { padding-top: 7vh; padding-bottom: 80px; }
     .home-bar { bottom: 12px; }
     .hint-line, #planLine { display: none; }
+    #newsLine { bottom: 66px; min-height: 40px; }
   }
 
 /* =========================
@@ -804,7 +828,7 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
 .kept-foot div { display: flex; flex-wrap: wrap; gap: 0 24px; }
 
 /* ---- Small cards: write a note, move to another phone ---- */
-.card-wrap { position: fixed; inset: 0; z-index: 5400; display: none; align-items: flex-start; justify-content: center; padding: calc(9vh + env(safe-area-inset-top)) 18px 18px; background: rgba(12,12,28,0.5); }
+.card-wrap { position: fixed; inset: 0; overflow-y: auto; z-index: 5400; display: none; align-items: flex-start; justify-content: center; padding: calc(9vh + env(safe-area-inset-top)) 18px 18px; background: rgba(12,12,28,0.5); }
 .card-wrap.on { display: flex; }
 .paper-card { width: 100%; max-width: 420px; box-sizing: border-box; padding: 20px 22px; border-radius: 14px; background: var(--paper); color: var(--page-ink); font: 16px/1.5 var(--ui); box-shadow: 0 20px 50px rgba(0,0,0,0.35); }
 .paper-card h2 { margin: 0 0 8px; font: italic 400 24px var(--book); }
@@ -814,6 +838,10 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
   font: 28px/34px var(--hand); background: repeating-linear-gradient(transparent 0 33px, var(--rule) 33px 34px) local;
 }
 .paper-card input { width: 100%; height: 50px; box-sizing: border-box; margin-bottom: 14px; padding: 0 12px; border: 1.5px solid var(--rule); border-radius: 10px; background: none; color: inherit; font: 16px var(--ui); }
+.icon-new { float: right; margin: 0 0 8px 14px; }
+.icon-steps { margin: 14px 0 0; padding-left: 24px; font-size: 18px; line-height: 1.4; }
+.icon-steps li { margin: 0 0 12px; padding-left: 4px; }
+.icon-steps button { display: block; min-height: 44px; margin-top: 8px; padding: 0 18px; border: 0; border-radius: 99px; background: var(--tab-on); color: #fff; font: 500 16px var(--ui); cursor: pointer; }
 .card-acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
 .card-acts button { min-height: 46px; padding: 0 20px; border: 0; border-radius: 99px; background: rgba(120,120,130,0.16); font: 500 16px var(--ui); cursor: pointer; }
 .card-acts .main { background: var(--tab-on); color: #fff; }
@@ -974,6 +1002,7 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
   </div>
 
   <button id="planLine" type="button"></button>
+  <button id="newsLine" type="button"></button>
 
   <div id="fabWrapper" class="home-bar">
     <button id="verseListenBtn" class="bar-btn" type="button" aria-label="Read this verse aloud" aria-pressed="false" title="Read aloud"><svg class="icon"><use href="#i-listen"/></svg></button>
@@ -1115,7 +1144,10 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.9.0";
+const APP_VERSION = "1.9.1"; // the same number as CACHE_VERSION in sw.js
+// Raise this when the app icon changes, together with "?app=" and "?v=" in manifest.json and "?v=" on
+// the icon links above. It is how an iPhone that still has the old icon is recognised.
+const ICON_VERSION = 2;
 // KJV is the only translation (public domain). The small daily.json holds just the
 // curated + seasonal verses so the home screen loads fast; the full Bible
 // (KJV_bible.json, ~4.8 MB) is only downloaded when the Bible Reader is opened.
@@ -1374,7 +1406,7 @@ async function initApp() {
 
   // Keep the sky in step with the clock
   setInterval(updateBackground, 300000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) updateBackground(); }); // back from another app
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { updateBackground(); lookForUpdate(); } }); // back from another app
 
   registerServiceWorker();
   loadHopeIndex(); // small list of Hope recordings, so read-aloud can start right on the tap
@@ -1491,6 +1523,73 @@ function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
   if (location.protocol !== "https:" && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") return;
   navigator.serviceWorker.register("/sw.js").catch(err => console.warn("Service worker registration failed:", err));
+  navigator.serviceWorker.addEventListener("controllerchange", checkVersion);
+}
+
+/* =========================
+   UPDATES
+   Opening the app always loads the newest version. An app that is left open for days looks for
+   one when you come back to it, and offers to refresh.
+   An iPhone never changes the icon of an app already on the Home Screen, and removing that app
+   erases what is saved in it. So there we show how to bring everything along to a new icon.
+   Android and computers update the icon by themselves, or ask in the browser's own words.
+========================= */
+const ICON_ASK_KEY = "iconAsk";
+let lastLook = Date.now(), appNews = "", newsReady = false;
+async function lookForUpdate() {
+  if (!("serviceWorker" in navigator) || Date.now() - lastLook < 3600000) return;
+  lastLook = Date.now();
+  try { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) { /* offline: try again later */ }
+}
+async function checkVersion() {
+  try {
+    const found = (await caches.keys()).map(k => /^tnp-v([\d.]+)-core$/.exec(k)).filter(Boolean).map(m => m[1]);
+    if (found.some(v => v.localeCompare(APP_VERSION, undefined, { numeric: true }) > 0)) { appNews = "update"; showNews(); }
+  } catch (e) { /* storage blocked: the next visit loads the new version anyway */ }
+}
+function hasOldIcon() {
+  const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (!iphone || navigator.standalone !== true) return false;
+  return (parseInt(new URLSearchParams(location.search).get("app"), 10) || 1) < ICON_VERSION;
+}
+function iconAskDue() {
+  if (!hasOldIcon()) return false;
+  try {
+    const a = JSON.parse(localStorage.getItem(ICON_ASK_KEY) || "{}");
+    return a.icon !== ICON_VERSION || (!a.never && Date.now() > a.until);
+  } catch (e) { return true; }
+}
+function rememberIconAsk(never) {
+  try { localStorage.setItem(ICON_ASK_KEY, JSON.stringify({ icon: ICON_VERSION, never, until: Date.now() + 7 * 86400000 })); } catch (e) {}
+}
+function showNews() {
+  if (!appNews && iconAskDue()) appNews = "icon";
+  if (!appNews || (!newsReady && appNews === "icon")) return;
+  $("newsLine").textContent = appNews === "update" ? "New version ready. Tap to refresh" : "New app icon. See how";
+  document.body.classList.add("has-news");
+  $("newsLine").classList.add("show");
+}
+function hideNews() {
+  appNews = "";
+  document.body.classList.remove("has-news");
+  $("newsLine").classList.remove("show");
+}
+function onNewsTap() {
+  if (appNews === "update") { location.reload(); return; }
+  showIconSteps();
+}
+function showIconSteps() {
+  loadMarks();
+  loadReading();
+  rememberIconAsk(false);
+  hideNews();
+  $("moveBody").innerHTML = `<img class="icon-new" src="icon-192.png?v=2" width="64" height="64" alt="The new icon"><h2>Get the new icon</h2><p>An iPhone keeps the old icon until you add Tap N Pray again. Your verses are saved inside this old one, so copy them first.</p><ol class="icon-steps"><li>Copy your verses, notes, reading and streak.<button type="button" id="iconCopy">Copy my things</button></li><li>Open <b>tapnpray.com</b> in Safari. Tap <b>Share</b>, then <b>Add to Home Screen</b>.</li><li>Open the new icon. In the menu choose <b>Verses I have kept</b>, then <b>Add from a link</b>, and paste.</li><li>See your things there? Now you can remove the old icon.</li></ol><div class="card-acts"><button type="button" class="left" id="iconNever">Don’t show again</button><button type="button" data-close>Close</button></div>`;
+  openPanel($("moveCard"), $("iconCopy"));
+  $("iconCopy").onclick = async () => {
+    try { await navigator.clipboard.writeText(`${siteBase()}#kept=${packMarks()}`); $("iconCopy").textContent = "Copied. Now step 2"; }
+    catch (e) { showToast("Couldn't copy. Please try again."); }
+  };
+  $("iconNever").onclick = () => { rememberIconAsk(true); closePanel(); };
 }
 
 function setAutoRefreshAtMidnight() {
@@ -1966,6 +2065,14 @@ const HELP_CONTENT_HTML = `
   <details class="htp-acc">
     <summary>Will my verses and progress be on my other phone?</summary>
     <div class="htp-acc-body">Not by themselves. There are no accounts, so they stay in this browser on this device. To bring them along, open "Verses I have kept" or "My Bible", choose "Copy to another phone", and open that link on the other phone. Do the same if you add Tap N Pray to an iPhone's Home Screen: copy the link, then use "Add from a link" there. Clearing your browser's data erases them, and Safari may clear them if you don't visit for a while, so keep a copy of the link if they matter to you.</div>
+  </details>
+  <details class="htp-acc">
+    <summary>How do I get updates and the new app icon?</summary>
+    <div class="htp-acc-body">Tap N Pray updates itself each time you open it. If it has been open for a while, a line under the verse offers to refresh.
+    <ul>
+      <li><b>iPhone:</b> the icon on your Home Screen stays as it was until you add Tap N Pray again. Removing the old icon erases what is saved in it, so first open the old one and choose <b>Copy to another phone</b> in "Verses I have kept" or "My Bible". Then open tapnpray.com in Safari, tap <b>Share</b> and <b>Add to Home Screen</b>, and use <b>Add from a link</b> in the new one. Remove the old icon last.</li>
+      <li><b>Android and computers:</b> the icon updates by itself after a while, or your browser's menu offers to review the update. Nothing saved is lost.</li>
+    </ul></div>
   </details>
   <details class="htp-acc">
     <summary>Do I need an app?</summary>
@@ -2522,18 +2629,27 @@ function packMarks() {
     h: Object.entries(marks.hl).map(([r, h]) => [short(r), t(h.t), h.r.flat()]),
     n: Object.entries(marks.note).map(([r, n]) => [short(r), t(n.t), n.x]),
     r: marks.ribbon,
+    s: [parseInt(localStorage.getItem("streak"), 10) || 1, localStorage.getItem("lastVisit") || ""],
     c: BOOKS.map((b, i) => [i, Object.keys(reading).map(splitChapter).filter(c => c.book === b).map(c => c.chapter)]).filter(e => e[1].length)
   };
   const bytes = new TextEncoder().encode(JSON.stringify(data));
   let bin = ""; bytes.forEach(b => { bin += String.fromCharCode(b); });
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
+// The day streak from another phone, if it is still going today. Otherwise 0.
+function streakFromLink(s) {
+  if (!Array.isArray(s) || !Number.isInteger(s[0]) || s[0] < 2 || s[0] > 20000 || !/^\d{4}-\d\d-\d\d$/.test(s[1])) return 0;
+  const [y, m, d] = s[1].split("-").map(Number), now = new Date();
+  const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(y, m - 1, d)) / 86400000);
+  const n = days === 0 ? s[0] : days === 1 ? s[0] + 1 : 0;
+  return n > (parseInt(localStorage.getItem("streak"), 10) || 1) ? n : 0;
+}
 // Reads a packed link, keeping only well-formed entries for verses that exist. Needs the full Bible loaded.
 function unpackMarks(packed) {
   try {
     const bin = atob(packed.replace(/-/g, "+").replace(/_/g, "/"));
     const data = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
-    const out = { fav: {}, hl: {}, note: {}, ribbon: null, read: [] };
+    const out = { fav: {}, hl: {}, note: {}, ribbon: null, read: [], streak: streakFromLink(data.s) };
     const long = s => { const [b, c, v] = String(s).split("."); const ref = `${BOOKS[b]} ${Number(c)}:${Number(v)}`; return verseText(ref) ? ref : null; };
     const at = s => { const n = parseInt(s, 36); return n > 0 && n < 1e11 ? Math.min(n, nowSec()) : nowSec(); };
     const list = x => Array.isArray(x) ? x.slice(0, 5000).filter(Array.isArray) : [];
@@ -2574,8 +2690,8 @@ async function offerMarks(packed) {
   const got = unpackMarks(packed);
   const n = got ? new Set([...Object.keys(got.fav), ...Object.keys(got.hl), ...Object.keys(got.note)]).size : 0;
   const chapters = got ? new Set(got.read).size : 0;
-  if (!n && !chapters) { showToast("There is nothing to add in that link."); return; }
-  $("moveBody").innerHTML = `<h2>Add ${movingText(n, chapters)}?</h2><p>This joins what is already kept here. Nothing is removed.</p><div class="card-acts"><button type="button" data-close>Not now</button><button type="button" class="main" id="moveAdd">Add</button></div>`;
+  if (!n && !chapters && !(got && got.streak)) { showToast("There is nothing to add in that link."); return; }
+  $("moveBody").innerHTML = `<h2>Add ${movingText(n, chapters) || "your streak"}?</h2><p>${got.streak ? `Your ${got.streak}-day streak comes along too. ` : ""}This joins what is already kept here. Nothing is removed.</p><div class="card-acts"><button type="button" data-close>Not now</button><button type="button" class="main" id="moveAdd">Add</button></div>`;
   openPanel($("moveCard"), $("moveAdd"));
   $("moveAdd").onclick = () => {
     loadMarks();
@@ -2584,7 +2700,8 @@ async function offerMarks(packed) {
     if (!marks.ribbon) marks.ribbon = got.ribbon;
     loadReading();
     got.read.forEach(k => { if (!reading[k]) reading[k] = 1; }); // the link doesn't say when
-    if (saveMarks() && saveReading()) showToast(`Added ${movingText(n, chapters)}`);
+    if (got.streak) { try { localStorage.setItem("streak", got.streak); } catch (e) {} $("streakNumber").innerText = got.streak; }
+    if (saveMarks() && saveReading()) showToast(`Added ${movingText(n, chapters) || "your streak"}`);
     repaintPage();
     paintReading();
     if (n) showKept(); else showShelf();
@@ -2756,7 +2873,7 @@ function paintPlanLine() {
   const p = planNext();
   $("planLine").innerHTML = p ? `${p.title}<span>${p.sub}</span>` : "";
 }
-function showPlanLine() { paintPlanLine(); $("planLine").classList.add("show"); }
+function showPlanLine() { paintPlanLine(); $("planLine").classList.add("show"); newsReady = true; showNews(); }
 
 /* ---- The shelf ---- */
 const SHORT_NAMES = { "Song Of Solomon": "Song of Sol.", "1 Thessalonians": "1 Thess.", "2 Thessalonians": "2 Thess." };
@@ -2800,6 +2917,7 @@ function goToChapter(key) {
   openBibleReader(`${key}:1`, true);
 }
 function initShelf() {
+  $("newsLine").addEventListener("click", onNewsTap);
   $("shelfBtn").addEventListener("click", () => { setMenuOpen(false); showShelf(); });
   $("planLine").addEventListener("click", () => { const p = planNext(); if (!p) return; if (p.key) goToChapter(p.key); else showShelf(); });
   $("shelfBody").addEventListener("click", e => {

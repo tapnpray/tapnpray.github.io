@@ -2,6 +2,18 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.9.1] - 2027-01-01
+
+### Added
+- **Update notice.** If the app has been left open and a newer version is out, a quiet line under the verse offers to refresh. Opening the app still loads the newest version by itself.
+- **New icon notice on iPhone.** An iPhone keeps the old icon until the app is added again, and removing it erases the verses saved inside. People who open Tap N Pray from an old icon now get steps that copy their verses, notes, reading and streak first. It can be put away for a week or for good.
+- A Help answer about updates and the icon.
+
+### Changed
+- **A new app icon.** The full Tap N Pray logo in white on a quiet sunrise sky, to match the home screen. The lettering and the praying hands now share one center line in the icon, with equal space on the left and right. The browser tab uses it too.
+- iPhones and Android phones each get a version made for the way they trim icons, so the corners and the logo stay clean. Android and computers pick up the new icon by themselves or ask first.
+- **Copy to another phone** now brings the day streak along.
+
 ## [1.9.0] - 2027-01-01
 
 ### Added
