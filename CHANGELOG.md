@@ -2,6 +2,11 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.17.0] - 2027-01-02
+
+### Added
+- **The whole Gospel of Mark, explained.** All 678 verses now have **Explain this verse**, in simple words and with the old King James words explained. They load the first time you open Mark and then work offline.
+
 ## [1.16.0] - 2027-01-02
 
 ### Added
