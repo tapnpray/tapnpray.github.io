@@ -2,7 +2,7 @@
 // © 2026–2027 Tap N Pray, https://tapnpray.com. Terms: LICENSE.md
 // Bump CACHE_VERSION with every release so visitors get the new files. Keep it the same as
 // APP_VERSION in index.html: an app left open compares the two to know that it is out of date.
-const CACHE_VERSION = "tnp-v1.12.0";
+const CACHE_VERSION = "tnp-v1.13.0";
 const CORE_CACHE = `${CACHE_VERSION}-core`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -32,7 +32,7 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(k => !k.startsWith(CACHE_VERSION)).map(k => caches.delete(k))
+        keys.filter(k => !k.startsWith(CACHE_VERSION) && k !== "reminder").map(k => caches.delete(k))
       ))
       .then(() => self.clients.claim())
   );
@@ -81,3 +81,28 @@ async function staleWhileRevalidate(req) {
     .catch(() => cached);
   return cached || network;
 }
+
+// The evening reminder. The push itself is empty: the words come from a note the app leaves on this phone.
+self.addEventListener("push", event => event.waitUntil(remind()));
+async function readNote() {
+  try { return (await (await (await caches.open("reminder")).match("/note")).json()) || {}; } catch (e) { return {}; }
+}
+async function remind() {
+  const note = await readNote(), now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const n = (note.day === today ? note.left : note.fresh) || 3, where = note.book ? `in ${note.book}` : "of reading or listening";
+  const closed = note.day === today && note.closed; // closed while offline, so the sender didn't know. A push must always show something.
+  await self.registration.showNotification(closed ? "Today’s circle is closed" : "Today’s circle is still open", {
+    body: closed ? "Well done. See you tomorrow." : `${n} minute${n === 1 ? "" : "s"} ${where} will close it.`,
+    icon: "/icon-192.png?v=2", tag: "circle"
+  });
+}
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const open = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    if (open.length) { try { await open[0].focus(); return; } catch (e) { /* open a new one */ } }
+    const note = await readNote();
+    await self.clients.openWindow(note.app ? `/?app=${note.app}` : "/");
+  })());
+});

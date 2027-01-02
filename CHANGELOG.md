@@ -2,6 +2,19 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## [1.13.0] - 2027-01-01
+
+### Added
+- **Settings.** One screen, first at the foot of the menu, with the choices that were spread around the app.
+- **Evening reminder.** Off until you turn it on. Pick a time, and your phone reminds you at most once a day, only when that day's circle is still open. Turn it off in the same place. An iPhone needs Tap N Pray on its Home Screen first, and Settings shows the steps.
+- **Page color.** Keep the Bible's page light or dark, or let it follow the evening as before.
+- **Hope's pace.** Slow, normal or fast. The circle counts the minutes you really spend listening.
+- **Gold circle.** Hide it from the home screen if you'd rather not see it.
+- **Erase everything.** Clears all that is kept on this phone. It asks twice.
+- **Copy to another phone** carries your settings. The reminder itself is turned on by hand on each phone.
+- A small sender for the reminder (a Cloudflare Worker). It keeps an anonymous address for the browser, the time and the time zone, and nothing about what anyone reads.
+- A Help answer about the reminder, and what the sender keeps.
+
 ## [1.12.0] - 2027-01-01
 
 ### Added

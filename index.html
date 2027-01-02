@@ -71,11 +71,11 @@
     --ui: 'Figtree', system-ui, -apple-system, sans-serif;
     --hand: 'Reenie Beanie', 'Bradley Hand', 'Segoe Print', cursive;
   }
-  body[data-sky="night"] {
+  body[data-page="dark"] {
     --paper: #14171c; --paper-0: rgba(20,23,28,0); --page-ink: #c6c8cb;
     --flap: linear-gradient(135deg, #2b2f35 0%, #24282d 60%, #1c1f24 100%);
-    --sheet: #111a2b;
   }
+  body[data-sky="night"] { --sheet: #111a2b; }
 
   html, body {
     height: 100%;
@@ -425,7 +425,7 @@ body {
   --ink: #2b4a86; --heart: #c04d3c; --link: #0b6aa5; --rule: rgba(44,47,53,0.16); --tab: #e6e1d8; --tab-ink: #4c4a46; --tab-on: #1b4f78;
   --tray: #23262c; --edge-a: #d9d4cb; --edge-b: #f1eee8;
 }
-body[data-sky="night"] {
+body[data-page="dark"] {
   --hl0: rgba(214,166,62,0.36); --hl1: rgba(206,106,92,0.38); --hl2: rgba(70,136,182,0.42); --hl3: rgba(104,152,92,0.4);
   --ink: #93b4ec; --heart: #e58373; --link: #6bb5e4; --rule: rgba(198,200,203,0.18); --tab: #3a414c; --tab-ink: #dfe1e4; --tab-on: #2a78b3;
   --tray: #2a2f37; --edge-a: #0c0e11; --edge-b: #23272d;
@@ -551,10 +551,10 @@ body[data-sky="night"] {
 .ribbon.mine svg { display: block; width: 22px; height: 112px; }
 .ribbon.mine .fold { fill: #81302d; }
 .ribbon.mine[aria-pressed="true"] { transform: none; }
-body[data-sky="night"] .ribbon.today { fill: #1a6796; }
-body[data-sky="night"] .ribbon.today .fold { fill: #124c70; }
-body[data-sky="night"] .ribbon.mine { fill: #83332f; }
-body[data-sky="night"] .ribbon.mine .fold { fill: #612523; }
+body[data-page="dark"] .ribbon.today { fill: #1a6796; }
+body[data-page="dark"] .ribbon.today .fold { fill: #124c70; }
+body[data-page="dark"] .ribbon.mine { fill: #83332f; }
+body[data-page="dark"] .ribbon.mine .fold { fill: #612523; }
 .verse-row { margin: 0 0 11px; }
 .verse-block {
   display: block;
@@ -574,7 +574,7 @@ body[data-sky="night"] .ribbon.mine .fold { fill: #612523; }
   margin-right: 0.4em;
   color: #0b76b8;
 }
-body[data-sky="night"] .verse-num { color: #5aaede; }
+body[data-page="dark"] .verse-num { color: #5aaede; }
 .verse-heart { display: inline-block; width: 0.62em; height: 0.62em; margin-right: 0.32em; fill: var(--heart); vertical-align: 0.06em; }
 /* Highlighter: uneven strokes with soft ends, like a real marker */
 .hl {
@@ -609,7 +609,7 @@ body[data-sky="night"] .verse-num { color: #5aaede; }
 .chapter-end { text-align: center; margin-top: 45%; font-style: italic; font-size: 22px; opacity: 0.7; }
 /* ---- The end of a chapter, and the shelf that fills with gold ---- */
 body { --gold: #eebf57; --gold-ink: #2c2f35; --bar: rgba(120,120,130,0.2); --sp0: #d3dae0; --sp1: #dcd6cc; --sp2: #d9dfd5; --sp3: #d6d5de; --sp4: #e0d6d0; --wood: #c9bfae; }
-body[data-sky="night"] { --gold: #8d6c22; --gold-ink: #f3ead6; --bar: rgba(160,165,175,0.24); --sp0: #2b343d; --sp1: #36332d; --sp2: #2d352e; --sp3: #31313c; --sp4: #38302d; --wood: #4a4238; }
+body[data-page="dark"] { --gold: #8d6c22; --gold-ink: #f3ead6; --bar: rgba(160,165,175,0.24); --sp0: #2b343d; --sp1: #36332d; --sp2: #2d352e; --sp3: #31313c; --sp4: #38302d; --wood: #4a4238; }
 .ch-card { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--rule); font: 15px/1.45 var(--ui); user-select: none; -webkit-user-select: none; }
 .ch-card h3 { margin: 0; font: 400 27px/1.2 var(--book); }
 .ch-card p { margin: 6px 0 0; opacity: 0.8; }
@@ -750,8 +750,8 @@ body.on-path #planLine { transform: translateX(-84px); }
 .plan-mins .seg button { width: 52px; flex: none; }
 .plan-ribbon { position: absolute; left: 28px; top: 0; width: 26px; fill: #a8433f; filter: drop-shadow(1px 3px 3px rgba(0,0,0,0.2)); transition: height 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .plan-ribbon .fold { fill: #81302d; }
-body[data-sky="night"] .plan-ribbon { fill: #83332f; }
-body[data-sky="night"] .plan-ribbon .fold { fill: #612523; }
+body[data-page="dark"] .plan-ribbon { fill: #83332f; }
+body[data-page="dark"] .plan-ribbon .fold { fill: #612523; }
 .plan-list { margin: 14px 0 0; }
 .plan-ch { display: flex; align-items: baseline; gap: 12px; width: 100%; min-height: 46px; padding: 11px 0 9px; border: 0; border-bottom: 1px solid var(--rule); background: none; text-align: left; font: 19px/1.3 var(--book); cursor: pointer; }
 .plan-ch i { flex: none; width: 26px; font: 400 14px var(--ui); color: var(--link); }
@@ -943,7 +943,7 @@ body[data-sky="night"] .plan-ribbon .fold { fill: #612523; }
 .hit em { font-style: normal; background: var(--hl0); border-radius: 3px; }
 .find-count { padding: 10px 0; font: 15px var(--ui); opacity: 0.75; }
 #keptPanel { background: #1b4f78; }
-body[data-sky="night"] #keptPanel { background: #0e2c45; }
+body[data-page="dark"] #keptPanel { background: #0e2c45; }
 #keptPanel .sheet { margin-left: 22px; flex: 1; min-height: 0; display: flex; flex-direction: column; background: linear-gradient(90deg, rgba(0,0,0,0.16), transparent 34px) var(--paper); border-radius: 5px 0 0 5px; box-shadow: -5px 0 16px rgba(0,0,0,0.35); }
 #keptPanel.on { animation: none; }
 #keptPanel.on .sheet { animation: coverIn 0.4s cubic-bezier(0.25, 0.8, 0.3, 1); }
@@ -980,6 +980,43 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
 .path-pick .plan-mins { margin: 12px 0 0; display: block; }
 .path-pick .plan-mins .seg { margin-top: 6px; }
 .path-pick .plan-mins .seg button { width: auto; flex: 1; }
+/* ---- Settings ---- */
+#settingsPanel .leaf-top h2 { margin-bottom: 4px; }
+.set-name { margin: 18px 4px 7px; font: 500 14px var(--ui); opacity: 0.72; }
+.set-group { padding: 0 16px; border-radius: 20px; background: rgba(120,120,130,0.13); font: 16px/1.3 var(--ui); }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 52px; box-sizing: border-box; padding: 4px 0; border: 0; background: none; text-align: left; font: inherit; }
+.set-group > * + * { border-top: 1px solid rgba(120,120,130,0.22); }
+button.set-row { cursor: pointer; }
+.set-row:has(small) { min-height: 66px; }
+.set-row small { display: block; margin-top: 2px; font-size: 13.500px; line-height: 1.35; opacity: 0.75; }
+.set-row .icon { width: 18px; height: 18px; opacity: 0.6; transform: rotate(-90deg); }
+.set-row .seg { flex: none; margin: 0; padding: 3px; }
+.set-row .seg button { min-width: 42px; min-height: 40px; padding: 0 11px; }
+.set-row.warn { color: var(--heart); }
+.switch { flex: none; position: relative; width: 52px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.switch::before { content: ""; position: absolute; left: 0; right: 0; top: 7px; height: 30px; border-radius: 99px; background: rgba(120,120,130,0.42); transition: background 0.2s ease; }
+.switch::after { content: ""; position: absolute; left: 3px; top: 10px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.3); transition: transform 0.2s ease; }
+.switch[aria-checked="true"]::before { background: #d9a437; }
+.switch[aria-checked="true"]::after { transform: translateX(22px); }
+.switch[disabled] { opacity: 0.55; }
+.set-size { display: flex; align-items: center; font: 14px var(--ui); }
+.set-size button { width: 44px; height: 44px; padding: 0; border: 0; background: none; font: 18px/44px var(--book); cursor: pointer; }
+.set-size button:last-child { margin-right: -12px; font-size: 28px; }
+.set-size button:disabled { opacity: 0.35; }
+.set-size span { min-width: 42px; text-align: center; opacity: 0.75; }
+#remindAt { min-height: 44px; min-width: 90px; margin: 0; padding: 0; border: 0; background: none; color: inherit; color-scheme: light; font: 16px var(--ui); text-align: right; -webkit-appearance: none; appearance: none; cursor: pointer; }
+#remindAt::-webkit-date-and-time-value { text-align: right; }
+body[data-page="dark"] #remindAt { color-scheme: dark; }
+.set-steps { padding: 14px 0 16px; font-size: 15.500px; line-height: 1.5; }
+.set-steps b { font-weight: 600; }
+.set-steps ol { margin: 8px 0 14px; padding-left: 20px; }
+.set-steps li { margin: 5px 0; }
+.set-steps button { width: 100%; min-height: 48px; border: 0; border-radius: 99px; background: var(--page-ink); color: var(--paper); font: 600 16px var(--ui); cursor: pointer; }
+.set-steps p { margin: 0; }
+.set-foot { margin: 16px 0 0; text-align: center; font: 13px var(--ui); opacity: 0.7; }
+@media (max-width: 359px) { #settingsBody { padding-left: 18px; padding-right: 18px; } .set-group { padding: 0 12px; } .set-row .seg button { padding: 0 8px; min-width: 38px; } }
+@media (prefers-reduced-motion: reduce) { .switch::before, .switch::after { transition: none; } }
+body.no-ring #homeRing { display: none; }
 .card-acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
 .card-acts button { min-height: 46px; padding: 0 20px; border: 0; border-radius: 99px; background: rgba(120,120,130,0.16); font: 500 16px var(--ui); cursor: pointer; }
 .card-acts .main { background: var(--tab-on); color: #fff; }
@@ -1135,6 +1172,7 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
     <button id="streak" class="menu-row" type="button"><svg class="icon"><use href="#i-flame"/></svg><span><span id="streakNumber">1</span> day streak</span></button>
     <button id="shareBtn" class="menu-row" type="button"><svg class="icon"><use href="#i-share"/></svg>Share this verse</button>
     <div class="menu-foot">
+      <button id="settingsBtn" type="button">Settings</button>
       <button id="helpIcon" type="button">Help</button>
       <button id="aboutBtn" type="button">About</button>
       <button id="donateIcon" type="button">Donate</button>
@@ -1254,6 +1292,14 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
     </div>
   </div>
 
+  <div class="leaf" id="settingsPanel" role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="leaf-top">
+      <button class="leaf-x" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+      <h2>Settings</h2>
+    </div>
+    <div class="leaf-body" id="settingsBody"></div>
+  </div>
+
   <div class="leaf" id="plansPanel" role="dialog" aria-modal="true" aria-label="Bible plan">
     <div class="leaf-top">
       <button class="leaf-x" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
@@ -1326,7 +1372,7 @@ body[data-sky="night"] #keptPanel { background: #0e2c45; }
 /* =========================
    VERSES & TRANSLATIONS
 ========================= */
-const APP_VERSION = "1.12.0"; // the same number as CACHE_VERSION in sw.js
+const APP_VERSION = "1.13.0"; // the same number as CACHE_VERSION in sw.js
 // Raise this when the app icon changes, together with "?app=" and "?v=" in manifest.json and "?v=" on
 // the icon links above. It is how an iPhone that still has the old icon is recognised.
 const ICON_VERSION = 2;
@@ -1729,9 +1775,9 @@ async function checkVersion() {
     if (found.some(v => v.localeCompare(APP_VERSION, undefined, { numeric: true }) > 0)) { appNews = "update"; showNews(); }
   } catch (e) { /* storage blocked: the next visit loads the new version anyway */ }
 }
+const onIphone = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 function hasOldIcon() {
-  const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  if (!iphone || navigator.standalone !== true) return false;
+  if (!onIphone() || navigator.standalone !== true) return false;
   return (parseInt(new URLSearchParams(location.search).get("app"), 10) || 1) < ICON_VERSION;
 }
 function iconAskDue() {
@@ -1760,6 +1806,10 @@ function onNewsTap() {
   if (appNews === "update") { location.reload(); return; }
   showIconSteps();
 }
+async function copyKept(button) {
+  try { await navigator.clipboard.writeText(`${siteBase()}#kept=${packMarks()}`); button.textContent = "Copied. Now step 2"; }
+  catch (e) { showToast("Couldn't copy. Please try again."); }
+}
 function showIconSteps() {
   loadMarks();
   loadReading();
@@ -1768,10 +1818,7 @@ function showIconSteps() {
   hideNews();
   $("moveBody").innerHTML = `<img class="icon-new" src="icon-192.png?v=2" width="64" height="64" alt="The new icon"><h2>Get the new icon</h2><p>An iPhone keeps the old icon until you add Tap N Pray again. Your verses are saved inside this old one, so copy them first.</p><ol class="icon-steps"><li>Copy your verses, notes, reading and streak.<button type="button" id="iconCopy">Copy my things</button></li><li>Open <b>tapnpray.com</b> in Safari. Tap <b>Share</b>, then <b>Add to Home Screen</b>.</li><li>Open the new icon. In the menu choose <b>Verses I have kept</b>, then <b>Add from a link</b>, and paste.</li><li>See your things there? Now you can remove the old icon.</li></ol><div class="card-acts"><button type="button" class="left" id="iconNever">Don’t show again</button><button type="button" data-close>Close</button></div>`;
   openPanel($("moveCard"), $("iconCopy"));
-  $("iconCopy").onclick = async () => {
-    try { await navigator.clipboard.writeText(`${siteBase()}#kept=${packMarks()}`); $("iconCopy").textContent = "Copied. Now step 2"; }
-    catch (e) { showToast("Couldn't copy. Please try again."); }
-  };
+  $("iconCopy").onclick = () => copyKept($("iconCopy"));
   $("iconNever").onclick = () => { rememberIconAsk(true); closePanel(); };
 }
 
@@ -1915,6 +1962,24 @@ function skySvg(name, date, id, disc) {
 }
 
 const skyEl = document.getElementById("sky");
+/* ---- Settings ----
+   Saved in this browser only (localStorage "mySettings"). The screen itself is under SETTINGS. */
+const SETTINGS_KEY = "mySettings";
+const PACES = { slow: 0.85, normal: 1, fast: 1.2 };
+let settings = { page: "auto", pace: "normal", ring: true, at: 1200, remind: false, told: "" };
+function loadSettings() {
+  try {
+    const got = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+    settings = { page: ["light", "dark"].includes(got.page) ? got.page : "auto", pace: PACES[got.pace] ? got.pace : "normal", ring: got.ring !== false,
+      at: Number.isInteger(got.at) && got.at >= 0 && got.at < 1440 ? got.at : 1200, remind: got.remind === true, told: typeof got.told === "string" ? got.told : "" };
+  } catch (e) { /* unreadable or blocked: the usual settings */ }
+}
+function saveSettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { /* they still count until the page closes */ }
+}
+loadSettings();
+const pageDark = () => settings.page === "auto" ? currentSky === "night" : settings.page === "dark"; // the Bible's paper, and every page like it
+
 let currentSky = "";
 
 function updateBackground() {
@@ -1930,6 +1995,7 @@ function updateBackground() {
   }
   currentSky = name;
   document.body.dataset.sky = name;
+  document.body.dataset.page = pageDark() ? "dark" : "light";
   document.body.style.setProperty("--ground", SKIES[name].hills[3]);
   setThemeColor();
 }
@@ -1938,7 +2004,7 @@ function setThemeColor() {
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   if (!themeMeta) return;
   const reading = document.body.classList.contains("reader-open");
-  themeMeta.content = reading ? (currentSky === "night" ? "#14171c" : "#f5f3f0") : SKIES[currentSky].sky[0];
+  themeMeta.content = reading ? (pageDark() ? "#14171c" : "#f5f3f0") : SKIES[currentSky].sky[0];
 }
 updateBackground(); // paint the sky straight away, before any verse has loaded
 
@@ -2264,6 +2330,15 @@ const HELP_CONTENT_HTML = `
     </ul></div>
   </details>
   <details class="htp-acc">
+    <summary>Can it remind me to read?</summary>
+    <div class="htp-acc-body"><ul>
+      <li>Yes. Open the menu, choose <b>Settings</b> and turn on <b>Evening reminder</b>. Pick any time you like.</li>
+      <li>It comes at most once a day, and only when that day's circle is still open.</li>
+      <li><b>iPhone:</b> add Tap N Pray to your Home Screen first and turn it on there. Settings shows you how.</li>
+      <li>To stop it, turn <b>Evening reminder</b> off in the same place.</li>
+    </ul></div>
+  </details>
+  <details class="htp-acc">
     <summary>What is the path?</summary>
     <div class="htp-acc-body"><ul>
       <li>It's a way to <b>listen</b> through Matthew, Mark, Luke or John. Hope reads a few minutes at a time, and each one is a step up the hill to the cross.</li>
@@ -2290,7 +2365,7 @@ const HELP_CONTENT_HTML = `
   </details>
   <details class="htp-acc">
     <summary>Is it safe? Can it access my data?</summary>
-    <div class="htp-acc-body">Yes. The tag only stores a web link, just like a QR code — it can't read or access anything on your phone. Your notes, favorites and highlights are never sent to us.</div>
+    <div class="htp-acc-body">Yes. The tag only stores a web link, just like a QR code — it can't read or access anything on your phone. Your notes, favorites, highlights and reading are never sent to us. If you turn on the evening reminder, our sender keeps only an anonymous address for your browser, the time you chose and your time zone. Turning it off removes them. <b>Erase everything</b> in Settings clears what is kept on this phone.</div>
   </details>
   <details class="htp-acc">
     <summary>How do I get my own keytag?</summary>
@@ -2846,6 +2921,7 @@ function packMarks() {
        plan.book ? BOOKS.indexOf(plan.book) : -1, ...Object.entries(plan.places).flatMap(([b, [c, v]]) => [BOOKS.indexOf(b), c, v])],
     q: Object.keys(plan.places).filter(b => plan.since[b]).map(b => BOOKS.indexOf(b)), // books being read again
     o: Object.keys(circle).sort().slice(-31).map(k => [k, Math.round(circle[k][0]), circle[k][1] ? 1 : 0]), // circles
+    e: [sizeStep, settings.page, settings.pace, settings.ring ? 1 : 0, settings.at], // settings
     s: [parseInt(localStorage.getItem("streak"), 10) || 1, localStorage.getItem("lastVisit") || ""],
     c: BOOKS.map((b, i) => [i, Object.keys(reading).map(splitChapter).filter(c => c.book === b).map(c => c.chapter)]).filter(e => e[1].length)
   };
@@ -2866,7 +2942,7 @@ function unpackMarks(packed) {
   try {
     const bin = atob(packed.replace(/-/g, "+").replace(/_/g, "/"));
     const data = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
-    const out = { fav: {}, hl: {}, note: {}, ribbon: null, read: [], plan: null, circle: {}, streak: streakFromLink(data.s) };
+    const out = { fav: {}, hl: {}, note: {}, ribbon: null, read: [], plan: null, circle: {}, streak: streakFromLink(data.s), settings: Array.isArray(data.e) ? data.e : null };
     const long = s => { const [b, c, v] = String(s).split("."); const ref = `${BOOKS[b]} ${Number(c)}:${Number(v)}`; return verseText(ref) ? ref : null; };
     const at = s => { const n = parseInt(s, 36); return n > 0 && n < 1e11 ? Math.min(n, nowSec()) : nowSec(); };
     const list = x => Array.isArray(x) ? x.slice(0, 5000).filter(Array.isArray) : [];
@@ -2941,6 +3017,7 @@ async function offerMarks(packed) {
     loadCircle();
     Object.entries(got.circle).forEach(([k, d]) => { const mine = circle[k] || [0, 0]; circle[k] = [Math.max(mine[0], d[0]), Math.max(mine[1], d[1])]; });
     saveCircle();
+    if (got.settings) takeSettings(got.settings);
     if (got.streak) { try { localStorage.setItem("streak", got.streak); } catch (e) {} $("streakNumber").innerText = got.streak; }
     if (saveMarks() && saveReading()) showToast(`Added ${movingText(n, chapters, places) || "your streak"}`);
     repaintPage();
@@ -3127,7 +3204,7 @@ function planNext() {
 }
 function paintPlanLine() {
   const p = planNext();
-  if (p && (p.part || p.key) && !circleClosed()) p.sub = `${circleLeft()} min to close today’s circle`;
+  if (settings.ring && p && (p.part || p.key) && !circleClosed()) p.sub = `${circleLeft()} min to close today’s circle`;
   paintCircle();
   $("planLine").innerHTML = p ? `${p.title}<span>${p.sub}</span>` : "";
   drawHomePath(!!(p && p.part && plan.path));
@@ -3606,6 +3683,7 @@ function initPlan() {
   });
   initPath();
   initCircle();
+  initSettings();
 }
 function stopPlan() {
   plan.book = plan.part = null; plan.path = false;
@@ -3688,6 +3766,8 @@ function paintCircle() {
   ring.classList.toggle("closed", p === 1);
   $("circleState").textContent = p === 1 ? "Closed" : `${circleLeft()} min to go`;
   if (openPanelEl === $("circlePanel") && !$("circleBody").classList.contains("closing")) renderCircle();
+  leaveNote();
+  tellReminder();
 }
 function weekDays() {
   const now = new Date(), from = now.getDate() - now.getDay();
@@ -3743,7 +3823,7 @@ function circleTick() {
     else if (up && !document.hidden && !openPanelEl && !turn && Date.now() - lastTouch < 90000) addTime(1); // a page left open stops counting
   }
   const d = circle[dayKey()];
-  if (d && d[1] === 1 && !document.hidden && !up && !openPanelEl && !voice && !document.body.classList.contains("menu-open") && !bibleReaderEl.classList.contains("open") && ![streakModal, helpModal, aboutModal].some(m => m.style.display === "flex")) celebrateCircle();
+  if (d && d[1] === 1 && settings.ring && !document.hidden && !up && !openPanelEl && !voice && !document.body.classList.contains("menu-open") && !bibleReaderEl.classList.contains("open") && ![streakModal, helpModal, aboutModal].some(m => m.style.display === "flex")) celebrateCircle();
 }
 function initCircle() {
   loadCircle();
@@ -3752,7 +3832,7 @@ function initCircle() {
   // Minutes heard are counted from the recording itself, so they add up with the screen off too.
   const mark = () => { heardAt = hopeAudio.currentTime; };
   ["play", "seeking", "seeked", "loadedmetadata"].forEach(e => hopeAudio.addEventListener(e, mark));
-  hopeAudio.addEventListener("timeupdate", () => { const d = hopeAudio.currentTime - heardAt; if (!hopeAudio.seeking && d > 0 && d < 300) addTime(d); mark(); });
+  hopeAudio.addEventListener("timeupdate", () => { const d = hopeAudio.currentTime - heardAt; if (!hopeAudio.seeking && d > 0 && d < 300) addTime(d / hopeAudio.playbackRate); mark(); });
   setInterval(circleTick, 1000);
   const settle = () => { if (unsavedSecs) addTime(0, true); };
   window.addEventListener("pagehide", settle);
@@ -3764,12 +3844,172 @@ function initCircle() {
     if (!b) return;
     if (b.dataset.circle === "amen") { closePanel(); paintCircle(); }
     else if (b.dataset.circle === "read") { const p = planNext(); if (p && !p.part && p.key) { closePanel(); goToChapter(p.key); } else readNext(); }
-    else if (b.dataset.goal) {
-      plan.mins = Number(b.dataset.goal);
-      if (plan.book && (await readyPlan()) && plan.book) findPart();
-      savePlan(); addTime(0, true); paintReading(); renderCircle();
-    }
+    else if (b.dataset.goal) { await setGoal(Number(b.dataset.goal)); renderCircle(); }
   });
+}
+async function setGoal(mins) {
+  plan.mins = mins;
+  if (plan.book && (await readyPlan()) && plan.book) findPart();
+  savePlan(); addTime(0, true); paintReading();
+}
+
+/* =========================
+   SETTINGS
+   One screen for the choices that otherwise live in many places, and the evening reminder.
+   The reminder is the only thing here that leaves the phone: a small sender (a Cloudflare Worker) keeps
+   this browser's push address, the time and the time zone, and sends one empty push a day while the
+   circle is open. sw.js writes the words, from a note left here in the "reminder" cache.
+========================= */
+const REMIND_URL = "https://tapnpray-reminders.tapnpray.workers.dev";
+const REMIND_KEY = "BHiS_weh5NbnEq2zcO8d5vKd9PXlrYCMnDzMAEmRSBB8S6Y7F2gS9goxrfaF87TFvvbZsZK3CJaY7pvOWF-nGjM";
+let remindBusy = false, lastNote = "", telling = false, tellAfter = 0;
+
+const canPush = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const reminding = () => settings.remind && canPush() && Notification.permission === "granted";
+function pushReady() { // `ready` never answers if the service worker couldn't be installed
+  return Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error("no service worker")), 8000))]);
+}
+async function askSender(path, body) {
+  const res = await fetch(REMIND_URL + path, { method: "POST", body: JSON.stringify(body), keepalive: true });
+  if (!res.ok) throw new Error(`reminder ${res.status}`);
+}
+// What the service worker needs to word tonight's reminder.
+async function leaveNote() {
+  if (!reminding()) return;
+  const fresh = plan.book && plan.part ? Math.min(plan.mins, plan.part.min) : plan.mins;
+  const note = JSON.stringify({ day: dayKey(), closed: circleClosed(), left: circleLeft(), fresh, book: plan.book ? bookLabel(plan.book) : "", app: new URLSearchParams(location.search).get("app") || "" });
+  if (note === lastNote) return;
+  lastNote = note;
+  try { await (await caches.open("reminder")).put("/note", new Response(note)); } catch (e) { lastNote = ""; }
+}
+// Keeps the sender right about the time, the time zone and whether today's circle is closed. Says nothing it has said before.
+async function tellReminder() {
+  if (!reminding() || telling || remindBusy || Date.now() < tellAfter) return;
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone, now = `${dayKey()}|${circleClosed()}|${settings.at}|${tz}`;
+  if (settings.told === now) return;
+  telling = true;
+  try {
+    const push = (await pushReady()).pushManager;
+    const sub = (await push.getSubscription()) || (await push.subscribe({ userVisibleOnly: true, applicationServerKey: REMIND_KEY }));
+    if (!settings.remind) return;
+    await askSender("/on", { endpoint: sub.endpoint, at: settings.at, tz, closed: circleClosed() });
+    settings.told = now; saveSettings();
+  } catch (e) { tellAfter = Date.now() + 60000; /* offline: try again later */ }
+  telling = false;
+  if (settings.told === now) tellReminder(); // something changed in the meantime
+}
+async function turnOnReminder() {
+  remindBusy = true; renderSettings();
+  let sub = null;
+  try {
+    const ok = await Notification.requestPermission(); // straight from the tap, as iPhone asks
+    if (ok !== "granted") { if (ok !== "denied") showToast("The reminder needs notifications"); return; }
+    const push = (await pushReady()).pushManager;
+    sub = (await push.getSubscription()) || (await push.subscribe({ userVisibleOnly: true, applicationServerKey: REMIND_KEY }));
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone, now = `${dayKey()}|${circleClosed()}|${settings.at}|${tz}`;
+    await askSender("/on", { endpoint: sub.endpoint, at: settings.at, tz, closed: circleClosed() });
+    settings.remind = true; settings.told = now; saveSettings();
+    lastNote = ""; await leaveNote();
+    if (typeof trackAppEvent === "function") trackAppEvent("reminder_on");
+  } catch (e) {
+    console.warn("Reminder:", e);
+    if (sub) sub.unsubscribe().catch(() => {});
+    showToast("Couldn't turn it on. Check your connection and try again.");
+  } finally { remindBusy = false; renderSettings(); }
+}
+async function turnOffReminder() {
+  settings.remind = false; settings.told = ""; saveSettings();
+  renderSettings();
+  try {
+    await caches.delete("reminder");
+    const reg = await navigator.serviceWorker.getRegistration(), sub = reg && (await reg.pushManager.getSubscription());
+    if (!sub) return;
+    await Promise.allSettled([askSender("/off", { endpoint: sub.endpoint }), sub.unsubscribe()]); // either one is enough to stop it
+  } catch (e) { console.warn("Reminder:", e); }
+}
+
+function setPace() { hopeAudio.defaultPlaybackRate = hopeAudio.playbackRate = PACES[settings.pace]; }
+// Settings from another phone, where this one still has the usual ones. The reminder itself is turned on by hand.
+function takeSettings([size, page, pace, ring, at]) {
+  if (sizeStep === 1 && Number.isInteger(size) && SIZES[size]) setSize(size);
+  if (settings.page === "auto" && ["light", "dark"].includes(page)) settings.page = page;
+  if (settings.pace === "normal" && typeof pace === "string" && Object.hasOwn(PACES, pace)) settings.pace = pace;
+  if (ring === 0) settings.ring = false;
+  if (settings.at === 1200 && Number.isInteger(at) && at >= 0 && at < 1440) settings.at = at;
+  saveSettings(); useSettings();
+}
+function useSettings() {
+  document.body.classList.toggle("no-ring", !settings.ring);
+  setPace();
+  updateBackground();
+}
+
+function showSettings() {
+  loadPlan(); loadSettings();
+  renderSettings();
+  openPanel($("settingsPanel"));
+  $("settingsBody").scrollTop = 0;
+}
+function renderSettings() {
+  const at = document.activeElement && document.activeElement.closest("#settingsBody") ? document.activeElement.dataset.set : null;
+  const seg = (key, name, list, now) => `<div class="set-row"><span id="set-${key}">${name}</span><div class="seg" role="group" aria-labelledby="set-${key}">${list.map(([v, t]) => `<button type="button" data-set="${key}:${v}" aria-pressed="${v === now}">${t}</button>`).join("")}</div></div>`;
+  const toggle = (key, name, say, on, off) => `<div class="set-row"><span><span id="set-${key}">${name}</span>${say ? `<small>${say}</small>` : ""}</span><button type="button" class="switch" role="switch" data-set="${key}" aria-checked="${on}" aria-labelledby="set-${key}"${off ? " disabled" : ""}></button></div>`;
+  const go = (key, name) => `<button type="button" class="set-row" data-set="${key}">${name}<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>`;
+  const on = reminding(), away = onIphone() && navigator.standalone !== true, cant = !away && !canPush(), denied = !away && !cant && Notification.permission === "denied";
+  const time = `${String(Math.floor(settings.at / 60)).padStart(2, "0")}:${String(settings.at % 60).padStart(2, "0")}`;
+  const how = away ? `<div class="set-steps"><b>First, add Tap N Pray to your Home Screen</b><ol><li>Copy what you’ve kept, so it comes along.</li><li>In Safari, tap Share, then Add to Home Screen.</li><li>Open the new icon and come back to Settings. Choose Add from a link, then turn this on.</li></ol><button type="button" data-set="copykept">Copy what I’ve kept</button></div>`
+    : cant ? `<div class="set-steps"><p>This browser can’t show reminders. Try opening tapnpray.com in Chrome, Safari or Edge.</p></div>`
+    : denied ? `<div class="set-steps"><p>Notifications are blocked for Tap N Pray. Allow them in your phone’s or browser’s settings, then come back here.</p></div>` : "";
+  $("settingsBody").innerHTML = `<h3 class="set-name">Reminder</h3><div class="set-group">${toggle("remind", "Evening reminder", "Only if today’s circle is still open", on || remindBusy, remindBusy || away || cant || denied)}${on ? `<div class="set-row"><label for="remindAt">Time</label><input type="time" id="remindAt" data-set="at" value="${time}" required></div>` : ""}${how}</div>` +
+    `<h3 class="set-name">Reading and listening</h3><div class="set-group">${seg("mins", "Minutes a day", PLAN_MINS.map(m => [m, m]), plan.mins)}` +
+    `<div class="set-row"><span>Text size</span><div class="set-size"><button type="button" data-set="size:-1" aria-label="Smaller text"${sizeStep === 0 ? " disabled" : ""}>A</button><span aria-live="polite">${Math.round(SIZES[sizeStep] * 100)}%</span><button type="button" data-set="size:1" aria-label="Larger text"${sizeStep === SIZES.length - 1 ? " disabled" : ""}>A</button></div></div>` +
+    seg("page", "Page color", [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]], settings.page) + seg("pace", "Hope’s pace", [["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"]], settings.pace) + `</div>` +
+    `<h3 class="set-name">Home screen</h3><div class="set-group">${toggle("ring", "Gold circle", "", settings.ring)}</div>` +
+    `<h3 class="set-name">What’s kept on this phone</h3><div class="set-group">${go("out", "Copy to another phone")}${go("in", "Add from a link")}<button type="button" class="set-row warn" data-set="erase">Erase everything</button></div><p class="set-foot">Tap N Pray ${APP_VERSION}</p>`;
+  if (at) { const el = $("settingsBody").querySelector(`[data-set="${at}"]:not([disabled])`); if (el) el.focus({ preventScroll: true }); }
+}
+function askErase() {
+  const card = (title, say, yes, next) => {
+    $("moveBody").innerHTML = `<h2>${title}</h2><p>${say}</p><div class="card-acts"><button type="button" class="left" id="eraseYes">${yes}</button><button type="button" class="main" data-close>Keep it</button></div>`;
+    openPanel($("moveCard"), $("moveBody").querySelector("[data-close]"));
+    $("eraseYes").onclick = next;
+  };
+  card("Erase everything?", "This clears your kept verses, notes, highlights, reading, plan, circles, streak and settings from this phone.", "Erase", () =>
+    card("Are you sure?", "This can’t be undone. To keep a copy first, choose “Copy to another phone”.", "Yes, erase it all", eraseAll));
+}
+async function eraseAll() {
+  $("eraseYes").disabled = true;
+  if (canPush()) await Promise.race([turnOffReminder(), new Promise(r => setTimeout(r, 4000))]);
+  unsavedSecs = 0; // or the last seconds would be saved again on the way out
+  try { localStorage.clear(); } catch (e) { showToast("This browser won't let me erase that."); return; }
+  location.reload();
+}
+function initSettings() {
+  useSettings();
+  $("settingsBtn").addEventListener("click", () => { setMenuOpen(false); showSettings(); });
+  let wait = 0;
+  $("settingsBody").addEventListener("change", e => {
+    const m = /^(\d\d):(\d\d)/.exec(e.target.id === "remindAt" ? e.target.value : "");
+    if (!m) return;
+    settings.at = m[1] * 60 + Number(m[2]); saveSettings();
+    clearTimeout(wait); wait = setTimeout(() => { tellAfter = 0; tellReminder(); }, 900); // the wheel on an iPhone changes it many times
+  });
+  $("settingsBody").addEventListener("click", async e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const [key, v] = b.dataset.set.split(":");
+    if (key === "remind") { if (reminding()) turnOffReminder(); else turnOnReminder(); return; }
+    if (key === "copykept") { loadMarks(); loadReading(); copyKept(b); return; }
+    if (key === "out") { loadMarks(); loadReading(); showMoveOut(); return; }
+    if (key === "in") { showMoveIn(); return; }
+    if (key === "erase") { askErase(); return; }
+    if (key === "mins") await setGoal(Number(v));
+    else if (key === "size") setSize(sizeStep + Number(v));
+    else { settings[key] = key === "ring" ? !settings.ring : v; saveSettings(); useSettings(); paintPlanLine(); }
+    renderSettings();
+  });
+  window.addEventListener("storage", e => { if (e.key === SETTINGS_KEY) { loadSettings(); useSettings(); paintPlanLine(); } });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) return; loadSettings(); if (openPanelEl === $("settingsPanel")) renderSettings(); tellReminder(); }); // back from the phone's own settings
 }
 
 /* =========================
@@ -4310,11 +4550,11 @@ function renderTurn(P) {
 
   // Curved-paper lighting on the flap (in the flap's own, un-mirrored coordinates).
   placeStrip(flapShadeEl, M, n, diag, Math.max(f, 1),
-    `linear-gradient(to bottom, rgba(0,0,0,0.26) 0px, rgba(255,255,255,${currentSky === "night" ? 0.09 : 0.6}) ${f * 0.16}px, rgba(255,255,255,0) ${f * 0.5}px, rgba(0,0,0,0.08) ${f}px)`);
+    `linear-gradient(to bottom, rgba(0,0,0,0.26) 0px, rgba(255,255,255,${pageDark() ? 0.09 : 0.6}) ${f * 0.16}px, rgba(255,255,255,0) ${f * 0.5}px, rgba(0,0,0,0.08) ${f}px)`);
 
   // Shadow the flap casts on the page being revealed underneath.
   const sw = Math.min(70, Math.max(12, f * 0.55));
-  const sa = Math.min(currentSky === "night" ? 0.5 : 0.34, f / 60);
+  const sa = Math.min(pageDark() ? 0.5 : 0.34, f / 60);
   placeStrip(turnShadowEl, M, n, diag, sw,
     `linear-gradient(to bottom, rgba(0,0,0,${sa}) 0px, rgba(0,0,0,0) ${sw}px)`);
 
@@ -4556,7 +4796,7 @@ function speakWithBrowser(text, onEnd, onError) {
   const u = new SpeechSynthesisUtterance(text);
   const voice = pickBestVoice();
   if (voice) u.voice = voice;
-  u.rate = 0.92;
+  u.rate = 0.92 * PACES[settings.pace];
   u.pitch = 1.0;
   u.onend = onEnd;
   u.onerror = onError || onEnd;

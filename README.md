@@ -9,8 +9,9 @@ Tap N Pray is a minimalist, immersive web app designed to bring the Word of God 
 ## 🚀 Project Status
 For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md).
 <br>
-**Current Version: 1.12.0**
+**Current Version: 1.13.0**
 - **Today's circle** — a gold circle on the home screen fills as you read or listen, and shines when it closes
+- **Settings and an evening reminder** — one gentle nudge a day, only if the circle is still open, and off until you turn it on
 - **Everything counts everywhere** — a chapter you read or hear on your own moves your plans along too
 - **One Bible plan button** — every way to read or listen, on one simple screen
 - **The path** — walk through a Gospel with Hope reading, a few minutes at a time, up the hill to the cross
@@ -50,7 +51,7 @@ For a detailed history of every update, see the [Full Changelog](./CHANGELOG.md)
 - **Highlight by Hand** Hold on a word and draw your finger across the text. There are four colors, a pen and an eraser.
 - **Two Ribbons** The blue ribbon marks today's verse. Tap the red one to keep your place.
 - **Verses I Have Kept** Your favorites, highlights and notes in one list, in the menu or at the foot of the page.
-- **Private by Design** There are no accounts. What you keep stays in your own browser. **Copy to another phone** makes a link that carries your verses with it.
+- **Private by Design** There are no accounts. What you keep stays in your own browser. **Copy to another phone** makes a link that carries your verses with it. If you turn on the evening reminder, its sender keeps only an anonymous address for your browser, the time and your time zone.
 - **Find a Passage** Tap **Books** at the foot of the page, the chapter name or a side tab to see all 66 books, then choose a chapter. You can also search for any words.
 - **Listen As You Read** Tap the speaker at the foot of the page. If you arrived from a verse it reads that verse; otherwise it reads the chapter.
 - **Hope, the Narrator** Daily verses and the four Gospels are read by Hope, a warm narrator voice (Kokoro text-to-speech, the same voice as the Walk with Jesus game), with each verse highlighted as she reads. Other books use your device's own voice.
