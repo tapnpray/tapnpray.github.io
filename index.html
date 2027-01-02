@@ -2291,7 +2291,7 @@ const HELP_CONTENT_HTML = `
       <li><b>Favorite or note:</b> tap the verse, then tap Favorite or Note.</li>
       <li><b>Highlight:</b> hold on a word until the markers appear, then draw your finger across. Use the eraser to rub it out.</li>
       <li><b>Keep your place:</b> tap the red ribbon at the top of the page. The blue ribbon is today's verse.</li>
-      <li><b>Explain this verse:</b> on some verses a button puts the meaning in simple words, and can save it as your note. More are added over time. These are short explanations to help you read, not Scripture itself.</li>
+      <li><b>Explain this verse:</b> on all the daily verses, and more over time, a button puts the meaning in simple words and can save it as your note. These are short explanations to help you read, not Scripture itself.</li>
       <li><b>See them all:</b> choose "Verses I have kept" in the menu, or tap the heart at the foot of the page.</li>
     </ul></div>
   </details>
@@ -2635,7 +2635,7 @@ function clearOfTray(row, tray) {
 }
 
 /* ---- Explain this verse ----
-   Short explanations in plain words, written ahead and read over before they go live: BIBLE/KJV/explain.json,
+   Short explanations in plain words, written ahead of time: BIBLE/KJV/explain.json,
    { "John 3:16": "..." }. Only verses in that file show the button. */
 let explains = null, explaining = false;
 async function loadExplains() {
