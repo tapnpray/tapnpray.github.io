@@ -2,7 +2,7 @@
 // © 2026–2027 Tap N Pray, https://tapnpray.com. Terms: LICENSE.md
 // Bump CACHE_VERSION with every release so visitors get the new files. Keep it the same as
 // APP_VERSION in index.html: an app left open compares the two to know that it is out of date.
-const CACHE_VERSION = "tnp-v1.22.0";
+const CACHE_VERSION = "tnp-v1.23.0";
 const CORE_CACHE = `${CACHE_VERSION}-core`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -33,7 +33,7 @@ self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
       .then(keys => Promise.all(
-        keys.filter(k => !k.startsWith(CACHE_VERSION) && k !== "reminder").map(k => caches.delete(k))
+        keys.filter(k => !k.startsWith(CACHE_VERSION) && k !== "reminder" && k !== "hope").map(k => caches.delete(k))
       ))
       .then(() => self.clients.claim())
   );
@@ -64,12 +64,31 @@ self.addEventListener("fetch", event => {
     return;
   }
 
+  // Books of Hope's readings saved on this phone (index.html puts them in the "hope" cache).
+  if (url.origin === self.location.origin && url.pathname.startsWith("/saved/heart/")) {
+    event.respondWith(savedReading(req, url.pathname));
+    return;
+  }
+
   // Everything else on our own site (Bible text, images, sounds, icons).
   // Audio uses range requests, so let the browser handle it directly.
   if (url.origin === self.location.origin && req.destination !== "audio" && !req.headers.has("range")) {
     event.respondWith(staleWhileRevalidate(req));
   }
 });
+
+// Players ask for a part of the file at a time (iPhone insists on it), so answer with just that part.
+async function savedReading(req, path) {
+  const whole = await (await caches.open("hope")).match(path);
+  if (!whole) return new Response(null, { status: 404 });
+  const body = await whole.blob(), headers = { "content-type": "audio/mpeg", "accept-ranges": "bytes" };
+  const r = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("range") || "");
+  if (!r || !(r[1] || r[2])) return new Response(body, { headers: { ...headers, "content-length": String(body.size) } });
+  const start = r[1] ? Number(r[1]) : Math.max(body.size - Number(r[2]), 0);
+  const end = r[1] && r[2] ? Math.min(Number(r[2]), body.size - 1) : body.size - 1;
+  if (start > end) return new Response(null, { status: 416, headers: { "content-range": `bytes */${body.size}` } });
+  return new Response(body.slice(start, end + 1, "audio/mpeg"), { status: 206, headers: { ...headers, "content-length": String(end - start + 1), "content-range": `bytes ${start}-${end}/${body.size}` } });
+}
 
 async function staleWhileRevalidate(req) {
   const cache = await caches.open(RUNTIME_CACHE);

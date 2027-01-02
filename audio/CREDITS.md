@@ -26,6 +26,12 @@ and settings). The rest were made with `tools/hope_tts.py` on 2026-12-18.
   `BIBLE/KJV/daily.json`: the verse, then its reference.
 - `index.json`: the list the site reads. Rebuild it with `python3 tools/hope_tts.py index`.
 
+- `bible.json`: the length and verse start times of every other chapter. Those 1,100 recordings
+  were made with the same script and settings on 2027-01-01 and 02. They are too big for this
+  repository, so they are in the `tapnpray-audio` bucket at Cloudflare R2, under `kjv/heart/`, and
+  are served from https://tapnpray-audio.tapnpray.workers.dev. Rebuild the list from a folder of
+  their `.json` files with `python3 tools/hope_tts.py bible --from DIR`.
+
 ## Adding more
 If curated verses are added to `daily.json`, run `python3 tools/hope_tts.py daily --model DIR`
 and then `python3 tools/hope_tts.py index`. To add a book, run

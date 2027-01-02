@@ -14,6 +14,7 @@ Setup (once):
 Usage (from the site folder):
     python3 tools/hope_tts.py chapters --model DIR Matthew Mark Luke John
     python3 tools/hope_tts.py daily --model DIR
+    python3 tools/hope_tts.py bible --from DIR # audio/bible.json, for chapters kept in storage
     python3 tools/hope_tts.py index            # rebuild audio/index.json from the sidecars
 
 Chapters go to audio/kjv/heart/<book>-<chapter>.mp3, each with a .json sidecar holding the
@@ -147,17 +148,42 @@ def do_index(bible, daily):
     print(f"index: {len(chapters)} chapters, {len(have)} daily verses -> {path}")
 
 
+def do_bible(bible, src):
+    """audio/bible.json: length and verse starts of the chapters kept in storage, not in the repo."""
+    out = {}
+    for book, chapters in bible.items():
+        if os.path.exists(os.path.join(OUT, f"{slug(book)}-1.json")):
+            continue  # kept with the site, listed in index.json
+        rows = []
+        for ch in sorted(chapters, key=int):
+            rec = json.load(open(os.path.join(src, f"{slug(book)}-{ch}.json")))
+            v = rec["verses"]
+            if len(v) != len(chapters[ch]) or v != sorted(v) or v[-1] >= rec["duration"]:
+                sys.exit(f"{book} {ch}: the verse times don't fit the chapter")
+            rows.append([round(rec["duration"], 1), [round(t, 1) for t in v]])
+        out[book] = rows
+    path = os.path.join(ROOT, "audio", "bible.json")
+    with open(path, "w") as f:
+        json.dump(out, f, separators=(",", ":"))
+    print(f"bible: {len(out)} books, {sum(map(len, out.values()))} chapters -> {path}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=["chapters", "daily", "index"])
+    ap.add_argument("mode", choices=["chapters", "daily", "index", "bible"])
     ap.add_argument("books", nargs="*")
     ap.add_argument("--model", default=".", help="folder holding kokoro-v1.0.onnx and voices-v1.0.bin")
+    ap.add_argument("--from", dest="src", help="bible: folder holding the chapters' .json files")
     ap.add_argument("--threads", type=int, default=0)
     a = ap.parse_args()
     bible = json.load(open(BIBLE))
     daily = json.load(open(DAILY))
     if a.mode == "index":
         do_index(bible, daily); return
+    if a.mode == "bible":
+        if not a.src:
+            sys.exit("name the folder of .json files with --from")
+        do_bible(bible, a.src); return
     k = load_kokoro(a.model, a.threads)
     if a.mode == "chapters":
         if not a.books:
